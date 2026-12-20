@@ -30,8 +30,8 @@
   import StatePanelRail from "./lib/components/StatePanelRail.svelte";
   import { i18n } from "./lib/i18n";
   import { printerMode } from "./lib/printerMode.svelte";
-  import { errorText, saveReceipt } from "./lib/receiptExport";
-  import { Roll, type RollItem } from "./lib/roll.svelte";
+  import { errorText, saveLabel, saveReceipt } from "./lib/receiptExport";
+  import { Roll, type LabelItem, type RollItem } from "./lib/roll.svelte";
   import { endpointStatus, type ListenerControls } from "./lib/status";
   import { toasts } from "./lib/toast.svelte";
 
@@ -154,6 +154,7 @@
     },
     onReceiptUpdated: (update) => roll.update(update),
     onReceiptCompleted: (receipt) => roll.complete(receipt),
+    onLabelCompleted: (label) => roll.label(label),
     onDrawerKicked: (kick) => {
       drawer = { kicks: drawer.kicks + 1, last: kick };
       // `printer:status` follows; open the indicator without waiting for it.
@@ -231,6 +232,10 @@
   function save(item: RollItem, format: ExportFormat): Promise<void> {
     if (item.id === null) return Promise.resolve();
     return saveReceipt(session, { id: item.id, receipt: item.receipt }, format);
+  }
+
+  function saveLabelItem(item: LabelItem, format: ExportFormat): Promise<void> {
+    return saveLabel(session, { id: item.id, label: item.label }, format);
   }
 
   /**
@@ -343,6 +348,8 @@
       onPaperChange={changePaper}
       onClear={clearReceipts}
       onSave={save}
+      onSaveLabel={saveLabelItem}
+      labelGapMm={settings.labelGapMm}
     />
 
     <SidePanel

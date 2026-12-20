@@ -150,8 +150,9 @@ fn clear_receipts(state: State<'_, Arc<ListenerState>>) {
     state.clear_receipts();
 }
 
-/// Saves completed receipt `id` as PNG (`png`: the file bytes rendered by
-/// the UI) or as its raw bytes (`format: "bin"`), asking for the location
+/// Saves completed receipt or label `id` as PNG (`png`: the file bytes
+/// rendered by the UI) or as its raw bytes (`format: "bin"` for a receipt,
+/// `"zpl"` for a label), asking for the location
 /// with the native save dialog.
 ///
 /// The dialog is opened with the plugin's callback API: it runs on the main
@@ -172,7 +173,11 @@ async fn export_receipt(
     let mut dialog = app
         .dialog()
         .file()
-        .set_file_name(export::suggested_file_name(id, format))
+        .set_file_name(export::suggested_file_name(
+            id,
+            format,
+            state.printed_language(id).unwrap_or_default(),
+        ))
         .add_filter(format.filter_name(), &[format.extension()]);
     if let Some(window) = app.get_webview_window("main") {
         dialog = dialog.set_parent(&window);

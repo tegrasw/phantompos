@@ -1,6 +1,6 @@
-// PNG export of a receipt: exactly `width` x `height` dots, one pixel per dot,
-// pure black on white, drawn by the same renderer as the screen
-// (`renderBand` with EXPORT_COLORS).
+// PNG export of a receipt or label: exactly `width` x `height` dots, one
+// pixel per dot, pure black on white, drawn by the same renderer as the
+// screen (`renderBand` / `renderLabelBand` with EXPORT_COLORS).
 //
 // Canvas size limits: browsers cap a single canvas (Chromium/WebView2 at
 // 65,535 px per side, WebKitGTK through Cairo at 32,767, iOS-class WebKit
@@ -17,7 +17,8 @@
 // to MAX_CANVAS_ROWS rows (2 m of paper at 8 dots/mm), safely inside every
 // engine's limits; taller receipts fail with ReceiptTooTallError.
 
-import type { Receipt } from "../backend";
+import type { Label, Receipt } from "../backend";
+import { renderLabel, renderLabelBand } from "../label/render";
 import { EXPORT_COLORS, renderBand, renderReceipt, rendererReady } from "./render";
 
 const BAND_DOTS = 1024;
@@ -30,16 +31,43 @@ export class ReceiptTooTallError extends Error {
   }
 }
 
-/** Encodes the receipt as PNG file bytes. */
-export async function receiptPng(receipt: Receipt): Promise<Uint8Array> {
-  await rendererReady();
-  if (typeof CompressionStream === "function") return bandedPng(receipt);
-  return canvasPng(receipt);
+/** How to draw one sheet (receipt or label) for export. */
+interface Drawing {
+  width: number;
+  height: number;
+  band: (canvas: HTMLCanvasElement, top: number, rows: number) => void;
+  whole: () => HTMLCanvasElement;
 }
 
-async function bandedPng(receipt: Receipt): Promise<Uint8Array> {
-  const width = Math.max(1, receipt.width);
-  const height = Math.max(1, Math.ceil(receipt.height));
+/** Encodes the receipt as PNG file bytes. */
+export function receiptPng(receipt: Receipt): Promise<Uint8Array> {
+  return encode({
+    width: receipt.width,
+    height: receipt.height,
+    band: (canvas, top, rows) => renderBand(canvas, receipt, top, rows, EXPORT_COLORS),
+    whole: () => renderReceipt(receipt, EXPORT_COLORS),
+  });
+}
+
+/** Encodes the label as PNG file bytes (one copy, `label.width` x `label.height` dots). */
+export function labelPng(label: Label): Promise<Uint8Array> {
+  return encode({
+    width: label.width,
+    height: label.height,
+    band: (canvas, top, rows) => renderLabelBand(canvas, label, top, rows, EXPORT_COLORS),
+    whole: () => renderLabel(label, EXPORT_COLORS),
+  });
+}
+
+async function encode(drawing: Drawing): Promise<Uint8Array> {
+  await rendererReady();
+  if (typeof CompressionStream === "function") return bandedPng(drawing);
+  return canvasPng(drawing);
+}
+
+async function bandedPng(drawing: Drawing): Promise<Uint8Array> {
+  const width = Math.max(1, Math.round(drawing.width));
+  const height = Math.max(1, Math.ceil(drawing.height));
   const stride = Math.ceil(width / 8);
 
   const deflate = new CompressionStream("deflate");
@@ -49,7 +77,7 @@ async function bandedPng(receipt: Receipt): Promise<Uint8Array> {
   const canvas = document.createElement("canvas");
   for (let top = 0; top < height; top += BAND_DOTS) {
     const rows = Math.min(BAND_DOTS, height - top);
-    renderBand(canvas, receipt, top, rows, EXPORT_COLORS);
+    drawing.band(canvas, top, rows);
     const ctx = canvas.getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D | null;
     if (!ctx) throw new Error("canvas 2d context unavailable");
     const pixels = ctx.getImageData(0, 0, width, rows).data;
@@ -86,9 +114,9 @@ async function bandedPng(receipt: Receipt): Promise<Uint8Array> {
   return concat([SIGNATURE, chunk("IHDR", header), chunk("IDAT", idat), chunk("IEND", new Uint8Array(0))]);
 }
 
-async function canvasPng(receipt: Receipt): Promise<Uint8Array> {
-  if (Math.ceil(receipt.height) > MAX_CANVAS_ROWS) throw new ReceiptTooTallError(MAX_CANVAS_ROWS);
-  const canvas = renderReceipt(receipt, EXPORT_COLORS);
+async function canvasPng(drawing: Drawing): Promise<Uint8Array> {
+  if (Math.ceil(drawing.height) > MAX_CANVAS_ROWS) throw new ReceiptTooTallError(MAX_CANVAS_ROWS);
+  const canvas = drawing.whole();
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   canvas.width = canvas.height = 0;
   if (!blob) throw new Error("canvas.toBlob returned no image");

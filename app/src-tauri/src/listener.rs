@@ -421,10 +421,11 @@ pub enum RetainedError {
     Expired(u64),
 }
 
-/// Raw bytes of completed receipts, by id, oldest first.
+/// Raw bytes of completed receipts and labels, by id, oldest first, with
+/// the language they were printed in.
 #[derive(Debug)]
 struct Retained {
-    entries: VecDeque<(u64, Arc<[u8]>)>,
+    entries: VecDeque<(u64, PrinterLanguage, Arc<[u8]>)>,
     total: usize,
     max_count: usize,
     max_bytes: usize,
@@ -442,25 +443,25 @@ impl Retained {
 
     /// Keeps `bytes` for `id` (ids are inserted in increasing order) and
     /// evicts the oldest entries beyond the caps.
-    fn insert(&mut self, id: u64, bytes: Vec<u8>) {
+    fn insert(&mut self, id: u64, language: PrinterLanguage, bytes: Vec<u8>) {
         if bytes.len() > self.max_bytes {
             return;
         }
         self.total = self.total.saturating_add(bytes.len());
-        self.entries.push_back((id, bytes.into()));
+        self.entries.push_back((id, language, bytes.into()));
         while self.entries.len() > self.max_count || self.total > self.max_bytes {
             match self.entries.pop_front() {
-                Some((_, evicted)) => self.total = self.total.saturating_sub(evicted.len()),
+                Some((_, _, evicted)) => self.total = self.total.saturating_sub(evicted.len()),
                 None => break,
             }
         }
     }
 
-    fn get(&self, id: u64) -> Option<Arc<[u8]>> {
+    fn get(&self, id: u64) -> Option<(PrinterLanguage, Arc<[u8]>)> {
         self.entries
             .iter()
-            .find(|(entry, _)| *entry == id)
-            .map(|(_, bytes)| bytes.clone())
+            .find(|(entry, _, _)| *entry == id)
+            .map(|(_, language, bytes)| (*language, bytes.clone()))
     }
 
     fn clear(&mut self) {
@@ -685,11 +686,23 @@ impl ListenerState {
         self.status_tx.subscribe()
     }
 
-    /// The raw bytes of completed receipt `id`.
+    /// The raw bytes of completed receipt or label `id` (tests).
+    #[cfg(test)]
     pub fn receipt_bytes(&self, id: u64) -> Result<Arc<[u8]>, RetainedError> {
+        self.raw_bytes(id).map(|(_, bytes)| bytes)
+    }
+
+    /// The raw bytes of completed receipt or label `id`, with the language
+    /// they were printed in.
+    pub fn raw_bytes(&self, id: u64) -> Result<(PrinterLanguage, Arc<[u8]>), RetainedError> {
         let inner = self.lock();
         Self::check_id(&inner, id)?;
         inner.retained.get(id).ok_or(RetainedError::Expired(id))
+    }
+
+    /// The language of `id`, while its raw bytes are retained.
+    pub fn printed_language(&self, id: u64) -> Option<PrinterLanguage> {
+        self.lock().retained.get(id).map(|(language, _)| language)
     }
 
     /// Ok if `id` is a receipt that was completed in this run.
@@ -721,7 +734,7 @@ impl ListenerState {
         let id = inner.next_receipt_id;
         inner.next_receipt_id = id.saturating_add(1);
         if let Some(raw) = raw {
-            inner.retained.insert(id, raw);
+            inner.retained.insert(id, PrinterLanguage::EscPos, raw);
         }
         sink.emit(ListenerEvent::ReceiptCompleted(ReceiptCompleted {
             id,
@@ -743,7 +756,7 @@ impl ListenerState {
         let id = inner.next_receipt_id;
         inner.next_receipt_id = id.saturating_add(1);
         if let Some(raw) = raw {
-            inner.retained.insert(id, raw);
+            inner.retained.insert(id, PrinterLanguage::Zpl, raw);
         }
         sink.emit(ListenerEvent::LabelCompleted(LabelCompleted {
             id,
@@ -1782,9 +1795,42 @@ mod tests {
                 ListenerEvent::LabelCompleted(completed) => {
                     assert_eq!(completed.label.width, 800);
                     assert_eq!(completed.label.elements.len(), 1);
-                    // The label's own bytes are kept for export.
+                    // The label's own bytes are kept for export, as .zpl
+                    // (a .bin is refused), and replay as the same label.
                     let raw = running.state.receipt_bytes(completed.id).expect("retained");
                     assert_eq!(&raw[..], ZPL_LABEL);
+                    let dir = crate::settings::tests::TempDir::new("export-zpl");
+                    std::fs::create_dir_all(&dir.0).expect("temp dir");
+                    let state = running.state.as_ref();
+                    let saved = export::export_to(
+                        state,
+                        completed.id,
+                        export::ExportFormat::Zpl,
+                        None,
+                        dir.0.join("label"),
+                    )
+                    .expect("exported");
+                    assert_eq!(saved, export::ExportResult::saved(&dir.0.join("label.zpl")));
+                    let file = std::fs::read(dir.0.join("label.zpl")).expect("written");
+                    let replayed = phantompos_core::zpl::render_zpl(
+                        &phantompos_core::zpl::parse_zpl(&file),
+                        zpl_settings().label_config(),
+                    );
+                    assert_eq!(replayed.labels, vec![completed.label.clone()]);
+                    let refused = export::export_to(
+                        state,
+                        completed.id,
+                        export::ExportFormat::Bin,
+                        None,
+                        dir.0.join("x"),
+                    )
+                    .expect_err("a label is not ESC/POS")
+                    .to_string();
+                    assert!(refused.contains(".zpl"), "{refused}");
+                    assert_eq!(
+                        state.printed_language(completed.id),
+                        Some(PrinterLanguage::Zpl)
+                    );
                 }
                 ListenerEvent::StatusSent(sent) => {
                     assert_eq!(sent.request, "~HS");
@@ -2984,7 +3030,7 @@ mod tests {
     fn retained_bytes_are_evicted_by_count_and_by_size() {
         let mut by_count = Retained::new(MAX_RETAINED_RECEIPTS, MAX_RETAINED_BYTES);
         for id in 1..=205 {
-            by_count.insert(id, vec![0; 10]);
+            by_count.insert(id, PrinterLanguage::EscPos, vec![0; 10]);
         }
         assert_eq!(by_count.entries.len(), MAX_RETAINED_RECEIPTS);
         assert!(by_count.get(5).is_none());
@@ -2992,14 +3038,17 @@ mod tests {
         assert_eq!(by_count.total, 2000);
 
         let mut by_size = Retained::new(200, 10);
-        by_size.insert(1, vec![1; 4]);
-        by_size.insert(2, vec![2; 4]);
-        by_size.insert(3, vec![3; 4]);
+        by_size.insert(1, PrinterLanguage::EscPos, vec![1; 4]);
+        by_size.insert(2, PrinterLanguage::EscPos, vec![2; 4]);
+        by_size.insert(3, PrinterLanguage::EscPos, vec![3; 4]);
         assert!(by_size.get(1).is_none());
-        assert_eq!(by_size.get(3).as_deref(), Some(&[3_u8; 4][..]));
+        assert_eq!(
+            by_size.get(3).map(|(_, bytes)| bytes.to_vec()),
+            Some(vec![3_u8; 4])
+        );
         assert_eq!(by_size.total, 8);
         // Larger than the whole cap: not kept, nothing else evicted.
-        by_size.insert(4, vec![4; 11]);
+        by_size.insert(4, PrinterLanguage::EscPos, vec![4; 11]);
         assert!(by_size.get(4).is_none());
         assert_eq!(by_size.entries.len(), 2);
         by_size.clear();

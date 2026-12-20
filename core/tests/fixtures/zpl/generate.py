@@ -178,14 +178,51 @@ fx["test_label_100x50"] = (
     "^FO300,318^ADN,18,10^FDTESTE-0001^FS"
     "^PQ1^XZ"
 ).encode("utf-8")
-fx["test_label_100x150.300dpi"] = (
-    "^XA^CI13^PW1181^LL1772^LH0,0"
-    "^FO18,18^GB1145,1736,3^FS"
+fx["test_label_100x50.300dpi"] = (
+    "^XA^CI28^PW1200^LL600^LH0,0"
+    "^FO18,18^GB1164,564,3^FS"
     "^FO36,36^AFN,78,39^FDEtiqueta de teste^FS"
-    "^FO36,130^ADN,54,30^FDArgox emulando ZPL^FS"
-    "^BY3,3,120^FO300,1500^BCN,,Y,N^FDTESTE-0002^FS"
+    "^FO36,126^ADN,54,30^FDZebra da farmácia^FS"
+    "^FO36,192^ADN,36,20^FDÁÉÍÓÚ ãõ ç ÂÊÔ à^FS"
+    "^FO36,240^GB1128,0,3^FS"
+    "^FO36,258^ADN,36,20^FD100 x 50 mm · 300 dpi · utf8^FS"
+    "^BY3,3,120^FO300,330^BCN,,N,N^FDTESTE-0001^FS"
+    "^FO450,462^ADN,36,20^FDTESTE-0001^FS"
     "^PQ1^XZ"
-).encode("cp850")
+).encode("utf-8")
+
+
+def shipping_label(dpi):
+    """100 x 150 mm shipping-style label, the same layout at 203 or 300 dpi
+    (8 or 12 dots/mm), in CP850 with a rounded box and a Code 128 with its
+    interpretation line (in the field's ^A font)."""
+    k = 8 if dpi == 203 else 12
+
+    def d(mm):  # millimetres to dots
+        return round(mm * k)
+
+    m = 1 if dpi == 203 else 2  # font magnification step
+    big = "^AFN,{},{}".format(26 * (m + 1), 13 * (m + 1))
+    mid = "^ADN,{},{}".format(18 * (m + 1), 10 * (m + 1))
+    small = "^ADN,{},{}".format(18 * m, 10 * m)
+    return (
+        f"^XA^CI13^PW{d(100)}^LL{d(150)}^LH0,0"
+        f"^FO{d(2)},{d(2)}^GB{d(96)},{d(146)},{d(0.25) or 2}^FS"
+        f"^FO{d(5)},{d(5)}{big}^FDEtiqueta de teste^FS"
+        f"^FO{d(5)},{d(16)}{mid}^FDArgox emulando ZPL^FS"
+        f"^FO{d(5)},{d(26)}^GB{d(90)},0,{d(0.25) or 2}^FS"
+        f"^FO{d(5)},{d(30)}{small}^FDDestinatário: João Conceição^FS"
+        f"^FO{d(5)},{d(36)}{small}^FDRua das Acácias, 120 · São Paulo^FS"
+        f"^FO{d(5)},{d(42)}{small}^FD100 x 150 mm · {dpi} dpi · cp850^FS"
+        f"^FO{d(5)},{d(52)}^GB{d(40)},{d(20)},{d(0.5)},B,3^FS"
+        f"^FO{d(9)},{d(58)}{mid}^FDLOTE 42^FS"
+        f"^BY{2 if dpi == 203 else 3},3,{d(15)}^FO{d(15)},{d(120)}{small}^BCN,,Y,N^FDTESTE-0002^FS"
+        "^PQ1^XZ"
+    ).encode("cp850")
+
+
+fx["test_label_100x150"] = shipping_label(203)
+fx["test_label_100x150.300dpi"] = shipping_label(300)
 
 if __name__ == "__main__":
     for name, data in fx.items():

@@ -1,0 +1,1062 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        94,
+        67,
+        73,
+        49,
+        51
+      ],
+      "command": {
+        "encoding": "cp850",
+        "type": "changeEncoding",
+        "value": 13
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        80,
+        87,
+        56,
+        48,
+        48
+      ],
+      "command": {
+        "dots": 800,
+        "type": "printWidth"
+      },
+      "offset": 8
+    },
+    {
+      "bytes": [
+        94,
+        76,
+        76,
+        49,
+        50,
+        48,
+        48
+      ],
+      "command": {
+        "dots": 1200,
+        "type": "labelLength"
+      },
+      "offset": 14
+    },
+    {
+      "bytes": [
+        94,
+        76,
+        72,
+        48,
+        44,
+        48
+      ],
+      "command": {
+        "type": "labelHome",
+        "x": 0,
+        "y": 0
+      },
+      "offset": 21
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        54,
+        44,
+        49,
+        54
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 16,
+        "y": 16
+      },
+      "offset": 27
+    },
+    {
+      "bytes": [
+        94,
+        71,
+        66,
+        55,
+        54,
+        56,
+        44,
+        49,
+        49,
+        54,
+        56,
+        44,
+        50
+      ],
+      "command": {
+        "color": null,
+        "height": 1168,
+        "rounding": null,
+        "thickness": 2,
+        "type": "graphicBox",
+        "width": 768
+      },
+      "offset": 35
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 48
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        52,
+        48,
+        44,
+        52,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 40,
+        "y": 40
+      },
+      "offset": 51
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        70,
+        78,
+        44,
+        53,
+        50,
+        44,
+        50,
+        54
+      ],
+      "command": {
+        "font": "F",
+        "height": 52,
+        "orientation": "normal",
+        "type": "font",
+        "width": 26
+      },
+      "offset": 59
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        69,
+        116,
+        105,
+        113,
+        117,
+        101,
+        116,
+        97,
+        32,
+        100,
+        101,
+        32,
+        116,
+        101,
+        115,
+        116,
+        101
+      ],
+      "command": {
+        "text": "Etiqueta de teste",
+        "type": "fieldData"
+      },
+      "offset": 69
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 89
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        52,
+        48,
+        44,
+        49,
+        50,
+        56
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 40,
+        "y": 128
+      },
+      "offset": 92
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78,
+        44,
+        51,
+        54,
+        44,
+        50,
+        48
+      ],
+      "command": {
+        "font": "D",
+        "height": 36,
+        "orientation": "normal",
+        "type": "font",
+        "width": 20
+      },
+      "offset": 101
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        65,
+        114,
+        103,
+        111,
+        120,
+        32,
+        101,
+        109,
+        117,
+        108,
+        97,
+        110,
+        100,
+        111,
+        32,
+        90,
+        80,
+        76
+      ],
+      "command": {
+        "text": "Argox emulando ZPL",
+        "type": "fieldData"
+      },
+      "offset": 111
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 132
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        52,
+        48,
+        44,
+        50,
+        48,
+        56
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 40,
+        "y": 208
+      },
+      "offset": 135
+    },
+    {
+      "bytes": [
+        94,
+        71,
+        66,
+        55,
+        50,
+        48,
+        44,
+        48,
+        44,
+        50
+      ],
+      "command": {
+        "color": null,
+        "height": 0,
+        "rounding": null,
+        "thickness": 2,
+        "type": "graphicBox",
+        "width": 720
+      },
+      "offset": 144
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 154
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        52,
+        48,
+        44,
+        50,
+        52,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 40,
+        "y": 240
+      },
+      "offset": 157
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78,
+        44,
+        49,
+        56,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "font": "D",
+        "height": 18,
+        "orientation": "normal",
+        "type": "font",
+        "width": 10
+      },
+      "offset": 166
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        68,
+        101,
+        115,
+        116,
+        105,
+        110,
+        97,
+        116,
+        160,
+        114,
+        105,
+        111,
+        58,
+        32,
+        74,
+        111,
+        198,
+        111,
+        32,
+        67,
+        111,
+        110,
+        99,
+        101,
+        105,
+        135,
+        198,
+        111
+      ],
+      "command": {
+        "text": "Destinatário: João Conceição",
+        "type": "fieldData"
+      },
+      "offset": 176
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 207
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        52,
+        48,
+        44,
+        50,
+        56,
+        56
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 40,
+        "y": 288
+      },
+      "offset": 210
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78,
+        44,
+        49,
+        56,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "font": "D",
+        "height": 18,
+        "orientation": "normal",
+        "type": "font",
+        "width": 10
+      },
+      "offset": 219
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        82,
+        117,
+        97,
+        32,
+        100,
+        97,
+        115,
+        32,
+        65,
+        99,
+        160,
+        99,
+        105,
+        97,
+        115,
+        44,
+        32,
+        49,
+        50,
+        48,
+        32,
+        250,
+        32,
+        83,
+        198,
+        111,
+        32,
+        80,
+        97,
+        117,
+        108,
+        111
+      ],
+      "command": {
+        "text": "Rua das Acácias, 120 · São Paulo",
+        "type": "fieldData"
+      },
+      "offset": 229
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 264
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        52,
+        48,
+        44,
+        51,
+        51,
+        54
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 40,
+        "y": 336
+      },
+      "offset": 267
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78,
+        44,
+        49,
+        56,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "font": "D",
+        "height": 18,
+        "orientation": "normal",
+        "type": "font",
+        "width": 10
+      },
+      "offset": 276
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        49,
+        48,
+        48,
+        32,
+        120,
+        32,
+        49,
+        53,
+        48,
+        32,
+        109,
+        109,
+        32,
+        250,
+        32,
+        50,
+        48,
+        51,
+        32,
+        100,
+        112,
+        105,
+        32,
+        250,
+        32,
+        99,
+        112,
+        56,
+        53,
+        48
+      ],
+      "command": {
+        "text": "100 x 150 mm · 203 dpi · cp850",
+        "type": "fieldData"
+      },
+      "offset": 286
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 319
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        52,
+        48,
+        44,
+        52,
+        49,
+        54
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 40,
+        "y": 416
+      },
+      "offset": 322
+    },
+    {
+      "bytes": [
+        94,
+        71,
+        66,
+        51,
+        50,
+        48,
+        44,
+        49,
+        54,
+        48,
+        44,
+        52,
+        44,
+        66,
+        44,
+        51
+      ],
+      "command": {
+        "color": "black",
+        "height": 160,
+        "rounding": 3,
+        "thickness": 4,
+        "type": "graphicBox",
+        "width": 320
+      },
+      "offset": 331
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 347
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        55,
+        50,
+        44,
+        52,
+        54,
+        52
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 72,
+        "y": 464
+      },
+      "offset": 350
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78,
+        44,
+        51,
+        54,
+        44,
+        50,
+        48
+      ],
+      "command": {
+        "font": "D",
+        "height": 36,
+        "orientation": "normal",
+        "type": "font",
+        "width": 20
+      },
+      "offset": 359
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        76,
+        79,
+        84,
+        69,
+        32,
+        52,
+        50
+      ],
+      "command": {
+        "text": "LOTE 42",
+        "type": "fieldData"
+      },
+      "offset": 369
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 379
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        89,
+        50,
+        44,
+        51,
+        44,
+        49,
+        50,
+        48
+      ],
+      "command": {
+        "height": 120,
+        "moduleWidth": 2,
+        "ratio": "3",
+        "type": "barcodeDefaults"
+      },
+      "offset": 382
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        50,
+        48,
+        44,
+        57,
+        54,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 120,
+        "y": 960
+      },
+      "offset": 392
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78,
+        44,
+        49,
+        56,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "font": "D",
+        "height": 18,
+        "orientation": "normal",
+        "type": "font",
+        "width": 10
+      },
+      "offset": 402
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        67,
+        78,
+        44,
+        44,
+        89,
+        44,
+        78
+      ],
+      "command": {
+        "height": null,
+        "interpretationAbove": false,
+        "interpretationLine": true,
+        "mode": "none",
+        "orientation": "normal",
+        "type": "code128",
+        "uccCheckDigit": false
+      },
+      "offset": 412
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        84,
+        69,
+        83,
+        84,
+        69,
+        45,
+        48,
+        48,
+        48,
+        50
+      ],
+      "command": {
+        "text": "TESTE-0002",
+        "type": "fieldData"
+      },
+      "offset": 421
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 434
+    },
+    {
+      "bytes": [
+        94,
+        80,
+        81,
+        49
+      ],
+      "command": {
+        "quantity": 1,
+        "type": "printQuantity"
+      },
+      "offset": 437
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 441
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "color": "black",
+          "height": 1168,
+          "rounding": 0,
+          "thickness": 2,
+          "type": "box",
+          "width": 768,
+          "x": 16,
+          "y": 16
+        },
+        {
+          "advance": 32,
+          "approximate": false,
+          "baseline": 42,
+          "charHeight": 52,
+          "charWidth": 26,
+          "font": "F",
+          "height": 52,
+          "text": "Etiqueta de teste",
+          "type": "text",
+          "width": 538,
+          "x": 40,
+          "y": 40
+        },
+        {
+          "advance": 24,
+          "approximate": false,
+          "baseline": 28,
+          "charHeight": 36,
+          "charWidth": 20,
+          "font": "D",
+          "height": 36,
+          "text": "Argox emulando ZPL",
+          "type": "text",
+          "width": 428,
+          "x": 40,
+          "y": 128
+        },
+        {
+          "color": "black",
+          "height": 2,
+          "rounding": 0,
+          "thickness": 2,
+          "type": "box",
+          "width": 720,
+          "x": 40,
+          "y": 208
+        },
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "Destinatário: João Conceição",
+          "type": "text",
+          "width": 334,
+          "x": 40,
+          "y": 240
+        },
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "Rua das Acácias, 120 · São Paulo",
+          "type": "text",
+          "width": 382,
+          "x": 40,
+          "y": 288
+        },
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "100 x 150 mm · 203 dpi · cp850",
+          "type": "text",
+          "width": 358,
+          "x": 40,
+          "y": 336
+        },
+        {
+          "color": "black",
+          "height": 160,
+          "rounding": 3,
+          "thickness": 4,
+          "type": "box",
+          "width": 320,
+          "x": 40,
+          "y": 416
+        },
+        {
+          "advance": 24,
+          "approximate": false,
+          "baseline": 28,
+          "charHeight": 36,
+          "charWidth": 20,
+          "font": "D",
+          "height": 36,
+          "text": "LOTE 42",
+          "type": "text",
+          "width": 164,
+          "x": 72,
+          "y": 464
+        },
+        {
+          "data": "8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDw/DMD/M8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzw8PwzA/zPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88PD8MwP8zwPzPA",
+          "height": 120,
+          "symbology": "code128",
+          "type": "barcode",
+          "value": "TESTE-0002",
+          "width": 290,
+          "x": 120,
+          "y": 960
+        },
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "TESTE-0002",
+          "type": "text",
+          "width": 118,
+          "x": 206,
+          "y": 1082
+        }
+      ],
+      "height": 1200,
+      "notes": [],
+      "width": 800
+    }
+  ]
+}

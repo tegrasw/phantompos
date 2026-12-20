@@ -30,6 +30,8 @@
  *   --paper-curl      faint shading at the paper's long edges (roll curvature)
  *   --paper-grain     very low-contrast noise tile (paper fibre)
  *   --paper-shadow    elevation of a sheet on the desk
+ *   --liner / --liner-edge   the glossy backing paper labels sit on (a
+ *                     shade darker than the label, so the die-cut shows)
  *   --slot            the printer slot the paper feeds out of
  *   --focus-ring      keyboard focus outline colour
  *   --shadow-*        elevation (kept faint; dark theme leans on borders)
@@ -152,6 +154,8 @@
   --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.055 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --paper-shadow: 0 0 0 1px rgb(16 20 26 / 0.05), 0 1px 2px rgb(16 20 26 / 0.08),
     0 8px 22px -6px rgb(16 20 26 / 0.16);
+  --liner: #e9e6dc;
+  --liner-edge: rgb(16 20 26 / 0.08);
   --slot: #23262b;
   --scrim: rgb(16 20 26 / 0.34);
 
@@ -266,6 +270,8 @@
     --paper-curl: rgb(0 0 0 / 0.06);
     --paper-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), 0 1px 2px rgb(0 0 0 / 0.5),
       0 10px 24px -12px rgb(0 0 0 / 0.65);
+    --liner: #c9c4b8;
+    --liner-edge: rgb(0 0 0 / 0.35);
     --slot: #020203;
     --scrim: rgb(0 0 0 / 0.6);
 

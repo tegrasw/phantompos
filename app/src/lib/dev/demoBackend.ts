@@ -31,8 +31,10 @@
 //                    and enables ASB, staying connected for a minute so every
 //                    switch change sends an automatic status reply
 //   ?demo=zpl        label printer (ZPL): a test label's commands and a ~HS
-//                    reply (labels are drawn from stage 9); switching a state
-//                    names it as a label printer does
+//                    reply, then core's four test labels (100 x 50 and
+//                    100 x 150 mm, 203 and 300 dpi) and a label with three
+//                    copies and notes; switching a state names it as a label
+//                    printer does
 //   ?demo=tall       one completed receipt 36,000 dots tall (PNG export
 //                    beyond any single-canvas limit)
 //   &paper=58mm      initial paper; &drawer=open  initial drawer state
@@ -59,6 +61,7 @@ import type {
   ExportFormat,
   ExportResult,
   ExternalLink,
+  Label,
   ListenerState,
   ListenerStatus,
   Paper,
@@ -588,6 +591,8 @@ export const connectDemo: BackendConnector = (handlers) => {
   /** Receipt id → its own bytes (for the `.bin` export). */
   const receiptBytes = new Map<number, number[]>();
   let lastExport: DemoExport | null = null;
+  /** Ids of the demo's labels (named label-N in exports). */
+  const labelIds = new Set<number>();
   let lastLink: string | null = null;
   const initialFaults = (params.get("status") ?? "").split(",");
   let printer: PrinterStatus = {
@@ -668,6 +673,35 @@ export const connectDemo: BackendConnector = (handlers) => {
   function setListener(state: ListenerState): void {
     listener = listenerStatus(state);
     if (!disposed) handlers.onListenerStatus(listener);
+  }
+
+  /** Core's test labels (fixture JSON), as `label:completed` sends them. */
+  async function zplFixtures(): Promise<void> {
+    const base = "../../../../core/tests/fixtures/zpl/";
+    const names = [
+      "test_label_100x50",
+      "test_label_100x50.300dpi",
+      "test_label_100x150",
+      "test_label_100x150.300dpi",
+      "print_quantity",
+      "outside_label",
+    ];
+    const json = import.meta.glob<{ labels: Label[] }>("../../../../core/tests/fixtures/zpl/*.json", { import: "default" });
+    const zpl = import.meta.glob<string>("../../../../core/tests/fixtures/zpl/*.zpl", { query: "?url", import: "default" });
+    const { id, peer } = open();
+    for (const name of names) {
+      const [fixture, url] = await Promise.all([json[`${base}${name}.json`]?.(), zpl[`${base}${name}.zpl`]?.()]);
+      const bytes = url ? Array.from(new Uint8Array(await (await fetch(url)).arrayBuffer())) : [];
+      for (const label of fixture?.labels ?? []) {
+        if (disposed) return;
+        const labelId = nextReceipt++;
+        receiptBytes.set(labelId, bytes);
+        labelIds.add(labelId);
+        handlers.onLabelCompleted({ id: labelId, connectionId: id, peer, label });
+        await delay(180);
+      }
+    }
+    close(id);
   }
 
   /** A ZPL test label, as a label printer receives it, then a ~HS query. */
@@ -1046,6 +1080,7 @@ export const connectDemo: BackendConnector = (handlers) => {
       } else if (scenario === "zpl") {
         await delay(300);
         await zplLabel();
+        await zplFixtures();
       }
     });
   }
@@ -1089,7 +1124,7 @@ export const connectDemo: BackendConnector = (handlers) => {
       if (params.has("exportfail") || !receiptBytes.has(id)) throw `receipt ${id} is no longer available`;
       const bytes = format === "png" ? png : Uint8Array.from(receiptBytes.get(id) ?? []);
       if (!bytes) throw "png bytes are required for format png";
-      const name = `receipt-${id}.${format}`;
+      const name = `${labelIds.has(id) ? "label" : "receipt"}-${id}.${format}`;
       let binary = "";
       for (const byte of bytes) binary += String.fromCharCode(byte);
       lastExport = { name, format, base64: btoa(binary) };

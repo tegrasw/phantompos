@@ -1,6 +1,7 @@
 <!--
-  Save menu of a completed receipt, in its caption row (SPEC "Ações": save the
-  receipt as PNG, export the raw bytes). A small download button that stays
+  Save menu of a completed receipt or label, in its caption row (SPEC "Ações":
+  save it as PNG, export the raw bytes: `.bin` for a receipt, `.zpl` for a
+  label). A small download button that stays
   discreet until the receipt is hovered or focused (always visible on touch
   screens and while busy), and opens a two-item menu: "Save as PNG" and
   "Export raw bytes". Keyboard: Enter/Space/ArrowDown open it on the first
@@ -15,12 +16,14 @@
 
   let {
     id,
+    kind = "receipt",
     width,
     height,
     onSave,
   }: {
-    /** Backend id of the completed receipt. */
+    /** Backend id of the completed receipt or label. */
     id: number;
+    kind?: "receipt" | "label";
     /** Receipt size in dots (shown in the PNG item). */
     width: number;
     height: number;
@@ -29,6 +32,10 @@
   } = $props();
 
   const t = $derived(i18n.t.receiptExport);
+  const l = $derived(i18n.t.label);
+  const raw: ExportFormat = $derived(kind === "label" ? "zpl" : "bin");
+  const menuLabel = $derived(kind === "label" ? l.menu(id) : t.menu(id));
+  const menuTitle = $derived(kind === "label" ? l.menuTitle : t.menuTitle);
   let trigger: HTMLButtonElement | undefined = $state();
   let open = $state(false);
   let busy = $state(false);
@@ -77,9 +84,9 @@
     bind:this={trigger}
     aria-haspopup="menu"
     aria-expanded={open}
-    aria-label={t.menu(id)}
+    aria-label={menuLabel}
     aria-busy={busy}
-    title={busy ? t.saving : t.menuTitle}
+    title={busy ? t.saving : menuTitle}
     disabled={busy}
     onclick={() => (open = !open)}
     onkeydown={onTriggerKey}
@@ -90,7 +97,7 @@
 </span>
 
 {#if open && trigger}
-  <Popover anchor={trigger} align="end" role="menu" label={t.menu(id)} onClose={() => (open = false)}>
+  <Popover anchor={trigger} align="end" role="menu" label={menuLabel} onClose={() => (open = false)}>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="menu" onkeydown={onMenuKey}>
       <button type="button" role="menuitem" class="item" onclick={() => choose("png")}>
@@ -100,11 +107,11 @@
           <span class="detail">{t.pngDetail(width, height)}</span>
         </span>
       </button>
-      <button type="button" role="menuitem" class="item" onclick={() => choose("bin")}>
+      <button type="button" role="menuitem" class="item" onclick={() => choose(raw)}>
         <span class="glyph"><Icon name="fileBin" size={15} /></span>
         <span class="text">
-          <span class="title">{t.bin}</span>
-          <span class="detail">{t.binDetail}</span>
+          <span class="title">{kind === "label" ? l.zpl : t.bin}</span>
+          <span class="detail">{kind === "label" ? l.zplDetail : t.binDetail}</span>
         </span>
       </button>
     </div>
@@ -138,6 +145,8 @@
   /* Discreet until the receipt is hovered or something in it has focus. */
   :global(.receipt:hover) .trigger,
   :global(.receipt:focus-within) .trigger,
+  :global(.label-entry:hover) .trigger,
+  :global(.label-entry:focus-within) .trigger,
   .active .trigger,
   .trigger:focus-visible {
     opacity: 1;

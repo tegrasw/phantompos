@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import process from "node:process";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { defineConfig } from "vite";
+import { defineConfig, searchForWorkspaceRoot } from "vite";
 
 // The About view shows the version and the app's own license (the repo's
 // LICENSE, outside the Vite root, so it is read here rather than imported).
@@ -37,6 +37,10 @@ export default defineConfig({
           port: 1421,
         }
       : undefined,
+    fs: {
+      // The dev-only demo backend (?demo=zpl) shows core's ZPL fixtures.
+      allow: [searchForWorkspaceRoot(process.cwd()), "../core/tests/fixtures/zpl"],
+    },
     watch: {
       // Rust sources are rebuilt by the Tauri CLI, not by Vite.
       ignored: ["**/src-tauri/**"],

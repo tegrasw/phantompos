@@ -1,4 +1,5 @@
-// Shows one receipt as a column of canvas tiles.
+// Shows one receipt (or label: `SheetTiles` with another renderer) as a
+// column of canvas tiles.
 //
 // Receipts can be arbitrarily long, and browsers limit canvas size, so the
 // bitmap is split into bands of TILE_DOTS rows. Tiles far outside the
@@ -16,6 +17,15 @@ const REDRAW_MARGIN_DOTS = 64;
 /** Keep bitmaps for tiles within this distance of the viewport. */
 const KEEP_MARGIN = "1500px 0px";
 
+/** A sheet of paper in dots. */
+export interface Sheet {
+  width: number;
+  height: number;
+}
+
+/** Draws paper rows `[top, top + rows)` of a sheet into a canvas, one pixel per dot. */
+export type BandRenderer<S> = (canvas: HTMLCanvasElement, sheet: S, top: number, rows: number) => void;
+
 interface Tile {
   canvas: HTMLCanvasElement;
   top: number;
@@ -24,18 +34,27 @@ interface Tile {
   dirty: boolean;
 }
 
-export class ReceiptTiles {
+export class SheetTiles<S extends Sheet> {
   #host: HTMLElement;
   #tiles: Tile[] = [];
-  #receipt: Receipt | null = null;
+  #receipt: S | null = null;
+  #render: BandRenderer<S>;
+  #changedFrom: (previous: S, next: S) => number;
   #zoom = 1;
   #observer: IntersectionObserver;
   #frame = 0;
   #ready = false;
   #destroyed = false;
 
-  constructor(host: HTMLElement, scrollRoot: Element | null) {
+  constructor(
+    host: HTMLElement,
+    scrollRoot: Element | null,
+    render: BandRenderer<S>,
+    changedFrom: (previous: S, next: S) => number = (a, b) => (a === b ? Infinity : 0),
+  ) {
     this.#host = host;
+    this.#render = render;
+    this.#changedFrom = changedFrom;
     this.#observer = new IntersectionObserver((entries) => this.#onIntersect(entries), {
       root: scrollRoot,
       rootMargin: KEEP_MARGIN,
@@ -48,13 +67,13 @@ export class ReceiptTiles {
     });
   }
 
-  set(receipt: Receipt, zoom: number): void {
+  set(receipt: S, zoom: number): void {
     const previous = this.#receipt;
     this.#receipt = receipt;
     const zoomChanged = zoom !== this.#zoom;
     this.#zoom = zoom;
 
-    const dirtyFrom = previous ? firstChangedRow(previous, receipt) : 0;
+    const dirtyFrom = previous ? this.#changedFrom(previous, receipt) : 0;
     const count = receipt.height > 0 ? Math.ceil(receipt.height / TILE_DOTS) : 0;
 
     while (this.#tiles.length > count) {
@@ -128,9 +147,16 @@ export class ReceiptTiles {
     if (!receipt) return;
     for (const tile of this.#tiles) {
       if (!tile.visible || !tile.dirty) continue;
-      renderBand(tile.canvas, receipt, tile.top, tile.rows);
+      this.#render(tile.canvas, receipt, tile.top, tile.rows);
       tile.dirty = false;
     }
+  }
+}
+
+/** A receipt's tiles: redraws only from the first changed line while it prints. */
+export class ReceiptTiles extends SheetTiles<Receipt> {
+  constructor(host: HTMLElement, scrollRoot: Element | null) {
+    super(host, scrollRoot, (canvas, receipt, top, rows) => renderBand(canvas, receipt, top, rows), firstChangedRow);
   }
 }
 
