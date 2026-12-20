@@ -1,0 +1,383 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        113,
+        52,
+        48,
+        48,
+        13,
+        10
+      ],
+      "command": {
+        "type": "labelWidth",
+        "width": 400
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        81,
+        50,
+        52,
+        48,
+        44,
+        50,
+        52,
+        13,
+        10
+      ],
+      "command": {
+        "length": 240,
+        "media": {
+          "dots": 24,
+          "kind": "gap"
+        },
+        "offset": null,
+        "type": "formLength"
+      },
+      "offset": 6
+    },
+    {
+      "bytes": [
+        78,
+        13,
+        10
+      ],
+      "command": {
+        "type": "clearBuffer"
+      },
+      "offset": 15
+    },
+    {
+      "bytes": [
+        65,
+        49,
+        48,
+        44,
+        49,
+        48,
+        44,
+        48,
+        44,
+        51,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        103,
+        97,
+        112,
+        32,
+        51,
+        32,
+        109,
+        109,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "3",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "gap 3 mm",
+        "type": "text",
+        "variables": false,
+        "vertical": 1,
+        "x": 10,
+        "y": 10
+      },
+      "offset": 18
+    },
+    {
+      "bytes": [
+        80,
+        49,
+        13,
+        10
+      ],
+      "command": {
+        "copies": null,
+        "labels": 1,
+        "type": "print"
+      },
+      "offset": 47
+    },
+    {
+      "bytes": [
+        81,
+        49,
+        54,
+        48,
+        44,
+        48,
+        13,
+        10
+      ],
+      "command": {
+        "length": 160,
+        "media": {
+          "dots": 0,
+          "kind": "gap"
+        },
+        "offset": null,
+        "type": "formLength"
+      },
+      "offset": 51
+    },
+    {
+      "bytes": [
+        78,
+        13,
+        10
+      ],
+      "command": {
+        "type": "clearBuffer"
+      },
+      "offset": 59
+    },
+    {
+      "bytes": [
+        65,
+        49,
+        48,
+        44,
+        49,
+        48,
+        44,
+        48,
+        44,
+        51,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        99,
+        111,
+        110,
+        116,
+        105,
+        110,
+        117,
+        111,
+        117,
+        115,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "3",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "continuous",
+        "type": "text",
+        "variables": false,
+        "vertical": 1,
+        "x": 10,
+        "y": 10
+      },
+      "offset": 62
+    },
+    {
+      "bytes": [
+        80,
+        49,
+        13,
+        10
+      ],
+      "command": {
+        "copies": null,
+        "labels": 1,
+        "type": "print"
+      },
+      "offset": 93
+    },
+    {
+      "bytes": [
+        81,
+        50,
+        48,
+        48,
+        44,
+        66,
+        50,
+        52,
+        44,
+        45,
+        49,
+        54,
+        13,
+        10
+      ],
+      "command": {
+        "length": 200,
+        "media": {
+          "dots": 24,
+          "kind": "blackMark"
+        },
+        "offset": -16,
+        "type": "formLength"
+      },
+      "offset": 97
+    },
+    {
+      "bytes": [
+        78,
+        13,
+        10
+      ],
+      "command": {
+        "type": "clearBuffer"
+      },
+      "offset": 111
+    },
+    {
+      "bytes": [
+        65,
+        49,
+        48,
+        44,
+        49,
+        48,
+        44,
+        48,
+        44,
+        51,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        98,
+        108,
+        97,
+        99,
+        107,
+        32,
+        109,
+        97,
+        114,
+        107,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "3",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "black mark",
+        "type": "text",
+        "variables": false,
+        "vertical": 1,
+        "x": 10,
+        "y": 10
+      },
+      "offset": 114
+    },
+    {
+      "bytes": [
+        80,
+        49,
+        13,
+        10
+      ],
+      "command": {
+        "copies": null,
+        "labels": 1,
+        "type": "print"
+      },
+      "offset": 145
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 14,
+          "approximate": false,
+          "baseline": 16,
+          "charHeight": 20,
+          "charWidth": 12,
+          "font": "3",
+          "height": 20,
+          "text": "gap 3 mm",
+          "type": "text",
+          "width": 110,
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "gap": 24,
+      "height": 240,
+      "notes": [],
+      "width": 400
+    },
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 14,
+          "approximate": false,
+          "baseline": 16,
+          "charHeight": 20,
+          "charWidth": 12,
+          "font": "3",
+          "height": 20,
+          "text": "continuous",
+          "type": "text",
+          "width": 138,
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "gap": 0,
+      "height": 160,
+      "notes": [],
+      "width": 400
+    },
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 14,
+          "approximate": false,
+          "baseline": 16,
+          "charHeight": 20,
+          "charWidth": 12,
+          "font": "3",
+          "height": 20,
+          "text": "black mark",
+          "type": "text",
+          "width": 138,
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "height": 200,
+      "notes": [],
+      "width": 400
+    }
+  ]
+}

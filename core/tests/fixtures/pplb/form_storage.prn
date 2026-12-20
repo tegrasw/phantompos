@@ -1,0 +1,10 @@
+FK"FORM1"
+FS"FORM1"
+N
+A10,10,0,3,1,1,N,"stored, not drawn"
+P1
+FE
+N
+FR"FORM1"
+A10,40,0,3,1,1,N,"drawn"
+P1

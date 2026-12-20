@@ -1,0 +1,15 @@
+I8,3,351
+q1200
+Q1800,36
+N
+X24,24,3,1176,1776
+A60,60,0,4,2,2,N,"Etiqueta de teste"
+A60,192,0,3,1,1,N,"Argox emulando PPLB"
+LO60,312,1080,3
+A60,360,0,2,1,1,N,"Destinat rio: Jo„o Concei‡„o"
+A60,432,0,2,1,1,N,"Rua das Ac cias, 120 ú S„o Paulo"
+A60,504,0,2,1,1,N,"100 x 150 mm ú 300 dpi ú cp860"
+X60,624,6,540,864
+A108,696,0,3,1,2,N,"LOTE 42"
+B180,1440,0,1B,3,2,180,B,"TESTE-0002"
+P1

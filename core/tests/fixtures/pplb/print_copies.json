@@ -1,0 +1,181 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        78,
+        13,
+        10
+      ],
+      "command": {
+        "type": "clearBuffer"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        65,
+        49,
+        48,
+        44,
+        49,
+        48,
+        44,
+        48,
+        44,
+        51,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        116,
+        104,
+        114,
+        101,
+        101,
+        32,
+        115,
+        101,
+        116,
+        115,
+        32,
+        111,
+        102,
+        32,
+        116,
+        119,
+        111,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "3",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "three sets of two",
+        "type": "text",
+        "variables": false,
+        "vertical": 1,
+        "x": 10,
+        "y": 10
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        80,
+        51,
+        44,
+        50,
+        13,
+        10
+      ],
+      "command": {
+        "copies": 2,
+        "labels": 3,
+        "type": "print"
+      },
+      "offset": 41
+    },
+    {
+      "bytes": [
+        80,
+        13,
+        10
+      ],
+      "command": {
+        "copies": null,
+        "labels": null,
+        "type": "print"
+      },
+      "offset": 47
+    },
+    {
+      "bytes": [
+        78,
+        13,
+        10
+      ],
+      "command": {
+        "type": "clearBuffer"
+      },
+      "offset": 50
+    },
+    {
+      "bytes": [
+        80,
+        49,
+        13,
+        10
+      ],
+      "command": {
+        "copies": null,
+        "labels": 1,
+        "type": "print"
+      },
+      "offset": 53
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 6,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 14,
+          "approximate": false,
+          "baseline": 16,
+          "charHeight": 20,
+          "charWidth": 12,
+          "font": "3",
+          "height": 20,
+          "text": "three sets of two",
+          "type": "text",
+          "width": 236,
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "height": 400,
+      "notes": [],
+      "width": 800
+    },
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 14,
+          "approximate": false,
+          "baseline": 16,
+          "charHeight": 20,
+          "charWidth": 12,
+          "font": "3",
+          "height": 20,
+          "text": "three sets of two",
+          "type": "text",
+          "width": 236,
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "height": 400,
+      "notes": [],
+      "width": 800
+    },
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [],
+      "height": 400,
+      "notes": [],
+      "width": 800
+    }
+  ]
+}

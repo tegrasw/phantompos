@@ -1,0 +1,299 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        113,
+        50,
+        48,
+        48,
+        13,
+        10
+      ],
+      "command": {
+        "type": "labelWidth",
+        "width": 200
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        81,
+        49,
+        48,
+        48,
+        44,
+        49,
+        54,
+        13,
+        10
+      ],
+      "command": {
+        "length": 100,
+        "media": {
+          "dots": 16,
+          "kind": "gap"
+        },
+        "offset": null,
+        "type": "formLength"
+      },
+      "offset": 6
+    },
+    {
+      "bytes": [
+        78,
+        13,
+        10
+      ],
+      "command": {
+        "type": "clearBuffer"
+      },
+      "offset": 15
+    },
+    {
+      "bytes": [
+        65,
+        49,
+        53,
+        48,
+        44,
+        49,
+        48,
+        44,
+        48,
+        44,
+        51,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        116,
+        111,
+        111,
+        32,
+        108,
+        111,
+        110,
+        103,
+        32,
+        116,
+        101,
+        120,
+        116,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "3",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "too long text",
+        "type": "text",
+        "variables": false,
+        "vertical": 1,
+        "x": 150,
+        "y": 10
+      },
+      "offset": 18
+    },
+    {
+      "bytes": [
+        88,
+        49,
+        53,
+        48,
+        44,
+        52,
+        48,
+        44,
+        50,
+        44,
+        50,
+        53,
+        48,
+        44,
+        54,
+        48,
+        13,
+        10
+      ],
+      "command": {
+        "thickness": 2,
+        "type": "box",
+        "x": 150,
+        "xEnd": 250,
+        "y": 40,
+        "yEnd": 60
+      },
+      "offset": 53
+    },
+    {
+      "bytes": [
+        76,
+        79,
+        49,
+        48,
+        44,
+        57,
+        48,
+        44,
+        53,
+        48,
+        44,
+        50,
+        48,
+        13,
+        10
+      ],
+      "command": {
+        "height": 20,
+        "mode": "black",
+        "type": "line",
+        "width": 50,
+        "x": 10,
+        "y": 90
+      },
+      "offset": 71
+    },
+    {
+      "bytes": [
+        66,
+        49,
+        53,
+        48,
+        44,
+        54,
+        48,
+        44,
+        48,
+        44,
+        49,
+        66,
+        44,
+        50,
+        44,
+        50,
+        44,
+        51,
+        48,
+        44,
+        78,
+        44,
+        34,
+        79,
+        85,
+        84,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "height": 30,
+        "narrow": 2,
+        "readable": false,
+        "rotation": 0,
+        "symbology": "1B",
+        "text": "OUT",
+        "type": "barcode",
+        "variables": false,
+        "wide": 2,
+        "x": 150,
+        "y": 60
+      },
+      "offset": 86
+    },
+    {
+      "bytes": [
+        80,
+        49,
+        13,
+        10
+      ],
+      "command": {
+        "copies": null,
+        "labels": 1,
+        "type": "print"
+      },
+      "offset": 115
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 14,
+          "approximate": false,
+          "baseline": 16,
+          "charHeight": 20,
+          "charWidth": 12,
+          "font": "3",
+          "height": 20,
+          "text": "too long text",
+          "type": "text",
+          "width": 180,
+          "x": 150,
+          "y": 10
+        },
+        {
+          "color": "black",
+          "height": 20,
+          "rounding": 0,
+          "thickness": 2,
+          "type": "box",
+          "width": 100,
+          "x": 150,
+          "y": 40
+        },
+        {
+          "color": "black",
+          "height": 20,
+          "rounding": 0,
+          "thickness": 20,
+          "type": "box",
+          "width": 50,
+          "x": 10,
+          "y": 90
+        },
+        {
+          "data": "8wwDA/PPPz88/Azw88PA/M/zDAMD888/Pzz8DPDzw8D8z/MMAwPzzz8/PPwM8PPDwPzP8wwDA/PPPz88/Azw88PA/M/zDAMD888/Pzz8DPDzw8D8z/MMAwPzzz8/PPwM8PPDwPzP8wwDA/PPPz88/Azw88PA/M/zDAMD888/Pzz8DPDzw8D8z/MMAwPzzz8/PPwM8PPDwPzP8wwDA/PPPz88/Azw88PA/M/zDAMD888/Pzz8DPDzw8D8z/MMAwPzzz8/PPwM8PPDwPzP8wwDA/PPPz88/Azw88PA/M/zDAMD888/Pzz8DPDzw8D8z/MMAwPzzz8/PPwM8PPDwPzP8wwDA/PPPz88/Azw88PA/M/zDAMD888/Pzz8DPDzw8D8z/MMAwPzzz8/PPwM8PPDwPzP8wwDA/PPPz88/Azw88PA/M/zDAMD888/Pzz8DPDzw8D8z/MMAwPzzz8/PPwM8PPDwPzP8wwDA/PPPz88/Azw88PA/M/zDAMD888/Pzz8DPDzw8D8z/MMAwPzzz8/PPwM8PPDwPzP8wwDA/PPPz88/Azw88PA/M/zDAMD888/Pzz8DPDzw8D8z/MMAwPzzz8/PPwM8PPDwPzP8wwDA/PPPz88/Azw88PA/M/zDAMD888/Pzz8DPDzw8D8z/MMAwPzzz8/PPwM8PPDwPzP",
+          "height": 30,
+          "symbology": "code128",
+          "type": "barcode",
+          "value": "OUT",
+          "width": 136,
+          "x": 150,
+          "y": 60
+        }
+      ],
+      "gap": 16,
+      "height": 100,
+      "notes": [
+        {
+          "detail": "too long text",
+          "kind": "outsideLabel"
+        },
+        {
+          "detail": "X 150,40 100x20",
+          "kind": "outsideLabel"
+        },
+        {
+          "detail": "X 10,90 50x20",
+          "kind": "outsideLabel"
+        },
+        {
+          "detail": "OUT",
+          "kind": "outsideLabel"
+        }
+      ],
+      "width": 200
+    }
+  ]
+}

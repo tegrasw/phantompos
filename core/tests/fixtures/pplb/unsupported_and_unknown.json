@@ -1,0 +1,503 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        78,
+        13,
+        10
+      ],
+      "command": {
+        "type": "clearBuffer"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        65,
+        49,
+        48,
+        44,
+        49,
+        48,
+        44,
+        49,
+        44,
+        51,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        114,
+        111,
+        116,
+        97,
+        116,
+        101,
+        100,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "3",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 1,
+        "text": "rotated",
+        "type": "text",
+        "variables": false,
+        "vertical": 1,
+        "x": 10,
+        "y": 10
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        65,
+        49,
+        48,
+        44,
+        52,
+        48,
+        44,
+        48,
+        44,
+        65,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        115,
+        111,
+        102,
+        116,
+        32,
+        102,
+        111,
+        110,
+        116,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "A",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "soft font",
+        "type": "text",
+        "variables": false,
+        "vertical": 1,
+        "x": 10,
+        "y": 40
+      },
+      "offset": 31
+    },
+    {
+      "bytes": [
+        65,
+        49,
+        48,
+        44,
+        55,
+        48,
+        44,
+        48,
+        44,
+        51,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        76,
+        111,
+        116,
+        32,
+        34,
+        86,
+        48,
+        49,
+        13,
+        10
+      ],
+      "command": {
+        "font": "3",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "Lot ",
+        "type": "text",
+        "variables": true,
+        "vertical": 1,
+        "x": 10,
+        "y": 70
+      },
+      "offset": 61
+    },
+    {
+      "bytes": [
+        66,
+        49,
+        48,
+        44,
+        49,
+        48,
+        48,
+        44,
+        50,
+        44,
+        49,
+        44,
+        50,
+        44,
+        50,
+        44,
+        53,
+        48,
+        44,
+        78,
+        44,
+        34,
+        82,
+        79,
+        84,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "height": 50,
+        "narrow": 2,
+        "readable": false,
+        "rotation": 2,
+        "symbology": "1",
+        "text": "ROT",
+        "type": "barcode",
+        "variables": false,
+        "wide": 2,
+        "x": 10,
+        "y": 100
+      },
+      "offset": 89
+    },
+    {
+      "bytes": [
+        98,
+        49,
+        48,
+        44,
+        49,
+        54,
+        48,
+        44,
+        80,
+        44,
+        52,
+        48,
+        48,
+        44,
+        49,
+        48,
+        48,
+        44,
+        48,
+        44,
+        48,
+        44,
+        50,
+        44,
+        52,
+        44,
+        48,
+        44,
+        48,
+        44,
+        48,
+        44,
+        48,
+        44,
+        34,
+        112,
+        100,
+        102,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "name": "b",
+        "type": "unsupported"
+      },
+      "offset": 117
+    },
+    {
+      "bytes": [
+        71,
+        71,
+        49,
+        48,
+        44,
+        49,
+        48,
+        44,
+        34,
+        76,
+        79,
+        71,
+        79,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "name": "GG",
+        "type": "unsupported"
+      },
+      "offset": 158
+    },
+    {
+      "bytes": [
+        76,
+        83,
+        49,
+        48,
+        44,
+        49,
+        48,
+        44,
+        52,
+        44,
+        49,
+        48,
+        48,
+        44,
+        49,
+        48,
+        48,
+        13,
+        10
+      ],
+      "command": {
+        "name": "LS",
+        "type": "unsupported"
+      },
+      "offset": 174
+    },
+    {
+      "bytes": [
+        86,
+        48,
+        48,
+        44,
+        49,
+        53,
+        44,
+        78,
+        44,
+        34,
+        78,
+        97,
+        109,
+        101,
+        58,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "name": "V",
+        "type": "unsupported"
+      },
+      "offset": 193
+    },
+    {
+      "bytes": [
+        67,
+        48,
+        44,
+        54,
+        44,
+        78,
+        44,
+        43,
+        49,
+        44,
+        34,
+        83,
+        101,
+        114,
+        105,
+        97,
+        108,
+        58,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "name": "C",
+        "type": "unsupported"
+      },
+      "offset": 211
+    },
+    {
+      "bytes": [
+        85,
+        13,
+        10
+      ],
+      "command": {
+        "name": "U",
+        "type": "unsupported"
+      },
+      "offset": 232
+    },
+    {
+      "bytes": [
+        94,
+        101,
+        101,
+        13,
+        10
+      ],
+      "command": {
+        "name": "^ee",
+        "type": "unsupported"
+      },
+      "offset": 235
+    },
+    {
+      "bytes": [
+        63,
+        13,
+        10
+      ],
+      "command": {
+        "name": "?",
+        "type": "unsupported"
+      },
+      "offset": 240
+    },
+    {
+      "bytes": [
+        72,
+        101,
+        108,
+        108,
+        111,
+        32,
+        116,
+        104,
+        101,
+        114,
+        101,
+        13,
+        10
+      ],
+      "command": {
+        "reason": "unknownCommand",
+        "type": "unknown"
+      },
+      "offset": 243
+    },
+    {
+      "bytes": [
+        71,
+        87,
+        49,
+        48,
+        44,
+        50,
+        48,
+        48,
+        44,
+        50,
+        44,
+        50,
+        44,
+        10,
+        0,
+        255,
+        10,
+        10
+      ],
+      "command": {
+        "name": "GW",
+        "type": "unsupported"
+      },
+      "offset": 256
+    },
+    {
+      "bytes": [
+        80,
+        49,
+        13,
+        10
+      ],
+      "command": {
+        "copies": null,
+        "labels": 1,
+        "type": "print"
+      },
+      "offset": 274
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [],
+      "height": 400,
+      "notes": [
+        {
+          "detail": "rotated",
+          "kind": "rotated"
+        },
+        {
+          "detail": "A font A",
+          "kind": "unsupported"
+        },
+        {
+          "detail": "A \"Lot \" + V/C",
+          "kind": "unsupported"
+        },
+        {
+          "detail": "ROT",
+          "kind": "rotated"
+        },
+        {
+          "detail": "b",
+          "kind": "unsupported"
+        },
+        {
+          "detail": "GG",
+          "kind": "unsupported"
+        },
+        {
+          "detail": "LS",
+          "kind": "unsupported"
+        },
+        {
+          "detail": "GW",
+          "kind": "unsupported"
+        }
+      ],
+      "width": 800
+    }
+  ]
+}

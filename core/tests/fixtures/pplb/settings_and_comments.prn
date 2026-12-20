@@ -1,0 +1,10 @@
+; label settings
+D9
+S3
+OD
+ZT
+JF
+JB
+N
+A10,10,0,3,1,1,N,"settings do not draw"
+P1

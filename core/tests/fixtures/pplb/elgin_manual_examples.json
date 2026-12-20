@@ -1,0 +1,846 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        78,
+        13,
+        10
+      ],
+      "command": {
+        "type": "clearBuffer"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        68,
+        57,
+        13,
+        10
+      ],
+      "command": {
+        "name": "D",
+        "type": "setting",
+        "value": "9"
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        83,
+        51,
+        13,
+        10
+      ],
+      "command": {
+        "name": "S",
+        "type": "setting",
+        "value": "3"
+      },
+      "offset": 7
+    },
+    {
+      "bytes": [
+        74,
+        70,
+        13,
+        10
+      ],
+      "command": {
+        "name": "JF",
+        "type": "setting",
+        "value": ""
+      },
+      "offset": 11
+    },
+    {
+      "bytes": [
+        90,
+        84,
+        13,
+        10
+      ],
+      "command": {
+        "name": "Z",
+        "type": "setting",
+        "value": "T"
+      },
+      "offset": 15
+    },
+    {
+      "bytes": [
+        81,
+        52,
+        56,
+        48,
+        44,
+        50,
+        52,
+        13,
+        10
+      ],
+      "command": {
+        "length": 480,
+        "media": {
+          "dots": 24,
+          "kind": "gap"
+        },
+        "offset": null,
+        "type": "formLength"
+      },
+      "offset": 19
+    },
+    {
+      "bytes": [
+        113,
+        56,
+        51,
+        50,
+        13,
+        10
+      ],
+      "command": {
+        "type": "labelWidth",
+        "width": 832
+      },
+      "offset": 28
+    },
+    {
+      "bytes": [
+        65,
+        53,
+        48,
+        44,
+        51,
+        48,
+        44,
+        48,
+        44,
+        49,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        69,
+        115,
+        116,
+        97,
+        32,
+        101,
+        32,
+        97,
+        32,
+        102,
+        111,
+        110,
+        116,
+        101,
+        32,
+        49,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "1",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "Esta e a fonte 1",
+        "type": "text",
+        "variables": false,
+        "vertical": 1,
+        "x": 50,
+        "y": 30
+      },
+      "offset": 34
+    },
+    {
+      "bytes": [
+        65,
+        53,
+        48,
+        44,
+        55,
+        48,
+        44,
+        48,
+        44,
+        50,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        69,
+        115,
+        116,
+        97,
+        32,
+        101,
+        32,
+        97,
+        32,
+        102,
+        111,
+        110,
+        116,
+        101,
+        32,
+        50,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "2",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "Esta e a fonte 2",
+        "type": "text",
+        "variables": false,
+        "vertical": 1,
+        "x": 50,
+        "y": 70
+      },
+      "offset": 71
+    },
+    {
+      "bytes": [
+        65,
+        53,
+        48,
+        44,
+        49,
+        49,
+        48,
+        44,
+        48,
+        44,
+        51,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        69,
+        115,
+        116,
+        97,
+        32,
+        101,
+        32,
+        97,
+        32,
+        102,
+        111,
+        110,
+        116,
+        101,
+        32,
+        51,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "3",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "Esta e a fonte 3",
+        "type": "text",
+        "variables": false,
+        "vertical": 1,
+        "x": 50,
+        "y": 110
+      },
+      "offset": 108
+    },
+    {
+      "bytes": [
+        65,
+        53,
+        48,
+        44,
+        49,
+        53,
+        48,
+        44,
+        48,
+        44,
+        52,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        69,
+        115,
+        116,
+        97,
+        32,
+        101,
+        32,
+        97,
+        32,
+        102,
+        111,
+        110,
+        116,
+        101,
+        32,
+        52,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "4",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "Esta e a fonte 4",
+        "type": "text",
+        "variables": false,
+        "vertical": 1,
+        "x": 50,
+        "y": 150
+      },
+      "offset": 146
+    },
+    {
+      "bytes": [
+        65,
+        53,
+        48,
+        44,
+        50,
+        48,
+        48,
+        44,
+        48,
+        44,
+        53,
+        44,
+        49,
+        44,
+        49,
+        44,
+        82,
+        44,
+        34,
+        69,
+        83,
+        84,
+        65,
+        32,
+        69,
+        32,
+        65,
+        32,
+        70,
+        79,
+        78,
+        84,
+        69,
+        32,
+        53,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "5",
+        "horizontal": 1,
+        "reverse": true,
+        "rotation": 0,
+        "text": "ESTA E A FONTE 5",
+        "type": "text",
+        "variables": false,
+        "vertical": 1,
+        "x": 50,
+        "y": 200
+      },
+      "offset": 184
+    },
+    {
+      "bytes": [
+        80,
+        49,
+        13,
+        10
+      ],
+      "command": {
+        "copies": null,
+        "labels": 1,
+        "type": "print"
+      },
+      "offset": 222
+    },
+    {
+      "bytes": [
+        78,
+        13,
+        10
+      ],
+      "command": {
+        "type": "clearBuffer"
+      },
+      "offset": 226
+    },
+    {
+      "bytes": [
+        66,
+        50,
+        48,
+        44,
+        50,
+        48,
+        44,
+        48,
+        44,
+        69,
+        56,
+        48,
+        44,
+        51,
+        44,
+        51,
+        44,
+        56,
+        48,
+        44,
+        66,
+        44,
+        34,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "height": 80,
+        "narrow": 3,
+        "readable": true,
+        "rotation": 0,
+        "symbology": "E80",
+        "text": "1234567",
+        "type": "barcode",
+        "variables": false,
+        "wide": 3,
+        "x": 20,
+        "y": 20
+      },
+      "offset": 229
+    },
+    {
+      "bytes": [
+        66,
+        51,
+        53,
+        48,
+        44,
+        50,
+        48,
+        44,
+        48,
+        44,
+        49,
+        44,
+        51,
+        44,
+        53,
+        44,
+        56,
+        48,
+        44,
+        66,
+        44,
+        34,
+        65,
+        48,
+        66,
+        49,
+        67,
+        50,
+        68,
+        51,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "height": 80,
+        "narrow": 3,
+        "readable": true,
+        "rotation": 0,
+        "symbology": "1",
+        "text": "A0B1C2D3",
+        "type": "barcode",
+        "variables": false,
+        "wide": 5,
+        "x": 350,
+        "y": 20
+      },
+      "offset": 262
+    },
+    {
+      "bytes": [
+        66,
+        50,
+        53,
+        48,
+        44,
+        50,
+        50,
+        48,
+        44,
+        48,
+        44,
+        69,
+        51,
+        48,
+        44,
+        51,
+        44,
+        53,
+        44,
+        56,
+        48,
+        44,
+        66,
+        44,
+        34,
+        55,
+        56,
+        57,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "height": 80,
+        "narrow": 3,
+        "readable": true,
+        "rotation": 0,
+        "symbology": "E30",
+        "text": "789123456789",
+        "type": "barcode",
+        "variables": false,
+        "wide": 5,
+        "x": 250,
+        "y": 220
+      },
+      "offset": 295
+    },
+    {
+      "bytes": [
+        80,
+        49,
+        13,
+        10
+      ],
+      "command": {
+        "copies": null,
+        "labels": 1,
+        "type": "print"
+      },
+      "offset": 335
+    },
+    {
+      "bytes": [
+        78,
+        13,
+        10
+      ],
+      "command": {
+        "type": "clearBuffer"
+      },
+      "offset": 339
+    },
+    {
+      "bytes": [
+        65,
+        53,
+        48,
+        44,
+        51,
+        48,
+        44,
+        48,
+        44,
+        52,
+        44,
+        49,
+        44,
+        49,
+        44,
+        82,
+        44,
+        34,
+        82,
+        69,
+        84,
+        65,
+        78,
+        71,
+        85,
+        76,
+        79,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "4",
+        "horizontal": 1,
+        "reverse": true,
+        "rotation": 0,
+        "text": "RETANGULO",
+        "type": "text",
+        "variables": false,
+        "vertical": 1,
+        "x": 50,
+        "y": 30
+      },
+      "offset": 342
+    },
+    {
+      "bytes": [
+        88,
+        53,
+        48,
+        44,
+        56,
+        48,
+        44,
+        51,
+        44,
+        55,
+        53,
+        48,
+        44,
+        51,
+        53,
+        48,
+        13,
+        10
+      ],
+      "command": {
+        "thickness": 3,
+        "type": "box",
+        "x": 50,
+        "xEnd": 750,
+        "y": 80,
+        "yEnd": 350
+      },
+      "offset": 372
+    },
+    {
+      "bytes": [
+        80,
+        49,
+        13,
+        10
+      ],
+      "command": {
+        "copies": null,
+        "labels": 1,
+        "type": "print"
+      },
+      "offset": 390
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 10,
+          "approximate": false,
+          "baseline": 10,
+          "charHeight": 12,
+          "charWidth": 8,
+          "font": "1",
+          "height": 12,
+          "text": "Esta e a fonte 1",
+          "type": "text",
+          "width": 158,
+          "x": 50,
+          "y": 30
+        },
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 13,
+          "charHeight": 16,
+          "charWidth": 10,
+          "font": "2",
+          "height": 16,
+          "text": "Esta e a fonte 2",
+          "type": "text",
+          "width": 190,
+          "x": 50,
+          "y": 70
+        },
+        {
+          "advance": 14,
+          "approximate": false,
+          "baseline": 16,
+          "charHeight": 20,
+          "charWidth": 12,
+          "font": "3",
+          "height": 20,
+          "text": "Esta e a fonte 3",
+          "type": "text",
+          "width": 222,
+          "x": 50,
+          "y": 110
+        },
+        {
+          "advance": 16,
+          "approximate": false,
+          "baseline": 20,
+          "charHeight": 24,
+          "charWidth": 14,
+          "font": "4",
+          "height": 24,
+          "text": "Esta e a fonte 4",
+          "type": "text",
+          "width": 254,
+          "x": 50,
+          "y": 150
+        },
+        {
+          "advance": 36,
+          "approximate": false,
+          "baseline": 40,
+          "charHeight": 48,
+          "charWidth": 32,
+          "font": "5",
+          "height": 48,
+          "reverse": true,
+          "text": "ESTA E A FONTE 5",
+          "type": "text",
+          "width": 572,
+          "x": 50,
+          "y": 200
+        }
+      ],
+      "gap": 24,
+      "height": 480,
+      "notes": [],
+      "width": 832
+    },
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "data": "/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgPxwOABxwB+AOB/x+BwBx+AOB/wPxwBwB+PwP+Bxx+AOAPwOP+Bx/x/+PwB/xx+A/HA4AHHAH4A4H/H4HAHH4A4H/A/HAHAH4/A/4HHH4A4A/A4/4HH/H/4/AH/HH4D8cDgAccAfgDgf8fgcAcfgDgf8D8cAcAfj8D/gccfgDgD8Dj/gcf8f/j8Af8cfgA==",
+          "height": 80,
+          "symbology": "code128",
+          "type": "barcode",
+          "value": "A0B1C2D3",
+          "width": 369,
+          "x": 350,
+          "y": 20
+        },
+        {
+          "advance": 12,
+          "approximate": true,
+          "baseline": 13,
+          "charHeight": 16,
+          "charWidth": 10,
+          "font": "2",
+          "height": 16,
+          "text": "A0B1C2D3",
+          "type": "text",
+          "width": 94,
+          "x": 487,
+          "y": 102
+        }
+      ],
+      "gap": 24,
+      "height": 480,
+      "notes": [
+        {
+          "detail": "B E80 1234567",
+          "kind": "unsupported"
+        },
+        {
+          "detail": "B E30 789123456789",
+          "kind": "unsupported"
+        }
+      ],
+      "width": 832
+    },
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 16,
+          "approximate": false,
+          "baseline": 20,
+          "charHeight": 24,
+          "charWidth": 14,
+          "font": "4",
+          "height": 24,
+          "reverse": true,
+          "text": "RETANGULO",
+          "type": "text",
+          "width": 142,
+          "x": 50,
+          "y": 30
+        },
+        {
+          "color": "black",
+          "height": 270,
+          "rounding": 0,
+          "thickness": 3,
+          "type": "box",
+          "width": 700,
+          "x": 50,
+          "y": 80
+        }
+      ],
+      "gap": 24,
+      "height": 480,
+      "notes": [],
+      "width": 832
+    }
+  ]
+}
