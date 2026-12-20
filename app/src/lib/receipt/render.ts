@@ -212,7 +212,7 @@ export function rendererReady(): Promise<void> {
  * Reduces the anti-aliased black-on-white drawing to exactly two colours,
  * lets `overlay` add exact dots, then writes the pixels back.
  */
-function threshold(
+export function threshold(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,

@@ -1,29 +1,49 @@
-// Saving a completed receipt (SPEC "Ações"): the PNG is drawn here and its
-// bytes handed to `export_receipt`; the `.bin` comes from the backend, which
+// Saving a completed receipt or label (SPEC "Ações"): the PNG is drawn here
+// and its bytes handed to `export_receipt`; the `.bin` (receipt) or `.zpl`
+// (label) comes from the backend, which
 // keeps each receipt's own bytes (the command log keeps only 256 bytes per
 // command). The backend opens the native save dialog. The outcome is
 // reported with a toast: the file name on success, nothing when the user
 // cancels the dialog, a clear message on failure.
 
-import type { BackendSession, ExportFormat, Receipt } from "./backend";
+import type { BackendSession, ExportFormat, Label, Receipt } from "./backend";
 import { baseName, formatCount } from "./format";
 import { i18n } from "./i18n";
-import { ReceiptTooTallError, receiptPng } from "./receipt/png";
+import { labelPng, ReceiptTooTallError, receiptPng } from "./receipt/png";
 import { toasts } from "./toast.svelte";
 
 /** What the backend says when the id is gone (it has no error codes yet). */
 const UNAVAILABLE = /no longer|not available|unavailable|not found|unknown receipt|no receipt/i;
 
-export async function saveReceipt(
+export function saveReceipt(
   session: BackendSession | null,
   item: { id: number; receipt: Receipt },
   format: ExportFormat,
 ): Promise<void> {
+  return save(session, item.id, format, () => receiptPng(item.receipt), "receipt");
+}
+
+export function saveLabel(
+  session: BackendSession | null,
+  item: { id: number; label: Label },
+  format: ExportFormat,
+): Promise<void> {
+  return save(session, item.id, format, () => labelPng(item.label), "label");
+}
+
+async function save(
+  session: BackendSession | null,
+  id: number,
+  format: ExportFormat,
+  draw: () => Promise<Uint8Array>,
+  kind: "receipt" | "label",
+): Promise<void> {
   const t = i18n.t.receiptExport;
+  const l = i18n.t.label;
   let png: Uint8Array | undefined;
   if (format === "png") {
     try {
-      png = await receiptPng(item.receipt);
+      png = await draw();
     } catch (error) {
       toasts.show({
         tone: "neutral",
@@ -36,14 +56,16 @@ export async function saveReceipt(
 
   try {
     if (!session) throw new Error("No backend");
-    const result = await session.exportReceipt(item.id, format, png);
+    const result = await session.exportReceipt(id, format, png);
     if (!result.saved) return; // Cancelled in the save dialog.
     const name = baseName(result.path);
     const folder = result.path.slice(0, Math.max(0, result.path.length - name.length - 1));
     toasts.show({
       tone: "success",
       title: t.saved(name),
-      detail: [format === "png" ? t.savedPng : t.savedBin, folder].filter(Boolean).join(" · "),
+      detail: [format === "png" ? t.savedPng : format === "zpl" ? l.savedZpl : t.savedBin, folder]
+        .filter(Boolean)
+        .join(" · "),
       detailTitle: result.path,
     });
   } catch (error) {
@@ -51,8 +73,8 @@ export async function saveReceipt(
     const gone = UNAVAILABLE.test(message);
     toasts.show({
       tone: "neutral",
-      title: gone ? t.unavailable : t.failed,
-      detail: gone ? t.unavailableDetail : message,
+      title: kind === "label" ? (gone ? l.unavailable : l.failed) : gone ? t.unavailable : t.failed,
+      detail: gone ? (kind === "label" ? l.unavailableDetail : t.unavailableDetail) : message,
     });
   }
 }

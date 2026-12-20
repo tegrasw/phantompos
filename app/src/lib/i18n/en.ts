@@ -156,6 +156,41 @@ export const en = {
       `${bytes} from ${peer} were not printed because of the simulated state: ${reason}`,
   },
 
+  /** Labels on the roll (ZPL). */
+  label: {
+    count: (n: number): string => plural(n, "label", "labels"),
+    profile: (width: number, height: number, dpi: number): string => `${width} × ${height} mm · ${dpi} dpi`,
+    copies: (n: number): string => `× ${formatCount(n)}`,
+    copiesTitle: (n: number): string => `^PQ: ${plural(n, "copy", "copies")} printed, shown once`,
+    sheetLabel: (id: number, size: string, copies: number): string =>
+      `Label ${id}, ${size}${copies > 1 ? `, ${plural(copies, "copy", "copies")}` : ""}`,
+    fidelity: "Fidelity",
+    fidelityTitle: "How this label is drawn",
+    fidelityExact:
+      "Label size, positions, character cells, boxes and Code 128 bars are exact, in printer dots.",
+    fidelityLetters:
+      "Letter shapes are approximate: Zebra's resident fonts are proprietary, so each character is drawn with PhantomPOS's font inside its exact cell.",
+    notesHeading: (n: number): string => `Not drawn exactly (${formatCount(n)})`,
+    noteKinds: {
+      rotated: "Rotated field not drawn",
+      unsupported: "Not simulated",
+      approximateFont: "Approximate font",
+      invalidBarcode: "Barcode not drawn",
+      barcodeOption: "Barcode option ignored",
+      outsideLabel: "Outside the label",
+    } as Vocabulary,
+    approximateText: (n: number): string => `${plural(n, "text field uses", "text fields use")} a guessed font`,
+    source: (id: number): string => `Label #${id}`,
+    menu: (id: number): string => `Save label #${id}`,
+    menuTitle: "Save this label",
+    zpl: "Export ZPL",
+    zplDetail: ".zpl, exactly as received; works as a test fixture",
+    savedZpl: "ZPL commands",
+    unavailable: "This label is no longer available",
+    unavailableDetail: "PhantomPOS keeps only recent prints. Print it again to save it.",
+    failed: "Couldn't save the label",
+  },
+
   /** Saving a completed receipt (menu on each receipt, then a notice). */
   receiptExport: {
     menu: (id: number): string => `Save receipt #${id}`,

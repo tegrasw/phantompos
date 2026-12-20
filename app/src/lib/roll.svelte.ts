@@ -1,5 +1,6 @@
-// The paper roll: completed receipts in arrival order plus the in-progress
-// receipt of each printing connection.
+// The paper roll: completed receipts and labels in arrival order plus the
+// in-progress receipt of each printing connection. Labels arrive complete
+// (`label:completed`, one per `^XZ`); they never print live.
 //
 // `receipt:updated` snapshots can arrive many times per second per
 // connection; events are queued and applied at most once per
@@ -15,9 +16,17 @@
 // of socket reads and the time range. Notices share the cap with receipts
 // (they are rare once coalesced) and are cleared with the roll.
 
-import type { PrinterLanguage, PrintSuppressed, Receipt, ReceiptCompleted, ReceiptUpdated } from "./backend";
+import type {
+  Label,
+  LabelCompleted,
+  PrinterLanguage,
+  PrintSuppressed,
+  Receipt,
+  ReceiptCompleted,
+  ReceiptUpdated,
+} from "./backend";
 
-/** Entries (completed receipts and notices) kept; the oldest go beyond this. */
+/** Entries (completed receipts, labels and notices) kept; the oldest go beyond this. */
 export const MAX_RECEIPTS = 200;
 const FLUSH_INTERVAL_MS = 16;
 
@@ -32,6 +41,17 @@ export interface RollItem {
   live: boolean;
   startedAt: Date;
   completedAt: Date | null;
+}
+
+/** A printed label (ZPL). */
+export interface LabelItem {
+  kind: "label";
+  key: number;
+  id: number;
+  connectionId: number;
+  peer: string;
+  label: Label;
+  completedAt: Date;
 }
 
 /** Data received in an error state and not printed. */
@@ -51,27 +71,40 @@ export interface SuppressedNotice {
 }
 
 /** One entry of the completed flow. */
-export type RollEntry = RollItem | SuppressedNotice;
+export type RollEntry = RollItem | LabelItem | SuppressedNotice;
 
 export function isNotice(entry: RollEntry): entry is SuppressedNotice {
   return "notice" in entry;
 }
 
+export function isLabel(entry: RollEntry): entry is LabelItem {
+  return "kind" in entry && entry.kind === "label";
+}
+
+/** Width of an entry's paper in dots (0 for a notice). */
+export function sheetWidth(entry: RollEntry): number {
+  if (isNotice(entry)) return 0;
+  return isLabel(entry) ? entry.label.width : entry.receipt.width;
+}
+
 type RollEvent =
   | { kind: "updated"; payload: ReceiptUpdated }
   | { kind: "completed"; payload: ReceiptCompleted }
+  | { kind: "label"; payload: LabelCompleted }
   | { kind: "suppressed"; payload: PrintSuppressed; at: Date };
 
 export class Roll {
   /** Completed receipts and notices, oldest first. Replaced (never mutated) on change. */
   completed: RollEntry[] = $state.raw([]);
   /** Completed receipts among `completed`. */
-  receiptCount = $derived(this.completed.reduce((n, entry) => (isNotice(entry) ? n : n + 1), 0));
+  receiptCount = $derived(this.completed.reduce((n, e) => (isNotice(e) || isLabel(e) ? n : n + 1), 0));
+  /** Labels among `completed`. */
+  labelCount = $derived(this.completed.reduce((n, e) => (isLabel(e) ? n + 1 : n), 0));
   /** In-progress receipts, in the order they started. */
   live: RollItem[] = $state.raw([]);
-  /** Completed receipts removed by the cap since the last clear. */
+  /** Completed receipts and labels removed by the cap since the last clear. */
   dropped = $state(0);
-  /** Receipts completed since launch (monotonic; for "N new" counters). */
+  /** Receipts and labels completed since launch (monotonic; for "N new" counters). */
   completedTotal = $state(0);
 
   #queue: RollEvent[] = [];
@@ -86,6 +119,10 @@ export class Roll {
 
   complete(payload: ReceiptCompleted): void {
     this.#enqueue({ kind: "completed", payload });
+  }
+
+  label(payload: LabelCompleted): void {
+    this.#enqueue({ kind: "label", payload });
   }
 
   suppressed(payload: PrintSuppressed): void {
@@ -151,6 +188,15 @@ export class Roll {
         }
         continue;
       }
+      if (event.kind === "label") {
+        const { id, label } = event.payload;
+        if (id <= this.#lastId) continue;
+        this.#lastId = id;
+        completed ??= this.completed.slice();
+        completed.push({ kind: "label", key: this.#nextKey++, id, connectionId, peer, label, completedAt: new Date() });
+        added++;
+        continue;
+      }
       const index = live.findIndex((item) => item.connectionId === connectionId);
       if (event.kind === "updated") {
         const receipt = event.payload.receipt;
@@ -191,7 +237,7 @@ export class Roll {
     if (completed) {
       const excess = completed.length - MAX_RECEIPTS;
       if (excess > 0) {
-        // Only receipts count as "removed" for the user; old notices just go.
+        // Only receipts and labels count as "removed"; old notices just go.
         const removed = completed.splice(0, excess);
         this.dropped += removed.filter((entry) => !isNotice(entry)).length;
       }

@@ -97,7 +97,8 @@ export const PORT_MAX = 65535;
 
 /** Result of `export_receipt`: the saved path, or `saved: false` if cancelled. */
 export type ExportResult = { saved: true; path: string } | { saved: false };
-export type ExportFormat = "png" | "bin";
+/** PNG, or the raw bytes: `bin` for a receipt (ESC/POS), `zpl` for a label. */
+export type ExportFormat = "png" | "bin" | "zpl";
 
 /**
  * The external pages the About section opens (`open_link`). The backend maps
@@ -248,22 +249,81 @@ export interface ReceiptCompleted {
 }
 
 /**
- * Payload of `label:completed`: a ZPL label printed by `^XZ`. `id` shares
- * the sequence of receipt ids. The label model is described in
- * `core/README.md` (all values in dots); the UI draws it from stage 9.
+ * Text in a bitmap font: character `i` occupies `[x + i * advance, x + i *
+ * advance + charWidth)` by `[y, y + charHeight)`; `baseline` counts from `y`.
  */
+export interface LabelTextElement {
+  type: "text";
+  x: number;
+  y: number;
+  /** "A" to "H" (or another font name, drawn approximately). */
+  font: string;
+  charWidth: number;
+  charHeight: number;
+  advance: number;
+  baseline: number;
+  width: number;
+  height: number;
+  text: string;
+  /** Not a resident bitmap font (or its size is guessed). */
+  approximate: boolean;
+}
+
+/** `^GB`: an outline when `thickness` is below half the shorter side. */
+export interface LabelBoxElement {
+  type: "box";
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  thickness: number;
+  color: "black" | "white";
+  /** 0 to 8: radius = rounding / 8 x (shorter side / 2). */
+  rounding: number;
+}
+
+/** Barcode bars as a 1-bit bitmap (same packing as a receipt image). */
+export interface LabelBarcodeElement {
+  type: "barcode";
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  symbology: string;
+  /** The field data it encodes. */
+  value: string;
+  data: string;
+}
+
+export type LabelElement =
+  | LabelTextElement
+  | LabelBoxElement
+  | LabelBarcodeElement
+  | { type: string; x?: number; y?: number };
+
+/** Something drawn approximately or left out (`kind`: rotated, unsupported, ...). */
+export interface LabelNote {
+  kind: string;
+  detail: string;
+}
+
+/** A printed label (core's model, all values in dots; see core/README.md). */
+export interface Label {
+  width: number;
+  height: number;
+  dpi: LabelDpi;
+  /** `^PQ`: copies printed; shown once with the count. */
+  copies: number;
+  elements: LabelElement[];
+  notes: LabelNote[];
+}
+
+/** Payload of `label:completed`: a ZPL label printed by `^XZ`. `id` shares the receipt sequence. */
 export interface LabelCompleted {
   id: number;
   connectionId: number;
   peer: string;
-  label: {
-    width: number;
-    height: number;
-    dpi: LabelDpi;
-    copies: number;
-    elements: { type: string; [field: string]: unknown }[];
-    notes: { kind: string; detail: string }[];
-  };
+  label: Label;
 }
 
 /** Payload of `drawer:kicked` (`ESC p`). */
@@ -424,6 +484,7 @@ export interface BackendHandlers {
   onCommandsReceived(batch: CommandsReceived): void;
   onReceiptUpdated(update: ReceiptUpdated): void;
   onReceiptCompleted(receipt: ReceiptCompleted): void;
+  onLabelCompleted(label: LabelCompleted): void;
   onDrawerKicked(kick: DrawerKicked): void;
   onPrinterStatus(status: PrinterStatus): void;
   onStatusSent(reply: StatusSent): void;
@@ -481,6 +542,9 @@ export const connectBackend: BackendConnector = (handlers) => {
         }).then(track),
         listen<ReceiptCompleted>(EVENTS.receiptCompleted, (e) => {
           if (!disposed) handlers.onReceiptCompleted(e.payload);
+        }).then(track),
+        listen<LabelCompleted>(EVENTS.labelCompleted, (e) => {
+          if (!disposed) handlers.onLabelCompleted(e.payload);
         }).then(track),
         listen<DrawerKicked>(EVENTS.drawerKicked, (e) => {
           if (!disposed) handlers.onDrawerKicked(e.payload);

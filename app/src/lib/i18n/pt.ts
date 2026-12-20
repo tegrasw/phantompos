@@ -147,6 +147,41 @@ export const pt: Messages = {
       `${bytes} vindos de ${peer} não foram impressos por causa do estado simulado: ${reason}`,
   },
 
+  label: {
+    count: (n: number): string => plural(n, "etiqueta", "etiquetas"),
+    profile: (width: number, height: number, dpi: number): string => `${width} × ${height} mm · ${dpi} dpi`,
+    copies: (n: number): string => `× ${formatCount(n)}`,
+    copiesTitle: (n: number): string => `^PQ: ${plural(n, "cópia impressa", "cópias impressas")}, mostrada uma vez`,
+    sheetLabel: (id: number, size: string, copies: number): string =>
+      `Etiqueta ${id}, ${size}${copies > 1 ? `, ${plural(copies, "cópia", "cópias")}` : ""}`,
+    fidelity: "Fidelidade",
+    fidelityTitle: "Como esta etiqueta é desenhada",
+    fidelityExact:
+      "O tamanho da etiqueta, as posições, as células dos caracteres, as caixas e as barras do Code 128 são exatos, em pontos da impressora.",
+    fidelityLetters:
+      "O desenho das letras é aproximado: as fontes residentes da Zebra são proprietárias, então cada caractere é desenhado com a fonte do PhantomPOS dentro da sua célula exata.",
+    notesHeading: (n: number): string => `Fora do desenho exato (${formatCount(n)})`,
+    noteKinds: {
+      rotated: "Campo girado não desenhado",
+      unsupported: "Não simulado",
+      approximateFont: "Fonte aproximada",
+      invalidBarcode: "Código de barras não desenhado",
+      barcodeOption: "Opção do código ignorada",
+      outsideLabel: "Fora da etiqueta",
+    } as Vocabulary,
+    approximateText: (n: number): string =>
+      n === 1 ? "1 texto usa uma fonte presumida" : `${formatCount(n)} textos usam uma fonte presumida`,
+    source: (id: number): string => `Etiqueta #${id}`,
+    menu: (id: number): string => `Salvar a etiqueta #${id}`,
+    menuTitle: "Salvar esta etiqueta",
+    zpl: "Exportar ZPL",
+    zplDetail: ".zpl, exatamente como chegou; serve como fixture de teste",
+    savedZpl: "Comandos ZPL",
+    unavailable: "Esta etiqueta não está mais disponível",
+    unavailableDetail: "O PhantomPOS guarda só as impressões recentes. Imprima de novo para salvar.",
+    failed: "Não foi possível salvar a etiqueta",
+  },
+
   receiptExport: {
     menu: (id: number): string => `Salvar o cupom #${id}`,
     menuTitle: "Salvar este cupom",

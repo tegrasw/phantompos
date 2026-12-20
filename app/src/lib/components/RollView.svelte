@@ -7,9 +7,12 @@
   the slot (LED, label) shows the fault. The view follows new output only
   while the user is at the bottom (like the log).
 
+  Labels (ZPL) sit in the same flow on their backing paper (LabelSheet).
+
   Scale: the canvas bitmap has one pixel per printer dot and is enlarged
-  without smoothing. All receipts share one zoom, computed for 80 mm paper,
-  so 58 and 80 mm receipts keep their true relative widths. The zoom is at
+  without smoothing. All receipts and labels share one zoom, computed for the
+  widest paper on the roll (80 mm receipts at least), so every sheet keeps
+  its true size in dots relative to the others. The zoom is at
   most one CSS pixel per dot and prefers a whole number of device pixels per
   dot, so 1-bit images (QR modules, barcode bars) keep exact proportions: it
   rounds up when the paper still fits with a narrow gutter, otherwise down
@@ -27,10 +30,11 @@
   import { i18n } from "../i18n";
   import { duration, easeOut } from "../motion";
   import { faultName } from "../printerMode.svelte";
-  import { isNotice, type Roll, type RollEntry, type RollItem } from "../roll.svelte";
+  import { isLabel, isNotice, type LabelItem, type Roll, type RollEntry, type RollItem } from "../roll.svelte";
   import type { EndpointStatus, ListenerControls } from "../status";
   import Icon from "./Icon.svelte";
   import IdleState from "./IdleState.svelte";
+  import LabelSheet, { entryPixels, linerDots } from "./LabelSheet.svelte";
   import PaperSelect from "./PaperSelect.svelte";
   import ReceiptSheet, { type Edge } from "./ReceiptSheet.svelte";
   import SuppressedNotice from "./SuppressedNotice.svelte";
@@ -42,10 +46,12 @@
     roll,
     paper,
     labelProfile = null,
+    labelGapMm = 3,
     controls,
     onPaperChange,
     onClear,
     onSave,
+    onSaveLabel,
   }: {
     status: EndpointStatus;
     printer: PrinterStatus;
@@ -54,16 +60,19 @@
     paper: Paper;
     /** "100 × 50 mm · 203 dpi" when the printer is a label printer. */
     labelProfile?: string | null;
+    /** Gap between labels on the roll, in millimetres. */
+    labelGapMm?: number;
     controls: ListenerControls;
     onPaperChange: (paper: Paper) => Promise<void>;
     /** After the roll was cleared here (the backend is told). */
     onClear: () => void;
     onSave: (item: RollItem, format: ExportFormat) => Promise<void>;
+    onSaveLabel: (item: LabelItem, format: ExportFormat) => Promise<void>;
   } = $props();
 
   const t = $derived(i18n.t.roll);
-  /** Widest paper, in dots: the zoom is computed for it. */
-  const MAX_PAPER_DOTS = 576;
+  /** Widest receipt paper, in dots. */
+  const RECEIPT_PAPER_DOTS = 576;
   const MAX_ZOOM = 1;
   /** Narrowest gutter beside the paper when rounding the zoom up. */
   const TIGHT_GUTTER = 12;
@@ -74,6 +83,14 @@
   const empty = $derived(items.length === 0);
   const printing = $derived(roll.live.length);
   const faults = $derived(activeFaults(printer));
+
+  /** Width a sheet takes on the roll, in dots (a label with its liner). */
+  function entryDots(entry: RollEntry): number {
+    if (isNotice(entry)) return 0;
+    return isLabel(entry) ? linerDots(entry.label) : entry.receipt.width;
+  }
+  /** Widest paper on the roll, in dots: the zoom is computed for it. */
+  const maxPaperDots = $derived(items.reduce((max, entry) => Math.max(max, entryDots(entry)), RECEIPT_PAPER_DOTS));
 
   // Zoom ----------------------------------------------------------------------
   let rollWidth = $state(800);
@@ -94,10 +111,10 @@
   const scale = $derived.by(() => {
     const width = scrollWidth || rollWidth;
     const gutter = width < 640 ? 16 : 32;
-    const fit = Math.max(0.25, (width - 2 * gutter) / MAX_PAPER_DOTS);
+    const fit = Math.max(0.1, (width - 2 * gutter) / maxPaperDots);
     let device = Math.min(MAX_ZOOM, fit) * dpr;
     const up = Math.ceil(device - 1e-6);
-    if (up / dpr <= MAX_ZOOM && (up / dpr) * MAX_PAPER_DOTS <= width - 2 * TIGHT_GUTTER) {
+    if (up / dpr <= MAX_ZOOM && (up / dpr) * maxPaperDots <= width - 2 * TIGHT_GUTTER) {
       device = up;
     } else if (device >= 1) {
       const down = Math.floor(device);
@@ -111,8 +128,11 @@
   // device pixels instead.
   let stackWidth = $state(0);
   const STACK_PAD_X = 16; // keep in sync with .stack padding
-  function paperLeft(dots: number): number {
-    const free = stackWidth - 2 * STACK_PAD_X - dots * scale.zoom;
+  function labelPixels(entry: LabelItem): number {
+    return entryPixels(entry.label, scale.zoom, stackWidth - 2 * STACK_PAD_X);
+  }
+  function paperLeft(pixels: number): number {
+    const free = stackWidth - 2 * STACK_PAD_X - pixels;
     return Math.floor((free / 2) * dpr) / dpr;
   }
 
@@ -188,13 +208,13 @@
   function topEdgeOf(index: number): Edge {
     let previous: RollEntry | undefined;
     for (let i = index - 1; i >= 0 && !previous; i--) if (!isNotice(items[i])) previous = items[i];
-    if (!previous || isNotice(previous)) return "straight";
+    if (!previous || isNotice(previous) || isLabel(previous)) return "straight";
     const edge = bottomEdgeOf(previous);
     return edge === "full" || edge === "partial" ? edge : "straight";
   }
   function hasNextSheet(index: number): boolean {
     const next = items[index + 1];
-    return next !== undefined && !isNotice(next);
+    return next !== undefined && !isNotice(next) && !isLabel(next);
   }
 
   const slotState = $derived(
@@ -218,7 +238,7 @@
   class="roll"
   bind:clientWidth={rollWidth}
   style:--receipt-rendering={scale.pixelated ? "pixelated" : "auto"}
-  style:--paper-span="{MAX_PAPER_DOTS * scale.zoom}px"
+  style:--paper-span="{maxPaperDots * scale.zoom}px"
 >
   {#if hasBackend}
     <div class="toolbar">
@@ -228,6 +248,9 @@
       </span>
       {#if roll.receiptCount > 0}
         <span class="count" in:fade={{ duration: duration("fast") }}>{t.receiptCount(roll.receiptCount)}</span>
+      {/if}
+      {#if roll.labelCount > 0}
+        <span class="count" in:fade={{ duration: duration("fast") }}>{i18n.t.label.count(roll.labelCount)}</span>
       {/if}
       <span class="spacer"></span>
       {#if labelProfile}
@@ -284,11 +307,22 @@
           <div
             class="item"
             class:notice-item={isNotice(entry)}
-            style:--paper-left={isNotice(entry) ? undefined : `${paperLeft(entry.receipt.width)}px`}
+            style:--paper-left={isNotice(entry)
+              ? undefined
+              : `${paperLeft(isLabel(entry) ? labelPixels(entry) : entry.receipt.width * scale.zoom)}px`}
             animate:flip={{ duration: duration("slow"), easing: easeOut }}
           >
             {#if isNotice(entry)}
               <SuppressedNotice notice={entry} />
+            {:else if isLabel(entry)}
+              <LabelSheet
+                item={entry}
+                zoom={scale.zoom}
+                width={labelPixels(entry)}
+                gapMm={labelGapMm}
+                onInspect={(image, source) => (inspected = { image, source })}
+                onSave={onSaveLabel}
+              />
             {:else}
               <ReceiptSheet
                 item={entry}
