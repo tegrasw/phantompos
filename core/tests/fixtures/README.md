@@ -186,4 +186,6 @@ Review every changed JSON against the guide before committing.
 | `host_status_states` + `.offline`, `.paperOut`, `.coverOpen`, `.coverOpen+offline+paperOut` | `~HS`, a format with `^LL240` and a `~HS` inside it (partial format flag, length 240), then `^XZ` and `~HS`: paused replies when offline, no reply and nothing printed with no labels or the head open |
 | `two_labels` | two formats in one stream |
 | `test_label_100x50` | a realistic test label: frame, accents in UTF-8, separator, Code 128 with its own text |
-| `test_label_100x150.300dpi` | the same at 300 dpi in CP850 with the interpretation line |
+| `test_label_100x50.300dpi` | the same label at 300 dpi (`^PW1200 ^LL600`, every position scaled) |
+| `test_label_100x150` | a shipping-style label at 203 dpi in CP850: rounded box, recipient with accents, Code 128 with the interpretation line in the field's `^A` font |
+| `test_label_100x150.300dpi` | the same at 300 dpi (`^PW1200 ^LL1800`) |

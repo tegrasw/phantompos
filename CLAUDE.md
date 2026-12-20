@@ -3,7 +3,7 @@
 Virtual ESC/POS thermal printer: a Tauri 2 desktop app that listens on TCP 9100,
 parses ESC/POS and draws the receipt. `SPEC.md` (Portuguese) is the source of
 truth; work proceeds one stage at a time ("Etapas e critérios de aceite").
-Current stage: **6 (settings and export) done**. All six stages are implemented; macOS signing and notarization are set up and verified (tag `v0.1.0-test.3`). The maintainer ran the test with real POS receipts and made the repository public on 2026-11-18, and version **0.1.0 was released on 2026-11-19** (tag `v0.1.0`, installers on GitHub Releases). On 2026-12-20 the owner approved stages 7 to 10 (label printers: ZPL, then PPLB; section "Etiquetas: ZPL e PPLB" in the SPEC). **Stage 7 (ZPL core) is done** (module `core/src/zpl/`, fixtures in `core/tests/fixtures/zpl/`). **Stage 8 (printer language and label status) is done**: a ZPL connection logs its commands, answers `~HS` and emits `label:completed`, but the UI does not draw labels yet. Next: **stage 9 (labels on screen)**. Work outside the SPEC still needs a plan approved by the owner first.
+Current stage: **6 (settings and export) done**. All six stages are implemented; macOS signing and notarization are set up and verified (tag `v0.1.0-test.3`). The maintainer ran the test with real POS receipts and made the repository public on 2026-11-18, and version **0.1.0 was released on 2026-11-19** (tag `v0.1.0`, installers on GitHub Releases). On 2026-12-20 the owner approved stages 7 to 10 (label printers: ZPL, then PPLB; section "Etiquetas: ZPL e PPLB" in the SPEC). **Stage 7 (ZPL core) is done** (module `core/src/zpl/`, fixtures in `core/tests/fixtures/zpl/`). **Stage 8 (printer language and label status) is done**: a ZPL connection logs its commands, answers `~HS` and emits `label:completed`. **Stage 9 (labels on screen) is done**: labels sit on the roll beside receipts, with a code close-up and PNG and `.zpl` export. Next: **stage 10 (PPLB)**. Work outside the SPEC still needs a plan approved by the owner first.
 
 ## Layout
 
@@ -55,6 +55,7 @@ node scripts/generate-licenses.mjs
 
 # UI with mock data in a plain browser (dev only, from app/)
 pnpm dev   # then open http://localhost:1420/?demo (also ?demo=gallery, cap, status, zpl, portinuse, network, noaddr, tall)
+           # ?demo=zpl also shows core's ZPL fixtures (vite.config.ts allows that folder)
 ```
 
 `app/dist` must exist before a release compile of the app crate
@@ -104,7 +105,7 @@ All payloads are camelCase JSON. Names are declared once on each side:
 | Command | `get_state` | `{ listener, connections, settings: Settings, status: PrinterStatus }` |
 | Command | `update_settings` | Argument `settings`: a partial `Settings` (invalid values reject). Persists, emits `settings:changed`, and restarts only the listener when `port` or `networkMode` changed. `paper` applies to the next receipt, `defaultCodePage` and `language` to the next connection (open connections keep their parser), the label profile to the next label. Returns the full settings. |
 | Command | `retry_listener` | No arguments. Binds again with the current settings; the result arrives as `listener:status`. |
-| Command | `export_receipt` | Arguments `id` (from `receipt:completed`), `format: "png" \| "bin"`, `png?: number[]` (PNG file bytes from the UI renderer). The backend opens the native save dialog and writes the file. Returns `{ saved: true, path }` or `{ saved: false }` on cancel. |
+| Command | `export_receipt` | Arguments `id` (from `receipt:completed` or `label:completed`), `format: "png" \| "bin" \| "zpl"`, `png?: number[]` (PNG file bytes from the UI renderer). `bin` is for receipts and `zpl` for labels; the other one rejects. The backend opens the native save dialog (`phantompos-receipt-0001.bin`, `phantompos-label-0002.zpl`) and writes the file. Returns `{ saved: true, path }` or `{ saved: false }` on cancel. |
 | Command | `open_link` | Argument `link: "website" \| "repository" \| "issues" \| "license"`: an id, never a URL. Rust maps it to a fixed address (`src/links.rs`) and opens the system browser; the webview has no opener permission. |
 | Command | `clear_receipts` | No arguments. Frees the retained raw bytes; the UI calls it on "Clear roll". |
 | Command | `set_printer_status` | Argument `status`: a partial `PrinterStatus`, merged into the current one (unknown fields reject). Returns the full status. |
@@ -212,7 +213,15 @@ includes visual design work, not just function.
   profile instead of the paper switch; the idle state shows a ZPL test
   command. Settings show the printer type, then either paper and code page
   or resolution, label size (typed in mm) and a drawing of the profile.
-- The roll keeps at most 200 entries (receipts and "not printed" notices;
+- Labels (`LabelSheet`, `app/src/lib/label/render.ts`) are drawn one pixel
+  per dot with the receipts' zoom, which is computed for the widest sheet on
+  the roll, on a liner (`--liner` tokens) with the configured gap and a
+  stack behind when `^PQ` asks for copies. Boxes, positions, character cells
+  and Code 128 bars are exact; letter shapes are the app font inside each
+  cell, and the "Fidelity" popover says so and lists the label's notes.
+  Barcodes are overlaid after the threshold and open in `CodePreview`.
+  `SheetTiles` (`receipt/tiles.ts`) tiles both kinds of sheet.
+- The roll keeps at most 200 entries (receipts, labels and "not printed" notices;
   consecutive notices of the same connection and reason coalesce).
 - No component or animation libraries; inline SVG icons.
 - The UI renders commands generically from `command.type` and its params, so
@@ -280,9 +289,11 @@ open design/icon/AppIcon.icon   # edit in Icon Composer
 
 ## Known limitations (stage 6)
 
-Label stages so far (stage 8): labels are not drawn yet (`label:completed`
-has no UI handler until stage 9); the printer drawing is the receipt
-printer in both modes; `~HS` is the only ZPL status query.
+Label stages so far (stage 9): the printer drawing is the receipt printer
+in both modes; `~HS` is the only ZPL status query. Zebra's resident fonts
+are proprietary, so letters are approximate (cells are exact). Rotated
+fields and unsupported commands are left out and listed in the label's
+notes. Labels completed before the webview listens are lost, like receipts.
 
 - Commands received before the webview has registered its listeners (the
   first moments after launch) are not shown; there is no backlog replay yet.
