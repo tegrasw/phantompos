@@ -17,6 +17,7 @@
 // (they are rare once coalesced) and are cleared with the roll.
 
 import type {
+  LabelLanguage,
   Label,
   LabelCompleted,
   PrinterLanguage,
@@ -43,13 +44,14 @@ export interface RollItem {
   completedAt: Date | null;
 }
 
-/** A printed label (ZPL). */
+/** A printed label (ZPL or PPLB). */
 export interface LabelItem {
   kind: "label";
   key: number;
   id: number;
   connectionId: number;
   peer: string;
+  language: LabelLanguage;
   label: Label;
   completedAt: Date;
 }
@@ -189,11 +191,20 @@ export class Roll {
         continue;
       }
       if (event.kind === "label") {
-        const { id, label } = event.payload;
+        const { id, label, language } = event.payload;
         if (id <= this.#lastId) continue;
         this.#lastId = id;
         completed ??= this.completed.slice();
-        completed.push({ kind: "label", key: this.#nextKey++, id, connectionId, peer, label, completedAt: new Date() });
+        completed.push({
+          kind: "label",
+          key: this.#nextKey++,
+          id,
+          connectionId,
+          peer,
+          language,
+          label,
+          completedAt: new Date(),
+        });
         added++;
         continue;
       }

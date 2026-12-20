@@ -8,6 +8,8 @@
 // so its advance fills the cell width and its capital height reaches from the
 // cell's baseline to the top of the cell; descenders use the rest of the
 // cell. Wide cells are drawn in the bold weight, as the resident fonts are.
+// Reverse text (PPLB `A ... R`) is white letters on a black band covering
+// the field's width and height.
 //
 // Boxes (`^GB`): the outline lies inside the box's width and height; a
 // thickness of half the shorter side or more fills it. Rounded corners use
@@ -178,7 +180,11 @@ function drawText(ctx: CanvasRenderingContext2D, text: LabelTextElement, top: nu
   const sy = Math.max(text.baseline, 1) / (CAP_EM * em);
   const baseline = text.y - top + text.baseline;
   ctx.font = font;
-  ctx.fillStyle = DRAW_INK;
+  if (text.reverse) {
+    ctx.fillStyle = DRAW_INK;
+    ctx.fillRect(text.x, text.y - top, text.width, text.height);
+  }
+  ctx.fillStyle = text.reverse ? DRAW_PAPER : DRAW_INK;
   let column = 0;
   for (const char of text.text) {
     const x = text.x + column * text.advance;

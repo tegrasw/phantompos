@@ -1,7 +1,8 @@
 // The language the virtual printer speaks, as set in the settings, and the
 // names the UI gives the simulated states in it. A receipt printer has "paper
 // out", "cover open" and "offline"; a label printer the same three switches
-// as "no labels", "head open" and "paused", and no cash drawer.
+// as "no labels", "head open" and "paused", and no cash drawer. Their hints
+// differ by language: ZPL answers ~HS, PPLB has no status query.
 
 import type { PrinterLanguage } from "./backend";
 import { i18n } from "./i18n";
@@ -20,9 +21,9 @@ export const printerMode = new PrinterMode();
 
 function vocabulary(language: PrinterLanguage) {
   const p = i18n.t.printer;
-  return language === "escpos"
-    ? { names: p.faults, hints: p.faultHints, lower: p.faultsLower }
-    : { names: p.labelFaults, hints: p.labelFaultHints, lower: p.labelFaultsLower };
+  if (language === "escpos") return { names: p.faults, hints: p.faultHints, lower: p.faultsLower };
+  const hints = language === "pplb" ? p.pplbFaultHints : p.labelFaultHints;
+  return { names: p.labelFaults, hints, lower: p.labelFaultsLower };
 }
 
 /** Switch name of a state ("Paper out" / "No labels"). */

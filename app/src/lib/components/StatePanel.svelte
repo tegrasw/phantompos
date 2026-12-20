@@ -3,8 +3,9 @@
   three simulated error states as switches, the cash drawer, and a summary of
   what the printer currently reports to the host, so each switch's
   consequence is visible. Changes are optimistic (App rolls back on error).
-  As a label printer (ZPL) the switches are named after a label printer's
-  states, the drawer is gone and the summary says what `~HS` reports.
+  As a label printer the switches are named after a label printer's states
+  and the drawer is gone; in ZPL the summary says what `~HS` reports, in
+  PPLB (no status query) it only shows the state and whether data prints.
 -->
 <script lang="ts">
   import { fade } from "svelte/transition";
@@ -75,7 +76,10 @@
     { key: "hs", label: lr.hostStatus, value: silent ? lr.hostStatusNone : lr.hostStatusReply, bad: silent, accent: false },
     { key: "printing", label: r.printing, value: halted ? r.printingOff : r.printingOn, bad: halted, accent: false },
   ]);
-  const reports = $derived(labels ? labelReports : receiptReports);
+  const pplb = $derived(printerMode.language === "pplb");
+  const reports = $derived(
+    labels ? (pplb ? labelReports.filter((row) => row.key !== "hs") : labelReports) : receiptReports,
+  );
 
   const verdict = $derived(
     halted
@@ -137,7 +141,7 @@
     {/if}
 
     <section class="section" aria-labelledby="state-reports">
-      <h3 class="section-title" id="state-reports">{t.reportsLabel}</h3>
+      <h3 class="section-title" id="state-reports">{pplb ? t.reportsLabelPplb : t.reportsLabel}</h3>
       <dl class="reports">
         {#each reports as row (row.key)}
           <div class="report" class:bad={row.bad} class:accent={row.accent}>
@@ -147,6 +151,7 @@
         {/each}
       </dl>
 
+      {#if !pplb}
       <div class="last">
         <span class="last-label">{t.lastReply}</span>
         {#if lastReply}
@@ -160,7 +165,8 @@
           <span class="last-none">{t.noReplies}</span>
         {/if}
       </div>
-      <p class="hint">{labels ? t.labelAnswered : t.answered}</p>
+      {/if}
+      <p class="hint">{pplb ? t.pplbAnswered : labels ? t.labelAnswered : t.answered}</p>
     </section>
   </div>
 </div>
