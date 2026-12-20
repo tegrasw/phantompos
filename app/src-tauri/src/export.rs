@@ -1,5 +1,5 @@
 //! `export_receipt`: saving a completed receipt or label as PNG or as its raw
-//! bytes (`.bin` for ESC/POS, `.zpl` for ZPL).
+//! bytes (`.bin` for ESC/POS, `.zpl` for ZPL, `.prn` for PPLB).
 //!
 //! The UI renders the PNG (its canvas renderer is the source of truth for
 //! the drawing) and sends the file bytes; the backend keeps the raw bytes
@@ -30,6 +30,8 @@ pub enum ExportFormat {
     Bin,
     /// Raw bytes of a ZPL label.
     Zpl,
+    /// Raw bytes of a PPLB label.
+    Prn,
 }
 
 impl ExportFormat {
@@ -38,6 +40,7 @@ impl ExportFormat {
             Self::Png => "png",
             Self::Bin => "bin",
             Self::Zpl => "zpl",
+            Self::Prn => "prn",
         }
     }
 
@@ -47,6 +50,7 @@ impl ExportFormat {
             Self::Png => "PNG image",
             Self::Bin => "ESC/POS bytes",
             Self::Zpl => "ZPL label",
+            Self::Prn => "PPLB label",
         }
     }
 
@@ -56,6 +60,7 @@ impl ExportFormat {
             Self::Png => None,
             Self::Bin => Some(PrinterLanguage::EscPos),
             Self::Zpl => Some(PrinterLanguage::Zpl),
+            Self::Prn => Some(PrinterLanguage::Pplb),
         }
     }
 }
@@ -132,6 +137,7 @@ fn raw_format(language: PrinterLanguage) -> ExportFormat {
     match language {
         PrinterLanguage::EscPos => ExportFormat::Bin,
         PrinterLanguage::Zpl => ExportFormat::Zpl,
+        PrinterLanguage::Pplb => ExportFormat::Prn,
     }
 }
 
@@ -139,14 +145,14 @@ fn raw_format(language: PrinterLanguage) -> ExportFormat {
 pub fn suggested_file_name(id: u64, format: ExportFormat, language: PrinterLanguage) -> String {
     let kind = match language {
         PrinterLanguage::EscPos => "receipt",
-        PrinterLanguage::Zpl => "label",
+        PrinterLanguage::Zpl | PrinterLanguage::Pplb => "label",
     };
     format!("phantompos-{kind}-{id:04}.{}", format.extension())
 }
 
 /// Checks the request and returns the file contents. `png` is ignored for
 /// raw bytes, which must be requested in their own language's format (`.bin`
-/// for a receipt, `.zpl` for a label). Done before the dialog opens, so a
+/// for a receipt, `.zpl` or `.prn` for a label). Done before the dialog opens, so a
 /// bad request never shows one.
 pub fn prepare(
     state: &ListenerState,
@@ -162,6 +168,7 @@ pub fn prepare(
                 actual: match language {
                     PrinterLanguage::EscPos => "an ESC/POS receipt",
                     PrinterLanguage::Zpl => "a ZPL label",
+                    PrinterLanguage::Pplb => "a PPLB label",
                 },
                 expected: raw_format(language).extension(),
             });
@@ -169,7 +176,7 @@ pub fn prepare(
         return Ok(Contents::Shared(bytes));
     }
     match format {
-        ExportFormat::Bin | ExportFormat::Zpl => Err(ExportError::MissingPng),
+        ExportFormat::Bin | ExportFormat::Zpl | ExportFormat::Prn => Err(ExportError::MissingPng),
         ExportFormat::Png => {
             state.check_receipt_id(id)?;
             let png = png.ok_or(ExportError::MissingPng)?;
@@ -236,8 +243,20 @@ mod tests {
             "phantompos-label-0008.zpl"
         );
         assert_eq!(
+            suggested_file_name(9, ExportFormat::Prn, PrinterLanguage::Pplb),
+            "phantompos-label-0009.prn"
+        );
+        assert_eq!(
             serde_json::from_str::<ExportFormat>(r#""zpl""#).unwrap(),
             ExportFormat::Zpl
+        );
+        assert_eq!(
+            serde_json::from_str::<ExportFormat>(r#""prn""#).unwrap(),
+            ExportFormat::Prn
+        );
+        assert_eq!(
+            serde_json::to_string(&PrinterLanguage::Pplb).unwrap(),
+            r#""pplb""#
         );
         assert_eq!(
             serde_json::to_string(&ExportResult::cancelled()).unwrap(),
