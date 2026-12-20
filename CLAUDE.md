@@ -3,14 +3,14 @@
 Virtual ESC/POS thermal printer: a Tauri 2 desktop app that listens on TCP 9100,
 parses ESC/POS and draws the receipt. `SPEC.md` (Portuguese) is the source of
 truth; work proceeds one stage at a time ("Etapas e critérios de aceite").
-Current stage: **6 (settings and export) done**. All six stages are implemented; macOS signing and notarization are set up and verified (tag `v0.1.0-test.3`). The maintainer ran the test with real POS receipts and made the repository public on 2026-11-18, and version **0.1.0 was released on 2026-11-19** (tag `v0.1.0`, installers on GitHub Releases). On 2026-12-20 the owner approved stages 7 to 10 (label printers: ZPL, then PPLB; section "Etiquetas: ZPL e PPLB" in the SPEC). **Stage 7 (ZPL core) is done** (module `core/src/zpl/`, fixtures in `core/tests/fixtures/zpl/`). **Stage 8 (printer language and label status) is done**: a ZPL connection logs its commands, answers `~HS` and emits `label:completed`. **Stage 9 (labels on screen) is done**: labels sit on the roll beside receipts, with a code close-up and PNG and `.zpl` export. Next: **stage 10 (PPLB)**. Work outside the SPEC still needs a plan approved by the owner first.
+Current stage: **6 (settings and export) done**. All six stages are implemented; macOS signing and notarization are set up and verified (tag `v0.1.0-test.3`). The maintainer ran the test with real POS receipts and made the repository public on 2026-11-18, and version **0.1.0 was released on 2026-11-19** (tag `v0.1.0`, installers on GitHub Releases). On 2026-12-20 the owner approved stages 7 to 10 (label printers: ZPL, then PPLB; section "Etiquetas: ZPL e PPLB" in the SPEC). **Stage 7 (ZPL core) is done** (module `core/src/zpl/`, fixtures in `core/tests/fixtures/zpl/`). **Stage 8 (printer language and label status) is done**: a ZPL connection logs its commands, answers `~HS` and emits `label:completed`. **Stage 9 (labels on screen) is done**: labels sit on the roll beside receipts, with a code close-up and PNG and `.zpl` export. **Stage 10 (PPLB) is done**: module `core/src/pplb/` on the same label model, fixtures in `core/tests/fixtures/pplb/`, `.prn` export; all ten stages are implemented and 0.2.0 is due (SPEC). Still open: checking the test labels on real ZPL and PPLB printers. Work outside the SPEC still needs a plan approved by the owner first.
 
 ## Layout
 
 | Path | What |
 | --- | --- |
-| `core/` | `phantompos-core`: ESC/POS parser + receipt model, and ZPL parser + label model (`src/zpl/`). No network, disk, Tokio or Tauri. API and JSON shapes in `core/README.md`. |
-| `core/tests/fixtures/` | `.bin` captures + expected `.json`; `generate.py` (python-escpos) and a README listing every fixture. `zpl/`: hand-written `.zpl` + `.json` (`zpl/generate.py`). |
+| `core/` | `phantompos-core`: ESC/POS parser + receipt model, ZPL parser + label model (`src/zpl/`) and PPLB parser on the same model (`src/pplb/`). No network, disk, Tokio or Tauri. API and JSON shapes in `core/README.md`. |
+| `core/tests/fixtures/` | `.bin` captures + expected `.json`; `generate.py` (python-escpos) and a README listing every fixture. `zpl/` and `pplb/`: hand-written `.zpl` / `.prn` + `.json` (`generate.py` in each). |
 | `app/src-tauri/` | `phantompos`: Tauri shell, TCP listener (`src/listener.rs`), events, commands. |
 | `app/src/` | UI: Svelte 5 + TypeScript + Vite. Only `src/lib/backend.ts` talks to Tauri. |
 | `.github/workflows/` | `ci.yml` (PRs and main; skipped for documentation-only changes), `release.yml` (tags `v*`). |
@@ -48,6 +48,7 @@ cat core/tests/fixtures/receipt_small.bin | nc 127.0.0.1 9100
 # Rewrite fixture JSON after an intended parser change (review the diff)
 UPDATE_FIXTURES=1 cargo test -p phantompos-core --test fixtures
 UPDATE_FIXTURES=1 cargo test -p phantompos-core --test zpl
+UPDATE_FIXTURES=1 cargo test -p phantompos-core --test pplb
 
 # Regenerate the third-party license list after changing Cargo.lock, the
 # bundled npm packages or the font (--check verifies it is current)
@@ -55,7 +56,7 @@ node scripts/generate-licenses.mjs
 
 # UI with mock data in a plain browser (dev only, from app/)
 pnpm dev   # then open http://localhost:1420/?demo (also ?demo=gallery, cap, status, zpl, portinuse, network, noaddr, tall)
-           # ?demo=zpl also shows core's ZPL fixtures (vite.config.ts allows that folder)
+           # ?demo=zpl and ?demo=pplb also show core's label fixtures (vite.config.ts allows those folders)
 ```
 
 `app/dist` must exist before a release compile of the app crate
@@ -92,12 +93,12 @@ All payloads are camelCase JSON. Names are declared once on each side:
 | Kind | Name | Payload |
 | --- | --- | --- |
 | Event | `listener:status` | `{ state: "listening" \| "error" \| "stopped", address, port, addresses: string[], message?, code?: "portInUse" \| "permissionDenied" \| "other", suggestedPort? }`. `address` is the bind address; `addresses` is what to show (`127.0.0.1` in local mode, every non-loopback, non-link-local IPv4 in network mode, possibly empty). `suggestedPort` only on `portInUse`. |
-| Event | `settings:changed` | Full `Settings = { port, networkMode: "local" \| "network", paper: "58mm" \| "80mm", defaultCodePage: "cp437" \| "cp850" \| "cp860" \| "cp858" \| "windows1252", language: "escpos" \| "zpl", labelDpi: 203 \| 300, labelWidthMm: 25-104, labelHeightMm: 15-300, labelGapMm: 0-10 }`. |
+| Event | `settings:changed` | Full `Settings = { port, networkMode: "local" \| "network", paper: "58mm" \| "80mm", defaultCodePage: "cp437" \| "cp850" \| "cp860" \| "cp858" \| "windows1252", language: "escpos" \| "zpl" \| "pplb", labelDpi: 203 \| 300, labelWidthMm: 25-104, labelHeightMm: 15-300, labelGapMm: 0-10 }`. |
 | Event | `connection:changed` | `{ active: number, peers: string[] }` |
-| Event | `commands:received` | `{ connectionId: number, peer: string, language: "escpos" \| "zpl", commands: DecodedCommand[] }`, never empty; ZPL items have the same shape with their own variants. `DecodedCommand = { offset, bytes: number[], command: { type, ...params } }`; `offset` counts from the start of the connection stream. Variants and fields: `core/README.md`. Pending text and incomplete sequences are flushed on disconnect, before `connection:changed`. |
+| Event | `commands:received` | `{ connectionId: number, peer: string, language: "escpos" \| "zpl" \| "pplb", commands: DecodedCommand[] }`, never empty; ZPL and PPLB items have the same shape with their own variants. `DecodedCommand = { offset, bytes: number[], command: { type, ...params } }`; `offset` counts from the start of the connection stream. Variants and fields: `core/README.md`. Pending text and incomplete sequences are flushed on disconnect, before `connection:changed`. |
 | Event | `receipt:updated` | `{ connectionId, peer, receipt: Receipt }`: full snapshot of that connection's in-progress receipt (`cut: null`). Only when something new was printed; throttled per connection to one per 50 ms (the first change is sent at once, a pending snapshot is dropped when its receipt completes). |
 | Event | `receipt:completed` | `{ id, connectionId, peer, receipt: Receipt }`: closed by a cut (`cut: "full" \| "partial"`) or by the end of the connection (`cut: null`). `id` is unique and increasing in closing order. |
-| Event | `label:completed` | `{ id, connectionId, peer, label: Label }` for every `^XZ` (`Label` in `core/README.md`). `id` shares the receipt sequence and the retained raw bytes (from the end of the previous label through its `^XZ`). A format left open at disconnect is not printed. |
+| Event | `label:completed` | `{ id, connectionId, peer, language: "zpl" \| "pplb", label: Label }` for every `^XZ` or PPLB `P` (`Label` in `core/README.md`). `id` shares the receipt sequence and the retained raw bytes (from the end of the previous label through its `^XZ` or `P` line). A format left open (or a PPLB image never printed) at disconnect is not printed. PPLB has no status query, so a PPLB connection never emits `status:sent`. |
 | Event | `drawer:kicked` | `{ connectionId, peer, pin: 2 \| 5, onMs, offMs }`. The drawer stays open until the UI closes it with `set_printer_status`. |
 | Event | `printer:status` | Full `PrinterStatus = { paperOut, coverOpen, offline, drawerOpen }`, only when it changes (UI command or drawer kick). |
 | Event | `status:sent` | `{ connectionId, peer, request, reply: { kind: "realTime" \| "transmit" \| "automatic", bytes, flags } }` for every reply written to a socket. `request` is a mnemonic such as `DLE EOT 1`, `GS r 49` or `ASB`; `flags` are decoded from the bytes (vocabulary in `core/README.md`). |
@@ -105,7 +106,7 @@ All payloads are camelCase JSON. Names are declared once on each side:
 | Command | `get_state` | `{ listener, connections, settings: Settings, status: PrinterStatus }` |
 | Command | `update_settings` | Argument `settings`: a partial `Settings` (invalid values reject). Persists, emits `settings:changed`, and restarts only the listener when `port` or `networkMode` changed. `paper` applies to the next receipt, `defaultCodePage` and `language` to the next connection (open connections keep their parser), the label profile to the next label. Returns the full settings. |
 | Command | `retry_listener` | No arguments. Binds again with the current settings; the result arrives as `listener:status`. |
-| Command | `export_receipt` | Arguments `id` (from `receipt:completed` or `label:completed`), `format: "png" \| "bin" \| "zpl"`, `png?: number[]` (PNG file bytes from the UI renderer). `bin` is for receipts and `zpl` for labels; the other one rejects. The backend opens the native save dialog (`phantompos-receipt-0001.bin`, `phantompos-label-0002.zpl`) and writes the file. Returns `{ saved: true, path }` or `{ saved: false }` on cancel. |
+| Command | `export_receipt` | Arguments `id` (from `receipt:completed` or `label:completed`), `format: "png" \| "bin" \| "zpl" \| "prn"`, `png?: number[]` (PNG file bytes from the UI renderer). Raw bytes are exported in their own language's format (`bin` for receipts, `zpl` or `prn` for labels); any other rejects. The backend opens the native save dialog (`phantompos-receipt-0001.bin`, `phantompos-label-0002.zpl`, `.prn`) and writes the file. Returns `{ saved: true, path }` or `{ saved: false }` on cancel. |
 | Command | `open_link` | Argument `link: "website" \| "repository" \| "issues" \| "license"`: an id, never a URL. Rust maps it to a fixed address (`src/links.rs`) and opens the system browser; the webview has no opener permission. |
 | Command | `clear_receipts` | No arguments. Frees the retained raw bytes; the UI calls it on "Clear roll". |
 | Command | `set_printer_status` | Argument `status`: a partial `PrinterStatus`, merged into the current one (unknown fields reject). Returns the full status. |
@@ -161,8 +162,13 @@ them per connection.
 
 - ZPL: Zebra's ZPL programming guide, https://docs.zebra.com/us/en/printers/software/zpl-pg.html
   (`~HS` reply layout, bitmap font A to H sizes, `^CI` tables).
-- PPLB: Argox's PPLB programming manual (in the printer user manuals on
-  argox.com). Commands it does not confirm leave the SPEC table.
+- PPLB: Argox's own command reference could not be obtained (argox.com PDFs
+  fail to download); only its overviews were read. Command syntax comes
+  from Elgin's "BPLB Manual de programação" rev. 3.0 (Elgin L42), and where
+  both are silent from Zebra's EPL Programming Guide 14245L-003 (Argox calls
+  PPLB Eltron compatible): font cells, backslash escapes, Code 128 types.
+  The EPL PDF is too large for WebFetch; read it in the browser pane with
+  `#page=N` in a new tab. Every choice is cited in `core/src/pplb/`.
 
 ## UI and visual quality
 
@@ -209,14 +215,17 @@ includes visual design work, not just function.
   with the Cargo version.
 - Label mode (`printerMode.svelte.ts`, from `settings.language`): the state
   panel names the switches "No labels", "Head open" and "Paused", hides the
-  drawer and summarises the `~HS` reply; the roll header shows the label
-  profile instead of the paper switch; the idle state shows a ZPL test
-  command. Settings show the printer type, then either paper and code page
-  or resolution, label size (typed in mm) and a drawing of the profile.
+  drawer and summarises the `~HS` reply (in PPLB: the state only, with a
+  note that PPLB has no status query); the roll header shows the label
+  profile instead of the paper switch; the idle state shows a ZPL or PPLB
+  test command. Settings show the printer type (receipt or label), then
+  either paper and code page or the label language (ZPL or PPLB),
+  resolution, label size (typed in mm) and a drawing of the profile.
 - Labels (`LabelSheet`, `app/src/lib/label/render.ts`) are drawn one pixel
   per dot with the receipts' zoom, which is computed for the widest sheet on
-  the roll, on a liner (`--liner` tokens) with the configured gap and a
-  stack behind when `^PQ` asks for copies. Boxes, positions, character cells
+  the roll, on a liner (`--liner` tokens) with the configured gap (or the
+  label's own, from PPLB `Q`) and a stack behind when `^PQ` or `P` asks for
+  copies. PPLB reverse text is white on a black band. Boxes, positions, character cells
   and Code 128 bars are exact; letter shapes are the app font inside each
   cell, and the "Fidelity" popover says so and lists the label's notes.
   Barcodes are overlaid after the threshold and open in `CodePreview`.
@@ -289,9 +298,12 @@ open design/icon/AppIcon.icon   # edit in Icon Composer
 
 ## Known limitations (stage 6)
 
-Label stages so far (stage 9): the printer drawing is the receipt printer
-in both modes; `~HS` is the only ZPL status query. Zebra's resident fonts
-are proprietary, so letters are approximate (cells are exact). Rotated
+Label stages (7 to 10): the printer drawing is the receipt printer in
+every mode; `~HS` is the only ZPL status query and PPLB has none. Zebra's
+and Argox's resident fonts are not public, so letters are approximate
+(ZPL cells are exact; PPLB cells follow the EPL tables, a baseline at 5/6
+of the cell is a guess). PPLB `Q` offsets, forms (`FS`/`FR`), variables
+and counters are not simulated. Rotated
 fields and unsupported commands are left out and listed in the label's
 notes. Labels completed before the webview listens are lost, like receipts.
 
