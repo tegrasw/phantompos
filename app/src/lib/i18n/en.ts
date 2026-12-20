@@ -88,6 +88,10 @@ export const en = {
       "Point your point-of-sale system at this address. PhantomPOS accepts raw ESC/POS over TCP, exactly like a networked thermal printer.",
     readyBodyNetwork:
       "Point your point-of-sale system at any of these addresses. PhantomPOS accepts raw ESC/POS over TCP, exactly like a networked thermal printer.",
+    readyBodyLabel:
+      "Point your system at this address. PhantomPOS accepts ZPL over TCP, like a networked Zebra label printer. Received commands and status replies appear in the command log.",
+    readyBodyLabelNetwork:
+      "Point your system at any of these addresses. PhantomPOS accepts ZPL over TCP, like a networked Zebra label printer. Received commands and status replies appear in the command log.",
     addressLabel: "Printer address",
     addressesLabel: "Printer addresses",
     networkBadge: "Local network",
@@ -97,6 +101,8 @@ export const en = {
     testLabel: "Send a test print",
     testCommand: (host: string, port: number): string =>
       `printf '\\033@Hello from PhantomPOS\\n' | nc ${host} ${port}`,
+    testCommandLabel: (host: string, port: number): string =>
+      `printf '^XA^FO50,50^ADN,36,20^FDHello from PhantomPOS^FS^XZ' | nc ${host} ${port}`,
     copyCommand: "Copy command",
     startingTitle: "Starting the printer",
     startingBody: "Opening the port. This only takes a moment.",
@@ -206,6 +212,25 @@ export const en = {
     reachableAt: "Reachable at",
     noAddresses: "No network address found. Connect this computer to a network to print from other devices.",
     printer: "Printer",
+    language: "Printer type",
+    languageHint: "Applies to new connections; open ones keep the language they started with.",
+    languages: {
+      escpos: { title: "Receipt printer", hint: "ESC/POS · thermal receipts" },
+      zpl: { title: "Label printer", hint: "ZPL · Zebra and compatible" },
+    } as Record<string, { title: string; hint: string }>,
+    labelDpi: "Resolution",
+    labelDpiHint: "Set by the printer model; the data does not say it.",
+    dpiNames: { "203": "203 dpi", "300": "300 dpi" } as Vocabulary,
+    labelSize: "Label size",
+    labelSizeHint: "Used until a format sets its own width (^PW) or length (^LL). Applies to the next label.",
+    labelWidth: "Width",
+    labelHeight: "Length",
+    labelGap: "Gap",
+    mm: "mm",
+    labelDots: (width: number, height: number): string => `${width} × ${height} dots`,
+    labelInvalid: (min: number, max: number): string => `Enter a whole number from ${min} to ${max}`,
+    labelPreview: (width: number, height: number, gap: number): string =>
+      `Labels of ${width} × ${height} mm with ${gap} mm between them`,
     paper: "Paper width",
     paperHint: "Applies to the next receipt.",
     codePage: "Default code page",
@@ -308,6 +333,22 @@ export const en = {
       coverOpen: "cover open",
       offline: "offline",
     } as Vocabulary,
+    /** The same switches on a label printer. */
+    labelFaults: {
+      paperOut: "No labels",
+      coverOpen: "Head open",
+      offline: "Paused",
+    } as Vocabulary,
+    labelFaultHints: {
+      paperOut: "Out of labels: ~HS gets no reply",
+      coverOpen: "Printhead lifted: ~HS gets no reply",
+      offline: "Paused: ~HS reports the pause flag",
+    } as Vocabulary,
+    labelFaultsLower: {
+      paperOut: "no labels",
+      coverOpen: "head open",
+      offline: "paused",
+    } as Vocabulary,
     list: (names: readonly string[]): string => formatList(names),
     changeFailed: "Couldn't change the printer state",
     stateReady: "Ready",
@@ -334,6 +375,22 @@ export const en = {
     },
     answered:
       "Status requests (DLE EOT, GS r) are answered in every state, and clients that enabled GS a get each change automatically.",
+    labelReports: {
+      status: "Status",
+      ready: "Ready",
+      paused: "Paused",
+      labels: "Labels",
+      labelsLoaded: "Loaded",
+      labelsOut: "Out",
+      head: "Printhead",
+      headClosed: "Closed",
+      headOpen: "Open",
+      hostStatus: "~HS",
+      hostStatusReply: "Replies",
+      hostStatusNone: "No reply",
+    },
+    labelAnswered:
+      "~HS is answered while ready or paused. With no labels or the head open a Zebra printer sends no reply, so the host only sees a timeout.",
     lastReply: "Last reply",
     noReplies: "No status requests yet",
     replyCount: (n: number): string => plural(n, "reply", "replies"),
@@ -410,7 +467,7 @@ export const en = {
     /** Short tag in the mnemonic column (it is 44 px wide). */
     replyKinds: { realTime: "Reply", transmit: "Reply", automatic: "ASB" } as Vocabulary,
     replyKindTitles: {
-      realTime: "Real-time status (DLE EOT)",
+      realTime: "Real-time status (DLE EOT, ~HS)",
       transmit: "Transmitted status (GS r)",
       automatic: "Automatic Status Back (enabled with GS a)",
     } as Vocabulary,
@@ -434,6 +491,8 @@ export const en = {
       autoCutterError: "Cutter error",
       autoRecoverableError: "Auto-recoverable error",
       waitingForOnline: "Waiting for online",
+      paused: "Paused",
+      partialFormat: "Format in progress",
     } as Vocabulary,
     noFlags: "No conditions",
     replyAnnounce: (request: string, flags: string): string => `Printer replied to ${request}: ${flags}`,

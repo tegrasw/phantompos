@@ -29,6 +29,7 @@
   import StatePanel from "./lib/components/StatePanel.svelte";
   import StatePanelRail from "./lib/components/StatePanelRail.svelte";
   import { i18n } from "./lib/i18n";
+  import { printerMode } from "./lib/printerMode.svelte";
   import { errorText, saveReceipt } from "./lib/receiptExport";
   import { Roll, type RollItem } from "./lib/roll.svelte";
   import { endpointStatus, type ListenerControls } from "./lib/status";
@@ -48,6 +49,15 @@
   /** Persistent settings (`settings:changed`); changes are optimistic. */
   let settings = $state<Settings>({ ...DEFAULT_SETTINGS });
   let settingsOpen = $state(false);
+  // The panel, header and roll name the simulated states after the printer type.
+  $effect.pre(() => {
+    printerMode.language = settings.language;
+  });
+  const labelProfile = $derived(
+    settings.language === "escpos"
+      ? null
+      : `${settings.labelWidthMm} × ${settings.labelHeightMm} mm · ${settings.labelDpi} dpi`,
+  );
   /** The simulated printer state (`printer:status`). */
   let printer = $state<PrinterStatus>({ ...NORMAL_STATUS });
   /** Drawer kicks since launch (replays the pulse) and the latest one. */
@@ -328,6 +338,7 @@
       stats={log.stats}
       {roll}
       paper={settings.paper}
+      {labelProfile}
       {controls}
       onPaperChange={changePaper}
       onClear={clearReceipts}

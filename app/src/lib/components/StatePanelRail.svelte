@@ -6,6 +6,7 @@
 <script lang="ts">
   import { activeFaults, type PrinterStatus } from "../backend";
   import { i18n } from "../i18n";
+  import { faultName } from "../printerMode.svelte";
   import Icon from "./Icon.svelte";
 
   let { printer, onExpand }: { printer: PrinterStatus; onExpand: () => void } = $props();
@@ -13,7 +14,7 @@
 
   const faults = $derived(activeFaults(printer));
   const title = $derived(
-    faults.length > 0 ? `${t.expand} · ${t.list(faults.map((f) => t.faults[f]))}` : t.expand,
+    faults.length > 0 ? `${t.expand} · ${t.list(faults.map((f) => faultName(f)))}` : t.expand,
   );
 </script>
 
@@ -31,7 +32,7 @@
     <span class="dot" aria-hidden="true"></span>
   </span>
   {#each faults as fault (fault)}
-    <span class="fault" aria-hidden="true">{t.faults[fault]}</span>
+    <span class="fault" aria-hidden="true">{faultName(fault)}</span>
   {/each}
   {#if printer.drawerOpen}
     <span class="drawer" aria-hidden="true"><Icon name="drawerOpen" size={14} /></span>

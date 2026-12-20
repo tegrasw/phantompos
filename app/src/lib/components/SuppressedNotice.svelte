@@ -10,6 +10,7 @@
   import { formatBytes, formatClock } from "../format";
   import { i18n } from "../i18n";
   import { duration } from "../motion";
+  import { faultLower } from "../printerMode.svelte";
   import type { SuppressedNotice } from "../roll.svelte";
   import Icon from "./Icon.svelte";
 
@@ -17,7 +18,7 @@
   const t = $derived(i18n.t.roll);
 
   const bytes = $derived(notice.bytes < 1024 ? t.bytes(notice.bytes) : formatBytes(notice.bytes));
-  const reason = $derived(i18n.t.printer.faultsLower[notice.reason] ?? notice.reason);
+  const reason = $derived(faultLower(notice.reason, notice.language));
   const first = $derived(formatClock(notice.firstAt));
   const last = $derived(formatClock(notice.lastAt));
   const range = $derived(first === last ? first : `${first}–${last}`);

@@ -23,6 +23,7 @@
     | "drawer"
     | "drawerOpen"
     | "receipt"
+    | "label"
     | "zoom"
     | "scan"
     | "gear"
@@ -164,6 +165,10 @@
   {:else if name === "receipt"}
     <path d="M3.75 2.25h8.5v11.5l-1.4-1-1.42 1-1.43-1-1.42 1-1.43-1-1.4 1z" />
     <path d="M6 5.5h4M6 8h4" />
+  {:else if name === "label"}
+    <!-- A die-cut label on its liner, with a barcode. -->
+    <rect x="2.25" y="3.25" width="11.5" height="9.5" rx="1.75" />
+    <path d="M5 6v4M6.75 6v4M8.25 6v4M10.25 6v4M11 6v4" stroke-width="1" />
   {:else if name === "external"}
     <!-- Arrow leaving a box: opens outside the app. -->
     <path d="M9.25 2.75h4v4M13.25 2.75 7.5 8.5" />

@@ -26,6 +26,7 @@
   import { formatBytes } from "../format";
   import { i18n } from "../i18n";
   import { duration, easeOut } from "../motion";
+  import { faultName } from "../printerMode.svelte";
   import { isNotice, type Roll, type RollEntry, type RollItem } from "../roll.svelte";
   import type { EndpointStatus, ListenerControls } from "../status";
   import Icon from "./Icon.svelte";
@@ -40,6 +41,7 @@
     stats,
     roll,
     paper,
+    labelProfile = null,
     controls,
     onPaperChange,
     onClear,
@@ -50,6 +52,8 @@
     stats: SessionStats;
     roll: Roll;
     paper: Paper;
+    /** "100 × 50 mm · 203 dpi" when the printer is a label printer. */
+    labelProfile?: string | null;
     controls: ListenerControls;
     onPaperChange: (paper: Paper) => Promise<void>;
     /** After the roll was cleared here (the backend is told). */
@@ -201,7 +205,7 @@
       case "idle":
         return t.slotOffline;
       case "fault":
-        return t.slotFault(i18n.t.printer.faults[faults[0]], faults.length - 1);
+        return t.slotFault(faultName(faults[0]), faults.length - 1);
       case "printing":
         return t.slotPrinting(printing);
       default:
@@ -226,7 +230,13 @@
         <span class="count" in:fade={{ duration: duration("fast") }}>{t.receiptCount(roll.receiptCount)}</span>
       {/if}
       <span class="spacer"></span>
-      <PaperSelect {paper} onChange={onPaperChange} />
+      {#if labelProfile}
+        <span class="profile" title={i18n.t.settings.languages.zpl.title} in:fade={{ duration: duration("fast") }}>
+          <Icon name="label" size={13} />{labelProfile}
+        </span>
+      {:else}
+        <PaperSelect {paper} onChange={onPaperChange} />
+      {/if}
       <span class="rule" aria-hidden="true"></span>
       <button
         type="button"
@@ -246,7 +256,7 @@
       {status}
       {stats}
       {controls}
-      fault={faults.length > 0 ? i18n.t.printer.list(faults.map((f) => i18n.t.printer.faults[f])) : null}
+      fault={faults.length > 0 ? i18n.t.printer.list(faults.map((f) => faultName(f))) : null}
     />
   {:else}
     <!-- The listeners only observe scroll intent; the roll stays a focusable,
@@ -383,6 +393,24 @@
   .spacer {
     flex: 1;
     min-width: 0;
+  }
+  .profile {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    height: 26px;
+    padding: 0 var(--space-2-5, 10px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-sunken);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .profile :global(.icon) {
+    color: var(--accent);
   }
   .rule {
     width: 1px;

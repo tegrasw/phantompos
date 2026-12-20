@@ -44,17 +44,40 @@ export const CODE_PAGES: readonly { id: CodePage; name: string }[] = [
   { id: "windows1252", name: "Windows-1252" },
 ];
 
+/** What the virtual printer speaks: a receipt printer or a label printer. */
+export type PrinterLanguage = "escpos" | "zpl";
+export const PRINTER_LANGUAGES: readonly PrinterLanguage[] = ["escpos", "zpl"];
+
+/** Label resolution, in dots per inch. */
+export type LabelDpi = 203 | 300;
+export const LABEL_DPIS: readonly LabelDpi[] = [203, 300];
+
+/** Accepted label sizes in millimetres (inclusive). */
+export const LABEL_LIMITS = {
+  width: { min: 25, max: 104 },
+  height: { min: 15, max: 300 },
+  gap: { min: 0, max: 10 },
+} as const;
+
 /**
  * Persistent settings (`get_state().settings`, `settings:changed`, result of
  * `update_settings`). `port` and `networkMode` restart only the listener;
- * `paper` applies to the next receipt, `defaultCodePage` to the next
- * connection.
+ * `paper` applies to the next receipt, `defaultCodePage` and `language` to
+ * the next connection, the label profile to the next label.
  */
 export interface Settings {
   port: number;
   networkMode: NetworkMode;
   paper: Paper;
   defaultCodePage: CodePage;
+  language: PrinterLanguage;
+  labelDpi: LabelDpi;
+  /** Until a format sets its own width (`^PW`). */
+  labelWidthMm: number;
+  /** Until a format sets its own length (`^LL`). */
+  labelHeightMm: number;
+  /** Gap between labels on the liner; only drawn. */
+  labelGapMm: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -62,6 +85,11 @@ export const DEFAULT_SETTINGS: Settings = {
   networkMode: "local",
   paper: "80mm",
   defaultCodePage: "cp437",
+  language: "escpos",
+  labelDpi: 203,
+  labelWidthMm: 100,
+  labelHeightMm: 50,
+  labelGapMm: 3,
 };
 
 export const PORT_MIN = 1;
@@ -110,6 +138,8 @@ export interface DecodedCommand {
 export interface CommandsReceived {
   connectionId: number;
   peer: string;
+  /** The connection's language (missing on older backends: ESC/POS). */
+  language?: PrinterLanguage;
   commands: DecodedCommand[];
 }
 
@@ -217,6 +247,25 @@ export interface ReceiptCompleted {
   receipt: Receipt;
 }
 
+/**
+ * Payload of `label:completed`: a ZPL label printed by `^XZ`. `id` shares
+ * the sequence of receipt ids. The label model is described in
+ * `core/README.md` (all values in dots); the UI draws it from stage 9.
+ */
+export interface LabelCompleted {
+  id: number;
+  connectionId: number;
+  peer: string;
+  label: {
+    width: number;
+    height: number;
+    dpi: LabelDpi;
+    copies: number;
+    elements: { type: string; [field: string]: unknown }[];
+    notes: { kind: string; detail: string }[];
+  };
+}
+
 /** Payload of `drawer:kicked` (`ESC p`). */
 export interface DrawerKicked {
   connectionId: number;
@@ -275,6 +324,8 @@ export interface StatusSent {
 export interface PrintSuppressed {
   connectionId: number;
   peer: string;
+  /** The connection's language, which names the states (missing: ESC/POS). */
+  language?: PrinterLanguage;
   reason: PrinterFault | (string & {});
   /** Bytes discarded in this socket read. */
   bytes: number;
@@ -298,6 +349,7 @@ export const EVENTS = {
   commandsReceived: "commands:received",
   receiptUpdated: "receipt:updated",
   receiptCompleted: "receipt:completed",
+  labelCompleted: "label:completed",
   drawerKicked: "drawer:kicked",
   printerStatus: "printer:status",
   statusSent: "status:sent",

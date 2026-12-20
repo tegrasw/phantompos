@@ -3,6 +3,8 @@
   three simulated error states as switches, the cash drawer, and a summary of
   what the printer currently reports to the host, so each switch's
   consequence is visible. Changes are optimistic (App rolls back on error).
+  As a label printer (ZPL) the switches are named after a label printer's
+  states, the drawer is gone and the summary says what `~HS` reports.
 -->
 <script lang="ts">
   import { fade } from "svelte/transition";
@@ -12,6 +14,7 @@
   import { hexByte } from "../escpos";
   import { i18n } from "../i18n";
   import { duration } from "../motion";
+  import { faultHint, faultName, printerMode } from "../printerMode.svelte";
   import DrawerIndicator from "./DrawerIndicator.svelte";
   import Icon from "./Icon.svelte";
   import PrinterArt from "./PrinterArt.svelte";
@@ -46,7 +49,10 @@
   const halted = $derived(faults.length > 0);
   const offlineReported = $derived(halted);
 
-  const reports = $derived([
+  const labels = $derived(printerMode.labels);
+  const lr = $derived(t.labelReports);
+
+  const receiptReports = $derived([
     { key: "status", label: r.connection, value: offlineReported ? r.offline : r.online, bad: offlineReported },
     { key: "paper", label: r.paper, value: printer.paperOut ? r.paperEnd : r.paperPresent, bad: printer.paperOut },
     { key: "cover", label: r.cover, value: printer.coverOpen ? r.coverOpen : r.coverClosed, bad: printer.coverOpen },
@@ -59,6 +65,17 @@
     },
     { key: "printing", label: r.printing, value: halted ? r.printingOff : r.printingOn, bad: halted },
   ]);
+
+  // ~HS: no reply at all with no labels or the head open (Zebra guide).
+  const silent = $derived(printer.paperOut || printer.coverOpen);
+  const labelReports = $derived([
+    { key: "status", label: lr.status, value: printer.offline ? lr.paused : lr.ready, bad: printer.offline, accent: false },
+    { key: "labels", label: lr.labels, value: printer.paperOut ? lr.labelsOut : lr.labelsLoaded, bad: printer.paperOut, accent: false },
+    { key: "head", label: lr.head, value: printer.coverOpen ? lr.headOpen : lr.headClosed, bad: printer.coverOpen, accent: false },
+    { key: "hs", label: lr.hostStatus, value: silent ? lr.hostStatusNone : lr.hostStatusReply, bad: silent, accent: false },
+    { key: "printing", label: r.printing, value: halted ? r.printingOff : r.printingOn, bad: halted, accent: false },
+  ]);
+  const reports = $derived(labels ? labelReports : receiptReports);
 
   const verdict = $derived(
     halted
@@ -100,8 +117,8 @@
           <StateSwitch
             id="switch-{fault}"
             checked={printer[fault]}
-            label={t.faults[fault]}
-            hint={t.faultHints[fault]}
+            label={faultName(fault)}
+            hint={faultHint(fault)}
             onToggle={() => onToggle(fault)}
           />
         {/each}
@@ -113,9 +130,11 @@
       {/if}
     </section>
 
-    <section class="section">
-      <DrawerIndicator open={printer.drawerOpen} kicks={drawer.kicks} lastKick={drawer.last} onClose={onCloseDrawer} />
-    </section>
+    {#if !labels}
+      <section class="section" transition:fade={{ duration: duration("fast") }}>
+        <DrawerIndicator open={printer.drawerOpen} kicks={drawer.kicks} lastKick={drawer.last} onClose={onCloseDrawer} />
+      </section>
+    {/if}
 
     <section class="section" aria-labelledby="state-reports">
       <h3 class="section-title" id="state-reports">{t.reportsLabel}</h3>
@@ -141,7 +160,7 @@
           <span class="last-none">{t.noReplies}</span>
         {/if}
       </div>
-      <p class="hint">{t.answered}</p>
+      <p class="hint">{labels ? t.labelAnswered : t.answered}</p>
     </section>
   </div>
 </div>
