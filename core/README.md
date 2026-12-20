@@ -287,8 +287,9 @@ update; unknown fields are rejected). A reply (`StatusReply`):
   `noError` or any of `recoverableError`, `autocutterError`,
   `unrecoverableError`, `autoRecoverableError` (`DLE EOT 3`, ASB),
   `errorOccurred` (`DLE EOT 2` bit 6), `waitingForOnlineRecovery`,
-  `feedButtonPressed`, `paperFedByButton` (never simulated), and
-  `buffersCleared` (`DLE DC4 8` Clear response `37 25 00`).
+  `feedButtonPressed`, `paperFedByButton` (never simulated),
+  `buffersCleared` (`DLE DC4 8` Clear response `37 25 00`), and for the ZPL
+  `~HS` reply `paused` and `partialFormat` (see "ZPL status" below).
 
 Replies per request and state (hex). Generated from the code by
 `tests/status_table.rs`; pages are under
@@ -347,7 +348,7 @@ undefined Windows-1252 bytes print as spaces, as in Epson's page 16 table.
 
 ## ZPL
 
-Module `phantompos_core::zpl` (stage 7; the app does not use it yet). Source:
+Module `phantompos_core::zpl` (stages 7 and 8). Source:
 the [Zebra ZPL programming guide](https://docs.zebra.com/us/en/printers/software/zpl-pg.html).
 Deliberate deviations are documented in each file of `src/zpl/`.
 
@@ -367,7 +368,31 @@ let left_open = builder.finish();            // Some(IncompleteFormat) without ^
 ```
 
 `parse_zpl(bytes)` and `render_zpl(commands, config) -> ZplRender { labels,
-incomplete }` do everything in one call. `LabelConfig::from_mm(dpi, width,
+incomplete }` do everything in one call.
+
+A connection uses `ZplSession`, which wraps both with the printer status, as
+`Session` does for ESC/POS:
+
+```rust
+use phantompos_core::zpl::{ZplEvent, ZplSession};
+
+let mut session = ZplSession::new(config, status);
+session.set_config(config);                  // the profile for the next label
+let out = session.feed(&chunk, status);      // ZplOutput { commands, events, suppressed }
+for event in out.events {
+    match event {
+        ZplEvent::LabelCompleted { label, end } => { /* end: offset after its ^XZ */ }
+        ZplEvent::Reply(reply) => { /* write reply.reply.bytes to the socket */ }
+        ZplEvent::FormatIncomplete(_) => { /* only from finish() */ }
+    }
+}
+let tail = session.finish(status);           // connection closed
+```
+
+While `paperOut`, `coverOpen` or `offline` is active, every command except
+`~HS` is decoded and logged but not applied (`suppressed` counts its bytes,
+with the reason in that priority). As for ESC/POS, the state when a command's
+last byte arrives decides. `LabelConfig::from_mm(dpi, width,
 height)` builds a profile; `Dpi` serializes as `203` or `300`.
 
 Parsing: a command is a prefix (`^`, `~`), a two-character name (`^A` takes
@@ -431,3 +456,21 @@ rounding radius is `rounding / 8 x (shorter side / 2)`.
 
 `notes`: `{ kind, detail }` with `kind` `rotated`, `unsupported`,
 `approximateFont`, `invalidBarcode`, `barcodeOption` or `outsideLabel`.
+
+### ZPL status
+
+`host_status_reply(status, label_length, partial_format)` builds the `~HS`
+reply (request mnemonic `HOST_STATUS_MNEMONIC`, kind `realTime`): three
+strings, each `STX ... ETX CR LF`, as in the guide. The guide says a printer
+sends **no reply** with the media out or the head open, so the function
+returns `None` for `paperOut` and `coverOpen`; the host sees a timeout.
+
+| State | Reply | Flags |
+| --- | --- | --- |
+| Normal | `030,0,0,LLLL,000,0,0,F,000,0,0,0` / `000,0,0,0,0,2,0,0,00000000,1,000` / `1234,0` | `online` (+ `partialFormat`) |
+| Paused (`offline`) | the same with field `c` (pause) = `1` | `paused` (+ `partialFormat`) |
+| No labels (`paperOut`), head open (`coverOpen`) | none | - |
+
+`LLLL` is the length of the next label in dots (`^LL` or the profile, at most
+9999); `F` is `1` while a format is open (`^XA` without `^XZ`). The value of
+every other field is documented in `src/zpl/status.rs`.

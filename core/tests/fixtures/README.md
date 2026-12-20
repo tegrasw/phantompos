@@ -124,17 +124,23 @@ fixture that enshrines a bug is worse than none.
 
 ## ZPL fixtures (`zpl/`)
 
-Stage 7. Each case is `zpl/<name>.zpl` (bytes as sent to port 9100) and
-`zpl/<name>.json`:
+Stages 7 and 8. Each case is `zpl/<name>.zpl` (bytes as sent to port 9100)
+and `zpl/<name>.json`:
 
 ```json
 { "dpi": 203, "commands": [ ...log items... ], "labels": [ ... ] }
 ```
 
 plus `"incomplete": { "elements" }` when the stream leaves a format open (not
-printed). The label profile is 100 x 50 mm; `<name>.300dpi.zpl` renders at
-300 dpi, anything else at 203 dpi. `tests/zpl.rs` checks every pair, replays
-every fixture in several chunkings and runs random input.
+printed), `"replies": [{ "request", "kind", "bytes", "flags" }]` for `~HS`
+replies, `"status"` when the case runs in an error state and `"suppressed":
+{ "reason", "bytes" }` when data was not printed. The label profile is
+100 x 50 mm (8 or 12 dots/mm). Tags in the file name, joined by `+`, set the
+case: `300dpi` renders at 300 dpi (anything else at 203 dpi), and
+`paperOut`, `coverOpen` and `offline` set the printer state, as in
+`<name>.<states>.bin` above. `tests/zpl.rs` runs every pair through
+`ZplSession`, replays every fixture in several chunkings and runs random
+input.
 
 All `.zpl` files are hand-written from the Zebra ZPL programming guide, with
 fictitious data, by `zpl/generate.py`:
@@ -176,7 +182,8 @@ Review every changed JSON against the guide before committing.
 | `field_data_line_breaks` | CR LF inside field data are ignored |
 | `settings_and_comments` | `^FX` and commands with no effect on the drawing (`^MD`, `^PR`, `~SD`, `^MN`, `^PO N`...) |
 | `unknown_and_unsupported` | unknown `^QQ`, `^GF` and `^BQ` (fields left out), font 0 (approximate), `^A` R and `^FW R` (rotated, left out) |
-| `host_status` | `~HS` alone (answered from stage 8) |
+| `host_status` | `~HS` alone: the idle reply |
+| `host_status_states` + `.offline`, `.paperOut`, `.coverOpen`, `.coverOpen+offline+paperOut` | `~HS`, a format with `^LL240` and a `~HS` inside it (partial format flag, length 240), then `^XZ` and `~HS`: paused replies when offline, no reply and nothing printed with no labels or the head open |
 | `two_labels` | two formats in one stream |
 | `test_label_100x50` | a realistic test label: frame, accents in UTF-8, separator, Code 128 with its own text |
 | `test_label_100x150.300dpi` | the same at 300 dpi in CP850 with the interpretation line |

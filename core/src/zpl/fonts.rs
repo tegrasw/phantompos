@@ -50,13 +50,10 @@ impl Dpi {
         }
     }
 
-    /// Dots in `mm` millimetres, rounded down (never past the label).
+    /// Dots in `mm` millimetres. Zebra printheads are 8 and 12 dots/mm
+    /// (203.2 and 304.8 dpi), so 104 mm is the 832 dots of a 4 in head.
     pub fn dots(self, mm: u32) -> u32 {
-        let dots = u64::from(mm)
-            .saturating_mul(u64::from(self.value()))
-            .saturating_mul(10)
-            / 254;
-        u32::try_from(dots).unwrap_or(u32::MAX)
+        mm.saturating_mul(self.dots_per_mm())
     }
 }
 
@@ -190,7 +187,8 @@ mod tests {
         assert_eq!(serde_json::to_string(&Dpi::Dpi300).unwrap(), "300");
         assert_eq!(serde_json::from_str::<Dpi>("203").unwrap(), Dpi::Dpi203);
         assert!(serde_json::from_str::<Dpi>("600").is_err());
-        assert_eq!(Dpi::Dpi203.dots(100), 799);
-        assert_eq!(Dpi::Dpi300.dots(100), 1181);
+        assert_eq!(Dpi::Dpi203.dots(100), 800);
+        assert_eq!(Dpi::Dpi300.dots(100), 1200);
+        assert_eq!(Dpi::Dpi203.dots(104), Dpi::Dpi203.max_width());
     }
 }

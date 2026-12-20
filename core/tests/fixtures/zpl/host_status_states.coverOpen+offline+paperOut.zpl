@@ -1,0 +1,1 @@
+~HS^XA^LL240^FO10,10^ADN^FDin a format^FS~HS^XZ~HS

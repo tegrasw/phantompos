@@ -31,6 +31,8 @@ mod encoding;
 mod fonts;
 mod label;
 mod parser;
+mod session;
+mod status;
 
 pub use command::{
     Code128Mode, Justification, LineColor, Orientation, ZplCommand, ZplDecoded, ZplUnknownReason,
@@ -42,3 +44,5 @@ pub use label::{
     MAX_BARCODE_HEIGHT, MAX_LABEL_LENGTH, NoteKind, ZplRender, render_zpl,
 };
 pub use parser::{MAX_PARAMS, ZplParser, parse_zpl};
+pub use session::{ZplEvent, ZplOutput, ZplSession};
+pub use status::{HOST_STATUS_MNEMONIC, host_status_reply};
