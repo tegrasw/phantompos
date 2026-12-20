@@ -1,4 +1,5 @@
-//! User settings: port, network mode, paper and default code page.
+//! User settings: port, network mode, paper, default code page, printer
+//! language and label profile.
 //!
 //! Persisted as pretty-printed JSON (`settings.json`, the same camelCase
 //! shape as the `Settings` payload) in the app config directory, resolved by
@@ -21,6 +22,7 @@ use std::io::{self, Write};
 use std::net::{IpAddr, Ipv4Addr};
 use std::path::{Path, PathBuf};
 
+use phantompos_core::zpl::{Dpi, LabelConfig};
 use phantompos_core::{CodePage, PaperProfile};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -52,6 +54,26 @@ impl NetworkMode {
     }
 }
 
+/// The language the virtual printer speaks. One printer at a time; a change
+/// applies to connections accepted from now on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PrinterLanguage {
+    /// Receipt printer.
+    #[default]
+    #[serde(rename = "escpos")]
+    EscPos,
+    /// Zebra label printer (and ZPL emulations).
+    Zpl,
+}
+
+/// Label width range, in millimetres (the 104 mm printhead at most).
+pub const LABEL_WIDTH_MM: std::ops::RangeInclusive<u16> = 25..=104;
+/// Label length range, in millimetres.
+pub const LABEL_HEIGHT_MM: std::ops::RangeInclusive<u16> = 15..=300;
+/// Gap between labels, in millimetres (drawing only).
+pub const LABEL_GAP_MM: std::ops::RangeInclusive<u16> = 0..=10;
+
 /// The settings (payload of `settings:changed`, `get_state().settings` and
 /// the result of `update_settings`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -65,6 +87,16 @@ pub struct Settings {
     /// Code page at power on and after `ESC @`, for connections accepted
     /// from now on.
     pub default_code_page: CodePage,
+    /// For connections accepted from now on.
+    pub language: PrinterLanguage,
+    /// Label resolution: 203 or 300.
+    pub label_dpi: Dpi,
+    /// Label width until a format sets its own (`^PW`), 25-104 mm.
+    pub label_width_mm: u16,
+    /// Label length until a format sets its own (`^LL`), 15-300 mm.
+    pub label_height_mm: u16,
+    /// Gap between labels, 0-10 mm; only drawn.
+    pub label_gap_mm: u16,
 }
 
 impl Default for Settings {
@@ -74,6 +106,11 @@ impl Default for Settings {
             network_mode: NetworkMode::Local,
             paper: PaperProfile::Mm80,
             default_code_page: CodePage::Cp437,
+            language: PrinterLanguage::EscPos,
+            label_dpi: Dpi::Dpi203,
+            label_width_mm: 100,
+            label_height_mm: 50,
+            label_gap_mm: 3,
         }
     }
 }
@@ -91,12 +128,28 @@ pub struct SettingsPatch {
     pub paper: Option<PaperProfile>,
     #[serde(default)]
     pub default_code_page: Option<CodePage>,
+    #[serde(default)]
+    pub language: Option<PrinterLanguage>,
+    #[serde(default)]
+    pub label_dpi: Option<Dpi>,
+    #[serde(default)]
+    pub label_width_mm: Option<u16>,
+    #[serde(default)]
+    pub label_height_mm: Option<u16>,
+    #[serde(default)]
+    pub label_gap_mm: Option<u16>,
 }
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum SettingsError {
     #[error("Invalid port 0: the port must be between 1 and 65535.")]
-    InvalidPort,
+    Port,
+    #[error("Invalid label width {0} mm: it must be between 25 and 104 mm.")]
+    LabelWidth(u16),
+    #[error("Invalid label length {0} mm: it must be between 15 and 300 mm.")]
+    LabelHeight(u16),
+    #[error("Invalid label gap {0} mm: it must be between 0 and 10 mm.")]
+    LabelGap(u16),
 }
 
 impl Settings {
@@ -105,14 +158,43 @@ impl Settings {
     /// and ports above 65535).
     pub fn merged(self, patch: SettingsPatch) -> Result<Self, SettingsError> {
         if patch.port == Some(0) {
-            return Err(SettingsError::InvalidPort);
+            return Err(SettingsError::Port);
+        }
+        if let Some(mm) = patch
+            .label_width_mm
+            .filter(|mm| !LABEL_WIDTH_MM.contains(mm))
+        {
+            return Err(SettingsError::LabelWidth(mm));
+        }
+        if let Some(mm) = patch
+            .label_height_mm
+            .filter(|mm| !LABEL_HEIGHT_MM.contains(mm))
+        {
+            return Err(SettingsError::LabelHeight(mm));
+        }
+        if let Some(mm) = patch.label_gap_mm.filter(|mm| !LABEL_GAP_MM.contains(mm)) {
+            return Err(SettingsError::LabelGap(mm));
         }
         Ok(Self {
             port: patch.port.unwrap_or(self.port),
             network_mode: patch.network_mode.unwrap_or(self.network_mode),
             paper: patch.paper.unwrap_or(self.paper),
             default_code_page: patch.default_code_page.unwrap_or(self.default_code_page),
+            language: patch.language.unwrap_or(self.language),
+            label_dpi: patch.label_dpi.unwrap_or(self.label_dpi),
+            label_width_mm: patch.label_width_mm.unwrap_or(self.label_width_mm),
+            label_height_mm: patch.label_height_mm.unwrap_or(self.label_height_mm),
+            label_gap_mm: patch.label_gap_mm.unwrap_or(self.label_gap_mm),
         })
+    }
+
+    /// The label profile for the core (width and length in dots).
+    pub fn label_config(&self) -> LabelConfig {
+        LabelConfig::from_mm(
+            self.label_dpi,
+            u32::from(self.label_width_mm),
+            u32::from(self.label_height_mm),
+        )
     }
 
     /// Reads the settings from JSON text, field by field (see the module
@@ -135,6 +217,17 @@ impl Settings {
             network_mode: field(&map, "networkMode").unwrap_or(defaults.network_mode),
             paper: field(&map, "paper").unwrap_or(defaults.paper),
             default_code_page: field(&map, "defaultCodePage").unwrap_or(defaults.default_code_page),
+            language: field(&map, "language").unwrap_or(defaults.language),
+            label_dpi: field(&map, "labelDpi").unwrap_or(defaults.label_dpi),
+            label_width_mm: field(&map, "labelWidthMm")
+                .filter(|mm| LABEL_WIDTH_MM.contains(mm))
+                .unwrap_or(defaults.label_width_mm),
+            label_height_mm: field(&map, "labelHeightMm")
+                .filter(|mm| LABEL_HEIGHT_MM.contains(mm))
+                .unwrap_or(defaults.label_height_mm),
+            label_gap_mm: field(&map, "labelGapMm")
+                .filter(|mm| LABEL_GAP_MM.contains(mm))
+                .unwrap_or(defaults.label_gap_mm),
         }
     }
 }
@@ -222,17 +315,30 @@ pub(crate) mod tests {
     fn json_shape_and_defaults() {
         assert_eq!(
             serde_json::to_string(&Settings::default()).unwrap(),
-            r#"{"port":9100,"networkMode":"local","paper":"80mm","defaultCodePage":"cp437"}"#
+            r#"{"port":9100,"networkMode":"local","paper":"80mm","defaultCodePage":"cp437","language":"escpos","labelDpi":203,"labelWidthMm":100,"labelHeightMm":50,"labelGapMm":3}"#
         );
         let other = Settings {
             port: 9101,
             network_mode: NetworkMode::Network,
             paper: PaperProfile::Mm58,
             default_code_page: CodePage::Windows1252,
+            language: PrinterLanguage::Zpl,
+            label_dpi: Dpi::Dpi300,
+            label_width_mm: 104,
+            label_height_mm: 150,
+            label_gap_mm: 0,
         };
         assert_eq!(
             serde_json::to_string(&other).unwrap(),
-            r#"{"port":9101,"networkMode":"network","paper":"58mm","defaultCodePage":"windows1252"}"#
+            r#"{"port":9101,"networkMode":"network","paper":"58mm","defaultCodePage":"windows1252","language":"zpl","labelDpi":300,"labelWidthMm":104,"labelHeightMm":150,"labelGapMm":0}"#
+        );
+        assert_eq!(
+            other.label_config(),
+            LabelConfig {
+                dpi: Dpi::Dpi300,
+                width: 1228,
+                height: 1800
+            }
         );
         assert_eq!(NetworkMode::Local.bind_address().to_string(), "127.0.0.1");
         assert_eq!(NetworkMode::Network.bind_address().to_string(), "0.0.0.0");
@@ -249,6 +355,11 @@ pub(crate) mod tests {
             network_mode: NetworkMode::Network,
             paper: PaperProfile::Mm58,
             default_code_page: CodePage::Cp860,
+            language: PrinterLanguage::Zpl,
+            label_dpi: Dpi::Dpi300,
+            label_width_mm: 60,
+            label_height_mm: 40,
+            label_gap_mm: 2,
         };
         store.save(&settings).unwrap();
         assert_eq!(store.load(), settings);
@@ -285,7 +396,30 @@ pub(crate) mod tests {
                 network_mode: NetworkMode::Network,
                 paper: PaperProfile::Mm80,
                 default_code_page: CodePage::Cp850,
+                ..Settings::default()
             }
+        );
+        fs::write(
+            store.path(),
+            r#"{"language":"pplb","labelDpi":600,"labelWidthMm":200,"labelHeightMm":10,"labelGapMm":11}"#,
+        )
+        .unwrap();
+        assert_eq!(store.load(), Settings::default());
+        fs::write(
+            store.path(),
+            r#"{"language":"zpl","labelDpi":300,"labelWidthMm":25,"labelHeightMm":300,"labelGapMm":10}"#,
+        )
+        .unwrap();
+        let loaded = store.load();
+        assert_eq!(loaded.language, PrinterLanguage::Zpl);
+        assert_eq!(loaded.label_dpi, Dpi::Dpi300);
+        assert_eq!(
+            (
+                loaded.label_width_mm,
+                loaded.label_height_mm,
+                loaded.label_gap_mm
+            ),
+            (25, 300, 10)
         );
         fs::write(store.path(), r#"{"port":70000,"networkMode":3}"#).unwrap();
         assert_eq!(store.load(), Settings::default());
@@ -322,7 +456,35 @@ pub(crate) mod tests {
 
         assert_eq!(
             base.merged(patch(r#"{"port":0}"#).unwrap()),
-            Err(SettingsError::InvalidPort)
+            Err(SettingsError::Port)
+        );
+        let merged = base
+            .merged(
+                patch(r#"{"language":"zpl","labelDpi":300,"labelWidthMm":104,"labelHeightMm":15,"labelGapMm":0}"#)
+                    .unwrap(),
+            )
+            .unwrap();
+        assert_eq!(merged.language, PrinterLanguage::Zpl);
+        assert_eq!(merged.label_dpi, Dpi::Dpi300);
+        assert_eq!(
+            (
+                merged.label_width_mm,
+                merged.label_height_mm,
+                merged.label_gap_mm
+            ),
+            (104, 15, 0)
+        );
+        assert_eq!(
+            base.merged(patch(r#"{"labelWidthMm":24}"#).unwrap()),
+            Err(SettingsError::LabelWidth(24))
+        );
+        assert_eq!(
+            base.merged(patch(r#"{"labelHeightMm":301}"#).unwrap()),
+            Err(SettingsError::LabelHeight(301))
+        );
+        assert_eq!(
+            base.merged(patch(r#"{"labelGapMm":11}"#).unwrap()),
+            Err(SettingsError::LabelGap(11))
         );
         for invalid in [
             r#"{"port":65536}"#,
@@ -332,6 +494,10 @@ pub(crate) mod tests {
             r#"{"networkMode":"lan"}"#,
             r#"{"paper":"110mm"}"#,
             r#"{"defaultCodePage":"cp1252"}"#,
+            r#"{"language":"pplb"}"#,
+            r#"{"labelDpi":600}"#,
+            r#"{"labelDpi":"203"}"#,
+            r#"{"labelWidthMm":70000}"#,
             r#"{"theme":"dark"}"#,
         ] {
             assert!(patch(invalid).is_err(), "{invalid} was accepted");
