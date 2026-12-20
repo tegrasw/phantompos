@@ -1,6 +1,6 @@
 [package]
 name = "phantompos-core"
-description = "ESC/POS parser and receipt model for PhantomPOS"
+description = "ESC/POS and ZPL parsers, receipt and label models for PhantomPOS"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

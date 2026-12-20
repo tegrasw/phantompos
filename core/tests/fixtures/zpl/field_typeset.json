@@ -1,0 +1,354 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        89,
+        50,
+        44,
+        51,
+        44,
+        53,
+        48
+      ],
+      "command": {
+        "height": 50,
+        "moduleWidth": 2,
+        "ratio": "3",
+        "type": "barcodeDefaults"
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        84,
+        50,
+        48,
+        44,
+        52,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldTypeset",
+        "x": 20,
+        "y": 40
+      },
+      "offset": 12
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78,
+        44,
+        49,
+        56,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "font": "D",
+        "height": 18,
+        "orientation": "normal",
+        "type": "font",
+        "width": 10
+      },
+      "offset": 20
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        98,
+        97,
+        115,
+        101,
+        108,
+        105,
+        110,
+        101,
+        32,
+        52,
+        48
+      ],
+      "command": {
+        "text": "baseline 40",
+        "type": "fieldData"
+      },
+      "offset": 30
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 44
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        84
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldTypeset",
+        "x": null,
+        "y": null
+      },
+      "offset": 47
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        32,
+        102,
+        111,
+        108,
+        108,
+        111,
+        119,
+        115
+      ],
+      "command": {
+        "text": " follows",
+        "type": "fieldData"
+      },
+      "offset": 50
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 61
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        84,
+        50,
+        48,
+        44,
+        49,
+        53,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldTypeset",
+        "x": 20,
+        "y": 150
+      },
+      "offset": 64
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        67,
+        78,
+        44,
+        44,
+        78,
+        44,
+        78
+      ],
+      "command": {
+        "height": null,
+        "interpretationAbove": false,
+        "interpretationLine": false,
+        "mode": "none",
+        "orientation": "normal",
+        "type": "code128",
+        "uccCheckDigit": false
+      },
+      "offset": 73
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        65,
+        66,
+        67,
+        49,
+        50,
+        51
+      ],
+      "command": {
+        "text": "ABC123",
+        "type": "fieldData"
+      },
+      "offset": 82
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 91
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        84,
+        52,
+        48,
+        48,
+        44,
+        49,
+        53,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldTypeset",
+        "x": 400,
+        "y": 150
+      },
+      "offset": 94
+    },
+    {
+      "bytes": [
+        94,
+        71,
+        66,
+        49,
+        48,
+        48,
+        44,
+        54,
+        48,
+        44,
+        51
+      ],
+      "command": {
+        "color": null,
+        "height": 60,
+        "rounding": null,
+        "thickness": 3,
+        "type": "graphicBox",
+        "width": 100
+      },
+      "offset": 104
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 115
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 118
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "baseline 40",
+          "type": "text",
+          "width": 130,
+          "x": 20,
+          "y": 26
+        },
+        {
+          "advance": 6,
+          "approximate": false,
+          "baseline": 7,
+          "charHeight": 9,
+          "charWidth": 5,
+          "font": "A",
+          "height": 9,
+          "text": " follows",
+          "type": "text",
+          "width": 47,
+          "x": 152,
+          "y": 33
+        },
+        {
+          "data": "8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwPMMAzA8DAzwMDA8w/Dzw/DPDPwwDPDwPzPA8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwPMMAzA8DAzwMDA8w/Dzw/DPDPwwDPDwPzPA8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwPMMAzA8DAzwMDA8w/Dzw/DPDPwwDPDwPzPA8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwPMMAzA8DAzwMDA8w/Dzw/DPDPwwDPDwPzPA8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwPMMAzA8DAzwMDA8w/Dzw/DPDPwwDPDwPzPA8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwPMMAzA8DAzwMDA8w/Dzw/DPDPwwDPDwPzPA8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwPMMAzA8DAzwMDA8w/Dzw/DPDPwwDPDwPzPA8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwPMMAzA8DAzwMDA8w/Dzw/DPDPwwDPDwPzPA8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwPMMAzA8DAzwMDA8w/Dzw/DPDPwwDPDwPzPA8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwPMMAzA8DAzwMDA8w/Dzw/DPDPwwDPDwPzPA8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwPMMAzA8DAzwMDA8w/Dzw/DPDPwwDPDwPzPA8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwPMMAzA8DAzwMDA8w/Dzw/DPDPwwDPDwPzPA8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwPMMAzA8DAzwMDA8w/Dzw/DPDPwwDPDwPzPA8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwPMMAzA8DAzwMDA8w/Dzw/DPDPwwDPDwPzPA8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwPMMAzA8DAzwMDA8w/Dzw/DPDPwwDPDwPzPA8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwPMMAzA8DAzwMDA8w/Dzw/DPDPwwDPDwPzPA8wwDMDwMDPAwMDzD8PPD8M8M/DAM8PA/M8DzDAMwPAwM8DAwPMPw88Pwzwz8MAzw8D8zwA==",
+          "height": 50,
+          "symbology": "code128",
+          "type": "barcode",
+          "value": "ABC123",
+          "width": 202,
+          "x": 20,
+          "y": 100
+        },
+        {
+          "color": "black",
+          "height": 60,
+          "rounding": 0,
+          "thickness": 3,
+          "type": "box",
+          "width": 100,
+          "x": 400,
+          "y": 90
+        }
+      ],
+      "height": 399,
+      "notes": [],
+      "width": 799
+    }
+  ]
+}

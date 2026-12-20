@@ -1,0 +1,1 @@
+^XA^FO10,10^ADN^FDfirst^FS^XZ^XA^FO10,10^ADN^FDsecond^FS^XZ

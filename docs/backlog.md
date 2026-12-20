@@ -21,3 +21,14 @@ specification.
 - True QR model 1, and QR scaling by character size (`GS !`).
 - Incremental `receipt:updated` and a lighter `bytes` field for large commands in
   `commands:received`.
+
+## Out of scope for the label stages (7 to 10)
+
+- Other label languages: PPLA, EPL, TSPL, DPL, IPL.
+- Detecting the printer language automatically from the incoming bytes.
+- ZPL: the scalable font 0 and downloaded fonts, rotated fields (`R`, `I`, `B`),
+  field blocks (`^FB`, `^TB`), reverse fields (`^FR`), graphics (`^GF`, `^GC`, `^GD`,
+  `^GE`), stored formats (`^DF`, `^XF`), changed prefixes (`^CC`, `~CC`, `^CT`),
+  2D symbols (`^BQ`, `^BX`, `^B7`), other barcodes, `~HQES` and other host queries.
+- PPLB: rotated text, graphics, other barcodes and a status reply.
+- Media calibration, RFID, peeler, cutter and printing the copies one by one.

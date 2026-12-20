@@ -1,0 +1,359 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        89,
+        50,
+        44,
+        51,
+        44,
+        54,
+        48
+      ],
+      "command": {
+        "height": 60,
+        "moduleWidth": 2,
+        "ratio": "3",
+        "type": "barcodeDefaults"
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        50,
+        48,
+        44,
+        50,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 20,
+        "y": 20
+      },
+      "offset": 12
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        67,
+        78,
+        44,
+        44,
+        89,
+        44,
+        78
+      ],
+      "command": {
+        "height": null,
+        "interpretationAbove": false,
+        "interpretationLine": true,
+        "mode": "none",
+        "orientation": "normal",
+        "type": "code128",
+        "uccCheckDigit": false
+      },
+      "offset": 20
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        84,
+        69,
+        83,
+        84,
+        69,
+        45,
+        48,
+        48,
+        48,
+        49
+      ],
+      "command": {
+        "text": "TESTE-0001",
+        "type": "fieldData"
+      },
+      "offset": 29
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 42
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        50,
+        48,
+        44,
+        49,
+        52,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 20,
+        "y": 140
+      },
+      "offset": 45
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        67,
+        78,
+        44,
+        56,
+        48,
+        44,
+        78,
+        44,
+        78,
+        44,
+        78
+      ],
+      "command": {
+        "height": 80,
+        "interpretationAbove": false,
+        "interpretationLine": false,
+        "mode": "none",
+        "orientation": "normal",
+        "type": "code128",
+        "uccCheckDigit": false
+      },
+      "offset": 54
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        84,
+        69,
+        83,
+        84,
+        69,
+        45,
+        48,
+        48,
+        48,
+        49
+      ],
+      "command": {
+        "text": "TESTE-0001",
+        "type": "fieldData"
+      },
+      "offset": 67
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 80
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        50,
+        48,
+        44,
+        50,
+        54,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 20,
+        "y": 260
+      },
+      "offset": 83
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        89,
+        51
+      ],
+      "command": {
+        "height": null,
+        "moduleWidth": 3,
+        "ratio": null,
+        "type": "barcodeDefaults"
+      },
+      "offset": 92
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        67,
+        78,
+        44,
+        52,
+        48,
+        44,
+        89,
+        44,
+        89
+      ],
+      "command": {
+        "height": 40,
+        "interpretationAbove": true,
+        "interpretationLine": true,
+        "mode": "none",
+        "orientation": "normal",
+        "type": "code128",
+        "uccCheckDigit": false
+      },
+      "offset": 96
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        62,
+        58,
+        97,
+        98,
+        99
+      ],
+      "command": {
+        "text": ">:abc",
+        "type": "fieldData"
+      },
+      "offset": 107
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 115
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 118
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "data": "8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA",
+          "height": 60,
+          "symbology": "code128",
+          "type": "barcode",
+          "value": "TESTE-0001",
+          "width": 290,
+          "x": 20,
+          "y": 20
+        },
+        {
+          "advance": 6,
+          "approximate": true,
+          "baseline": 7,
+          "charHeight": 9,
+          "charWidth": 5,
+          "font": "A",
+          "height": 9,
+          "text": "TESTE-0001",
+          "type": "text",
+          "width": 59,
+          "x": 135,
+          "y": 82
+        },
+        {
+          "data": "8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8DzDAPPwMwPMDz8wPPwMwPMDDz8MPzww/PDD88MPw8zwwDwPzPA8wwDz8DMDzA8/MDz8DMDzAw8/DD88MPzww/PDD8PM8MA8D8zwPMMA8/AzA8wPPzA8/AzA8wMPPww/PDD88MPzww/DzPDAPA/M8A=",
+          "height": 80,
+          "symbology": "code128",
+          "type": "barcode",
+          "value": "TESTE-0001",
+          "width": 290,
+          "x": 20,
+          "y": 140
+        },
+        {
+          "data": "/HA4AHA4/AA4HAA/HAA4/A/H/4/H4A/44/D8cDgAcDj8ADgcAD8cADj8D8f/j8fgD/jj8PxwOABwOPwAOBwAPxwAOPwPx/+Px+AP+OPw/HA4AHA4/AA4HAA/HAA4/A/H/4/H4A/44/D8cDgAcDj8ADgcAD8cADj8D8f/j8fgD/jj8PxwOABwOPwAOBwAPxwAOPwPx/+Px+AP+OPw/HA4AHA4/AA4HAA/HAA4/A/H/4/H4A/44/D8cDgAcDj8ADgcAD8cADj8D8f/j8fgD/jj8PxwOABwOPwAOBwAPxwAOPwPx/+Px+AP+OPw/HA4AHA4/AA4HAA/HAA4/A/H/4/H4A/44/D8cDgAcDj8ADgcAD8cADj8D8f/j8fgD/jj8PxwOABwOPwAOBwAPxwAOPwPx/+Px+AP+OPw/HA4AHA4/AA4HAA/HAA4/A/H/4/H4A/44/D8cDgAcDj8ADgcAD8cADj8D8f/j8fgD/jj8PxwOABwOPwAOBwAPxwAOPwPx/+Px+AP+OPw/HA4AHA4/AA4HAA/HAA4/A/H/4/H4A/44/D8cDgAcDj8ADgcAD8cADj8D8f/j8fgD/jj8PxwOABwOPwAOBwAPxwAOPwPx/+Px+AP+OPw/HA4AHA4/AA4HAA/HAA4/A/H/4/H4A/44/D8cDgAcDj8ADgcAD8cADj8D8f/j8fgD/jj8PxwOABwOPwAOBwAPxwAOPwPx/+Px+AP+OPw/HA4AHA4/AA4HAA/HAA4/A/H/4/H4A/44/D8cDgAcDj8ADgcAD8cADj8D8f/j8fgD/jj8PxwOABwOPwAOBwAPxwAOPwPx/+Px+AP+OPw/HA4AHA4/AA4HAA/HAA4/A/H/4/H4A/44/D8cDgAcDj8ADgcAD8cADj8D8f/j8fgD/jj8PxwOABwOPwAOBwAPxwAOPwPx/+Px+AP+OPw/HA4AHA4/AA4HAA/HAA4/A/H/4/H4A/44/D8cDgAcDj8ADgcAD8cADj8D8f/j8fgD/jj8PxwOABwOPwAOBwAPxwAOPwPx/+Px+AP+OPw/HA4AHA4/AA4HAA/HAA4/A/H/4/H4A/44/D8cDgAcDj8ADgcAD8cADj8D8f/j8fgD/jj8PxwOABwOPwAOBwAPxwAOPwPx/+Px+AP+OPw/HA4AHA4/AA4HAA/HAA4/A/H/4/H4A/44/D8cDgAcDj8ADgcAD8cADj8D8f/j8fgD/jj8PxwOABwOPwAOBwAPxwAOPwPx/+Px+AP+OPw/HA4AHA4/AA4HAA/HAA4/A/H/4/H4A/44/D8cDgAcDj8ADgcAD8cADj8D8f/j8fgD/jj8PxwOABwOPwAOBwAPxwAOPwPx/+Px+AP+OPw/HA4AHA4/AA4HAA/HAA4/A/H/4/H4A/44/A=",
+          "height": 40,
+          "symbology": "code128",
+          "type": "barcode",
+          "value": ">:abc",
+          "width": 204,
+          "x": 20,
+          "y": 271
+        },
+        {
+          "advance": 6,
+          "approximate": true,
+          "baseline": 7,
+          "charHeight": 9,
+          "charWidth": 5,
+          "font": "A",
+          "height": 9,
+          "text": "abc",
+          "type": "text",
+          "width": 17,
+          "x": 113,
+          "y": 260
+        }
+      ],
+      "height": 399,
+      "notes": [],
+      "width": 799
+    }
+  ]
+}

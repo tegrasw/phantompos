@@ -121,3 +121,62 @@ fixture that enshrines a bug is worse than none.
 | `print_suppressed.paperOut`, `.coverOpen`, `.offline` | python-escpos | a full receipt (styles, raster image, QR Code, EAN-13, cut, drawer kick) in each error state: logged, `suppressed`, no receipt or kick |
 | `incomplete_status_eof` | hand-written | stream ends inside `DLE EOT 7` (no `a`) |
 | `incomplete_dc4_eof` | hand-written | stream ends inside `DLE DC4 8` |
+
+## ZPL fixtures (`zpl/`)
+
+Stage 7. Each case is `zpl/<name>.zpl` (bytes as sent to port 9100) and
+`zpl/<name>.json`:
+
+```json
+{ "dpi": 203, "commands": [ ...log items... ], "labels": [ ... ] }
+```
+
+plus `"incomplete": { "elements" }` when the stream leaves a format open (not
+printed). The label profile is 100 x 50 mm; `<name>.300dpi.zpl` renders at
+300 dpi, anything else at 203 dpi. `tests/zpl.rs` checks every pair, replays
+every fixture in several chunkings and runs random input.
+
+All `.zpl` files are hand-written from the Zebra ZPL programming guide, with
+fictitious data, by `zpl/generate.py`:
+
+```bash
+cd core/tests/fixtures/zpl && python3 generate.py
+UPDATE_FIXTURES=1 cargo test -p phantompos-core --test zpl
+```
+
+Review every changed JSON against the guide before committing.
+
+| Fixture | What it covers |
+| --- | --- |
+| `empty` | empty stream |
+| `minimal_text` | `^XA`, `^FO`, `^A` D 2x2, `^FD`, `^FS`, `^XZ` |
+| `crlf_between_commands` | line breaks between commands (kept in the next item's bytes, a final `lineBreaks` item) |
+| `fonts_a_to_h` | every resident bitmap font at its base size |
+| `fonts_e_h.300dpi` | E (42 x 20) and H (34 x 22) at 300 dpi: approximate gaps and baselines |
+| `font_magnification` | both sizes, height only, width only, non-multiples (lower multiple), independent axes, cap at 10x |
+| `change_default_font` | power-up `^CF` A 9 x 5, `^CF` with font and height, one-field `^A`, `^CF` font only |
+| `field_typeset` | `^FT` text baseline, `^FT` without coordinates (continues after the text), barcode base, box bottom |
+| `label_home` | `^LH` offsets fields and is kept for the next label |
+| `right_justified` | `^FO` justification 1 for text and boxes |
+| `graphic_box` | box, horizontal and vertical lines (`w`/`h` = `t`), solid, white, rounded, all defaults |
+| `code128_subset_b` | `^BY`, `^BC` default subset B with and without the interpretation line, line above, `>:` |
+| `code128_invocation_codes` | `>;` subset C with a change to B, ignored non-digit, `>9` subset A, `>0` and `>=`, FNC1 |
+| `code128_automatic_mode` | mode A: digits to subset C at the start, odd run in the middle, short digits stay in B |
+| `code128_unsupported` | modes U and D, UCC check digit, empty data, rotated barcode: left out with notes |
+| `encoding_cp850` | `^CI13` accents and backslash; `^CI0` cent sign at 5C |
+| `encoding_utf8` | `^CI28` accents and an invalid sequence |
+| `encoding_cp1252` | `^CI27`; an unsupported `^CI99` keeps the previous set |
+| `field_hex` | `^FH` with `_5E` / `_7E`, no `^FH`, custom indicator, UTF-8 bytes, invalid escapes |
+| `print_quantity` | `^PQ2`, `^PQ0` (invalid: 1 copy) |
+| `print_width_length` | `^PW`/`^LL` kept for the next label, `^PW` capped at 104 mm, `^LL0` ignored |
+| `outside_label` | elements past the right and bottom edges: notes |
+| `outside_format` | commands before `^XA` and after `^XZ` have no effect; stray data |
+| `unterminated_format` | stream ends without `^XZ`: nothing printed, `incomplete` |
+| `field_data_ends` | `^FD` without `^FS`, ended by the next `^FO` and by `^XZ` |
+| `field_data_line_breaks` | CR LF inside field data are ignored |
+| `settings_and_comments` | `^FX` and commands with no effect on the drawing (`^MD`, `^PR`, `~SD`, `^MN`, `^PO N`...) |
+| `unknown_and_unsupported` | unknown `^QQ`, `^GF` and `^BQ` (fields left out), font 0 (approximate), `^A` R and `^FW R` (rotated, left out) |
+| `host_status` | `~HS` alone (answered from stage 8) |
+| `two_labels` | two formats in one stream |
+| `test_label_100x50` | a realistic test label: frame, accents in UTF-8, separator, Code 128 with its own text |
+| `test_label_100x150.300dpi` | the same at 300 dpi in CP850 with the interpretation line |

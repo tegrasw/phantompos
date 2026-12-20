@@ -1,0 +1,1 @@
+^FO10,10^ADN^FDnot in a format^FS^XZ garbage^XA^FO10,10^ADN^FDinside^FS^XZ

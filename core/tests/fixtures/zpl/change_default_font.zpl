@@ -1,0 +1,1 @@
+^XA^FO10,10^FDpower-on default A^FS^CFD,36^FO10,40^FDdefault D 2x2^FS^FO10,90^AEN^FDONE FIELD E^FS^FO10,140^FDback to D^FS^CFF^FO10,190^FDF keeps 36 high^FS^XZ

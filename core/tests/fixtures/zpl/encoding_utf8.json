@@ -1,0 +1,213 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        94,
+        67,
+        73,
+        50,
+        56
+      ],
+      "command": {
+        "encoding": "utf8",
+        "type": "changeEncoding",
+        "value": 28
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 10
+      },
+      "offset": 8
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78
+      ],
+      "command": {
+        "font": "D",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 16
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        65,
+        195,
+        167,
+        195,
+        163,
+        111,
+        32,
+        195,
+        169,
+        32,
+        111,
+        107
+      ],
+      "command": {
+        "text": "Ação é ok",
+        "type": "fieldData"
+      },
+      "offset": 20
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 35
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        52,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 40
+      },
+      "offset": 38
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78
+      ],
+      "command": {
+        "font": "D",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 46
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        65,
+        195,
+        40,
+        66
+      ],
+      "command": {
+        "text": "A�(B",
+        "type": "fieldData"
+      },
+      "offset": 50
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 57
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 60
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "Ação é ok",
+          "type": "text",
+          "width": 106,
+          "x": 10,
+          "y": 10
+        },
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "A�(B",
+          "type": "text",
+          "width": 46,
+          "x": 10,
+          "y": 40
+        }
+      ],
+      "height": 399,
+      "notes": [],
+      "width": 799
+    }
+  ]
+}

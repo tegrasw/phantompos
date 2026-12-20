@@ -1,0 +1,305 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        88,
+        108,
+        97,
+        98,
+        101,
+        108,
+        32,
+        102,
+        111,
+        114,
+        32,
+        116,
+        101,
+        115,
+        116,
+        115
+      ],
+      "command": {
+        "text": "label for tests",
+        "type": "comment"
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 21
+    },
+    {
+      "bytes": [
+        94,
+        77,
+        68,
+        49,
+        48
+      ],
+      "command": {
+        "command": "^MD",
+        "params": "10",
+        "type": "setting"
+      },
+      "offset": 24
+    },
+    {
+      "bytes": [
+        94,
+        80,
+        82,
+        52
+      ],
+      "command": {
+        "command": "^PR",
+        "params": "4",
+        "type": "setting"
+      },
+      "offset": 29
+    },
+    {
+      "bytes": [
+        126,
+        83,
+        68,
+        49,
+        53
+      ],
+      "command": {
+        "command": "~SD",
+        "params": "15",
+        "type": "setting"
+      },
+      "offset": 33
+    },
+    {
+      "bytes": [
+        94,
+        77,
+        78,
+        89
+      ],
+      "command": {
+        "command": "^MN",
+        "params": "Y",
+        "type": "setting"
+      },
+      "offset": 38
+    },
+    {
+      "bytes": [
+        94,
+        80,
+        79,
+        78
+      ],
+      "command": {
+        "command": "^PO",
+        "params": "N",
+        "type": "setting"
+      },
+      "offset": 42
+    },
+    {
+      "bytes": [
+        94,
+        80,
+        77,
+        78
+      ],
+      "command": {
+        "command": "^PM",
+        "params": "N",
+        "type": "setting"
+      },
+      "offset": 46
+    },
+    {
+      "bytes": [
+        94,
+        76,
+        82,
+        78
+      ],
+      "command": {
+        "command": "^LR",
+        "params": "N",
+        "type": "setting"
+      },
+      "offset": 50
+    },
+    {
+      "bytes": [
+        94,
+        77,
+        84,
+        68
+      ],
+      "command": {
+        "command": "^MT",
+        "params": "D",
+        "type": "setting"
+      },
+      "offset": 54
+    },
+    {
+      "bytes": [
+        94,
+        77,
+        77,
+        84
+      ],
+      "command": {
+        "command": "^MM",
+        "params": "T",
+        "type": "setting"
+      },
+      "offset": 58
+    },
+    {
+      "bytes": [
+        94,
+        74,
+        77,
+        65
+      ],
+      "command": {
+        "command": "^JM",
+        "params": "A",
+        "type": "setting"
+      },
+      "offset": 62
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        87,
+        78
+      ],
+      "command": {
+        "orientation": "normal",
+        "type": "fieldOrientation"
+      },
+      "offset": 66
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 10
+      },
+      "offset": 70
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78
+      ],
+      "command": {
+        "font": "D",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 78
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        111,
+        107
+      ],
+      "command": {
+        "text": "ok",
+        "type": "fieldData"
+      },
+      "offset": 82
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 87
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 90
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "ok",
+          "type": "text",
+          "width": 22,
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "height": 399,
+      "notes": [],
+      "width": 799
+    }
+  ]
+}

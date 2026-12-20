@@ -1,0 +1,510 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        94,
+        76,
+        76,
+        51,
+        48,
+        48
+      ],
+      "command": {
+        "dots": 300,
+        "type": "labelLength"
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 10
+      },
+      "offset": 9
+    },
+    {
+      "bytes": [
+        94,
+        71,
+        66,
+        51,
+        48,
+        48,
+        44,
+        49,
+        48,
+        48,
+        44,
+        52
+      ],
+      "command": {
+        "color": null,
+        "height": 100,
+        "rounding": null,
+        "thickness": 4,
+        "type": "graphicBox",
+        "width": 300
+      },
+      "offset": 17
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 29
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        51,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 130
+      },
+      "offset": 32
+    },
+    {
+      "bytes": [
+        94,
+        71,
+        66,
+        55,
+        48,
+        48,
+        44,
+        48,
+        44,
+        51
+      ],
+      "command": {
+        "color": null,
+        "height": 0,
+        "rounding": null,
+        "thickness": 3,
+        "type": "graphicBox",
+        "width": 700
+      },
+      "offset": 41
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 51
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        52,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 140
+      },
+      "offset": 54
+    },
+    {
+      "bytes": [
+        94,
+        71,
+        66,
+        48,
+        44,
+        49,
+        50,
+        48,
+        44,
+        50
+      ],
+      "command": {
+        "color": null,
+        "height": 120,
+        "rounding": null,
+        "thickness": 2,
+        "type": "graphicBox",
+        "width": 0
+      },
+      "offset": 63
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 73
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        53,
+        48,
+        44,
+        49,
+        53,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 50,
+        "y": 150
+      },
+      "offset": 76
+    },
+    {
+      "bytes": [
+        94,
+        71,
+        66,
+        49,
+        48,
+        48,
+        44,
+        49,
+        48,
+        48,
+        44,
+        49,
+        48,
+        48
+      ],
+      "command": {
+        "color": null,
+        "height": 100,
+        "rounding": null,
+        "thickness": 100,
+        "type": "graphicBox",
+        "width": 100
+      },
+      "offset": 85
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 99
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        54,
+        48,
+        44,
+        49,
+        54,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 60,
+        "y": 160
+      },
+      "offset": 102
+    },
+    {
+      "bytes": [
+        94,
+        71,
+        66,
+        52,
+        48,
+        44,
+        52,
+        48,
+        44,
+        52,
+        48,
+        44,
+        87
+      ],
+      "command": {
+        "color": "white",
+        "height": 40,
+        "rounding": null,
+        "thickness": 40,
+        "type": "graphicBox",
+        "width": 40
+      },
+      "offset": 111
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 124
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        50,
+        48,
+        48,
+        44,
+        49,
+        53,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 200,
+        "y": 150
+      },
+      "offset": 127
+    },
+    {
+      "bytes": [
+        94,
+        71,
+        66,
+        49,
+        53,
+        48,
+        44,
+        49,
+        48,
+        48,
+        44,
+        53,
+        44,
+        66,
+        44,
+        52
+      ],
+      "command": {
+        "color": "black",
+        "height": 100,
+        "rounding": 4,
+        "thickness": 5,
+        "type": "graphicBox",
+        "width": 150
+      },
+      "offset": 137
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 153
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        52,
+        48,
+        48,
+        44,
+        49,
+        53,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 400,
+        "y": 150
+      },
+      "offset": 156
+    },
+    {
+      "bytes": [
+        94,
+        71,
+        66
+      ],
+      "command": {
+        "color": null,
+        "height": null,
+        "rounding": null,
+        "thickness": null,
+        "type": "graphicBox",
+        "width": null
+      },
+      "offset": 166
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 169
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 172
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "color": "black",
+          "height": 100,
+          "rounding": 0,
+          "thickness": 4,
+          "type": "box",
+          "width": 300,
+          "x": 10,
+          "y": 10
+        },
+        {
+          "color": "black",
+          "height": 3,
+          "rounding": 0,
+          "thickness": 3,
+          "type": "box",
+          "width": 700,
+          "x": 10,
+          "y": 130
+        },
+        {
+          "color": "black",
+          "height": 120,
+          "rounding": 0,
+          "thickness": 2,
+          "type": "box",
+          "width": 2,
+          "x": 10,
+          "y": 140
+        },
+        {
+          "color": "black",
+          "height": 100,
+          "rounding": 0,
+          "thickness": 100,
+          "type": "box",
+          "width": 100,
+          "x": 50,
+          "y": 150
+        },
+        {
+          "color": "white",
+          "height": 40,
+          "rounding": 0,
+          "thickness": 40,
+          "type": "box",
+          "width": 40,
+          "x": 60,
+          "y": 160
+        },
+        {
+          "color": "black",
+          "height": 100,
+          "rounding": 4,
+          "thickness": 5,
+          "type": "box",
+          "width": 150,
+          "x": 200,
+          "y": 150
+        },
+        {
+          "color": "black",
+          "height": 1,
+          "rounding": 0,
+          "thickness": 1,
+          "type": "box",
+          "width": 1,
+          "x": 400,
+          "y": 150
+        }
+      ],
+      "height": 300,
+      "notes": [],
+      "width": 799
+    }
+  ]
+}

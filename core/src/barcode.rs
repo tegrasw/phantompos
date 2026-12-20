@@ -930,6 +930,13 @@ fn code128(data: &[u8]) -> Result<Encoded, BarcodeProblem> {
     if values.len() < 2 {
         return Err(BarcodeProblem::InvalidLength);
     }
+    Ok(code128_symbol(values, hri))
+}
+
+/// A CODE128 symbol from its symbol values (start character first, data,
+/// no check character): adds the modulo 103 check character and the stop
+/// pattern. Shared with the ZPL `^BC` encoder.
+pub(crate) fn code128_symbol(mut values: Vec<u8>, hri: String) -> Encoded {
     let sum = values
         .iter()
         .enumerate()
@@ -941,7 +948,7 @@ fn code128(data: &[u8]) -> Result<Encoded, BarcodeProblem> {
         runs.widths(CODE128.get(usize::from(*v)).map_or(&[][..], |w| &w[..]));
     }
     runs.widths(&CODE128_STOP);
-    Ok(runs.done(hri))
+    runs.done(hri)
 }
 
 #[cfg(test)]

@@ -1,0 +1,1 @@
+^XA^FO10,10^ADN^FDnever printed^FS

@@ -3,14 +3,14 @@
 Virtual ESC/POS thermal printer: a Tauri 2 desktop app that listens on TCP 9100,
 parses ESC/POS and draws the receipt. `SPEC.md` (Portuguese) is the source of
 truth; work proceeds one stage at a time ("Etapas e critérios de aceite").
-Current stage: **6 (settings and export) done**. All six stages are implemented; macOS signing and notarization are set up and verified (tag `v0.1.0-test.3`). The maintainer ran the test with real POS receipts and made the repository public on 2026-11-18, and version **0.1.0 was released on 2026-11-19** (tag `v0.1.0`, installers on GitHub Releases). The SPEC has no further stage; new work needs a plan approved by the owner first.
+Current stage: **6 (settings and export) done**. All six stages are implemented; macOS signing and notarization are set up and verified (tag `v0.1.0-test.3`). The maintainer ran the test with real POS receipts and made the repository public on 2026-11-18, and version **0.1.0 was released on 2026-11-19** (tag `v0.1.0`, installers on GitHub Releases). On 2026-12-20 the owner approved stages 7 to 10 (label printers: ZPL, then PPLB; section "Etiquetas: ZPL e PPLB" in the SPEC). **Stage 7 (ZPL core) is done** (module `core/src/zpl/`, fixtures in `core/tests/fixtures/zpl/`); the app does not use it yet. Next: **stage 8 (printer language and label status)**. Work outside the SPEC still needs a plan approved by the owner first.
 
 ## Layout
 
 | Path | What |
 | --- | --- |
-| `core/` | `phantompos-core`: parser + receipt model. No network, disk, Tokio or Tauri. API and JSON shapes in `core/README.md`. |
-| `core/tests/fixtures/` | `.bin` captures + expected `.json`; `generate.py` (python-escpos) and a README listing every fixture. |
+| `core/` | `phantompos-core`: ESC/POS parser + receipt model, and ZPL parser + label model (`src/zpl/`). No network, disk, Tokio or Tauri. API and JSON shapes in `core/README.md`. |
+| `core/tests/fixtures/` | `.bin` captures + expected `.json`; `generate.py` (python-escpos) and a README listing every fixture. `zpl/`: hand-written `.zpl` + `.json` (`zpl/generate.py`). |
 | `app/src-tauri/` | `phantompos`: Tauri shell, TCP listener (`src/listener.rs`), events, commands. |
 | `app/src/` | UI: Svelte 5 + TypeScript + Vite. Only `src/lib/backend.ts` talks to Tauri. |
 | `.github/workflows/` | `ci.yml` (PRs and main; skipped for documentation-only changes), `release.yml` (tags `v*`). |
@@ -47,6 +47,7 @@ cat core/tests/fixtures/receipt_small.bin | nc 127.0.0.1 9100
 
 # Rewrite fixture JSON after an intended parser change (review the diff)
 UPDATE_FIXTURES=1 cargo test -p phantompos-core --test fixtures
+UPDATE_FIXTURES=1 cargo test -p phantompos-core --test zpl
 
 # Regenerate the third-party license list after changing Cargo.lock, the
 # bundled npm packages or the font (--check verifies it is current)
@@ -144,6 +145,20 @@ New commands need a permission: add them to `AppManifest` in
 The Epson reference URL in SPEC.md is retired. The live one is
 https://download4.epson.biz/sec_pubs/pos/reference_en/escpos/ (it rejects curl
 and WebFetch with 403; read it in a real browser).
+
+## Label language references
+
+Findings to carry into stage 8: the `~HS` page says the printer sends **no
+reply** while media is out or the head is open (also ribbon out, rewinder
+full, head over-temperature), although string 1 has a paper out flag and
+string 2 a head up flag. Decide and document the behaviour before
+implementing the reply. `^LL`, `^LH`, `^PW` and `^CI` persist on a real
+printer until power off; the core keeps them per connection.
+
+- ZPL: Zebra's ZPL programming guide, https://docs.zebra.com/us/en/printers/software/zpl-pg.html
+  (`~HS` reply layout, bitmap font A to H sizes, `^CI` tables).
+- PPLB: Argox's PPLB programming manual (in the printer user manuals on
+  argox.com). Commands it does not confirm leave the SPEC table.
 
 ## UI and visual quality
 

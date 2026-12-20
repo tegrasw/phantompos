@@ -1,0 +1,398 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        94,
+        80,
+        87,
+        52,
+        48,
+        48
+      ],
+      "command": {
+        "dots": 400,
+        "type": "printWidth"
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        76,
+        76,
+        50,
+        52,
+        48
+      ],
+      "command": {
+        "dots": 240,
+        "type": "labelLength"
+      },
+      "offset": 9
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 10
+      },
+      "offset": 15
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78
+      ],
+      "command": {
+        "font": "D",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 23
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        115,
+        109,
+        97,
+        108,
+        108
+      ],
+      "command": {
+        "text": "small",
+        "type": "fieldData"
+      },
+      "offset": 27
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 35
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 38
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 41
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 10
+      },
+      "offset": 44
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78
+      ],
+      "command": {
+        "font": "D",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 52
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        107,
+        101,
+        112,
+        116,
+        32,
+        52,
+        48,
+        48,
+        120,
+        50,
+        52,
+        48
+      ],
+      "command": {
+        "text": "kept 400x240",
+        "type": "fieldData"
+      },
+      "offset": 56
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 71
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 74
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 77
+    },
+    {
+      "bytes": [
+        94,
+        80,
+        87,
+        53,
+        48,
+        48,
+        48
+      ],
+      "command": {
+        "dots": 5000,
+        "type": "printWidth"
+      },
+      "offset": 80
+    },
+    {
+      "bytes": [
+        94,
+        76,
+        76,
+        48
+      ],
+      "command": {
+        "dots": 0,
+        "type": "labelLength"
+      },
+      "offset": 87
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 10
+      },
+      "offset": 91
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78
+      ],
+      "command": {
+        "font": "D",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 99
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        99,
+        97,
+        112,
+        112,
+        101,
+        100
+      ],
+      "command": {
+        "text": "capped",
+        "type": "fieldData"
+      },
+      "offset": 103
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 112
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 115
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "small",
+          "type": "text",
+          "width": 58,
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "height": 240,
+      "notes": [],
+      "width": 400
+    },
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "kept 400x240",
+          "type": "text",
+          "width": 142,
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "height": 240,
+      "notes": [],
+      "width": 400
+    },
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "capped",
+          "type": "text",
+          "width": 70,
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "height": 240,
+      "notes": [],
+      "width": 832
+    }
+  ]
+}

@@ -1,10 +1,12 @@
 # PhantomPOS — Especificação
 
-17/11/2026 · Tegra Software
+17/11/2026 · Tegra Software · etapas 7 a 10 (etiquetas) acrescentadas em 20/12/2026
 
 ## Visão geral
 
 O PhantomPOS é uma impressora térmica virtual: um aplicativo desktop que escuta na porta TCP 9100, interpreta comandos ESC/POS e mostra na tela o cupom que sairia no papel.
+
+A partir da etapa 7 ele também simula impressoras de etiquetas nas linguagens ZPL (Zebra e emulações) e PPLB (Argox e Elgin). O objetivo é o mesmo: validar no simulador o que um sistema envia, antes de levar a uma impressora real. Veja a seção [Etiquetas: ZPL e PPLB](#etiquetas-zpl-e-pplb).
 
 Objetivos da primeira versão:
 
@@ -40,6 +42,10 @@ A v1 é um único aplicativo desktop, sem servidor web e sem modo de linha de co
 - Histórico de cupons preservado entre execuções.
 - Atualização automática do aplicativo.
 
+**Etiquetas (etapas 7 a 10)**
+
+Entram as linguagens ZPL e PPLB, com o conjunto de comandos da seção [Etiquetas: ZPL e PPLB](#etiquetas-zpl-e-pplb). Continuam fora as outras linguagens de etiqueta (PPLA, EPL, TSPL, DPL, IPL) e, em todas, a detecção automática da linguagem: o app simula uma impressora por vez, na linguagem escolhida nas configurações.
+
 Ideias fora do escopo vão para `docs/backlog.md`, sem implementação.
 
 ## Identidade
@@ -65,7 +71,7 @@ Um workspace Cargo com dois crates: o parser isolado, sem rede nem disco, e o ap
 
 ```
 phantompos/
-├── core/                    # phantompos-core: parser + modelo do cupom
+├── core/                    # phantompos-core: parsers (ESC/POS, ZPL, PPLB) + modelos do cupom e da etiqueta
 │   ├── src/
 │   └── tests/fixtures/      # capturas .bin + JSON esperado
 ├── app/
@@ -80,7 +86,7 @@ phantompos/
 
 | Parte | Faz | Não faz |
 | --- | --- | --- |
-| `core` | Converte bytes em comandos tipados e monta o modelo do cupom | Rede, disco, Tokio, Tauri |
+| `core` | Converte bytes em comandos tipados e monta o modelo do cupom ou da etiqueta | Rede, disco, Tokio, Tauri |
 | `app/src-tauri` | Escuta na 9100, mantém o estado simulado, responde status, emite eventos | Interpretar ESC/POS |
 | `app/src` | Desenha a bobina em Canvas, exibe log, estado e configurações | Falar com a rede |
 
@@ -202,6 +208,99 @@ O app escuta só em `127.0.0.1:9100` por padrão e passa a aceitar a rede local 
 
 As respostas a `DLE EOT` e `GS r` seguem os bytes definidos na referência da Epson. Com `GS a` habilitado pelo cliente, o app envia o status automaticamente a cada mudança de estado.
 
+## Etiquetas: ZPL e PPLB
+
+Sistemas de farmácia, laboratório e logística imprimem etiquetas adesivas mandando ZPL ou PPLB por TCP para a porta 9100. O PhantomPOS passa a receber essas linguagens para que o desenvolvedor veja a etiqueta, confira o ajuste ao tamanho e teste as respostas de status antes de usar uma impressora real.
+
+**Fidelidade**
+
+A meta é a maior fidelidade possível no que pode ser exato, sabendo que o simulador não substitui o teste na impressora real.
+
+| Exato | Aproximado |
+| --- | --- |
+| Tamanho da etiqueta e posição de cada elemento, em pontos | Desenho das letras: as fontes residentes são proprietárias, e o app usa a sua fonte embutida dentro da mesma célula |
+| Célula de cada caractere nas fontes de largura fixa, com as ampliações | Fonte escalável da ZPL (fonte 0), quando entrar |
+| Caixas e linhas | Escuridão, velocidade, ribbon e o comportamento físico da mídia |
+| Code 128: módulo, altura, conjunto de caracteres e linha legível | Diferenças das emulações (ZPL da Argox e da Elgin) em relação à Zebra |
+| Cópias, escape de caracteres de comando e páginas de código | |
+| Bytes da resposta de status | |
+
+Com a célula exata, um texto que transborda, quebra ou corta no PhantomPOS faz o mesmo na impressora. Quando o app desenha algo de forma aproximada, a interface diz isso.
+
+**Linguagem da impressora**
+
+- Uma configuração nova escolhe a linguagem: ESC/POS (padrão), ZPL ou PPLB. É uma impressora virtual por vez.
+- A troca vale para a próxima conexão; as conexões abertas continuam com o parser com que começaram.
+- Cada linguagem tem seu parser no `core`, com as mesmas regras do de ESC/POS: entrada fragmentada, nada de pânico, comando desconhecido preservado no log.
+
+**Perfil da etiqueta**
+
+| Configuração | Valores | Padrão |
+| --- | --- | --- |
+| Resolução | 203 dpi (8 pontos/mm) ou 300 dpi (12 pontos/mm) | 203 dpi |
+| Largura da etiqueta | 25 a 104 mm | 100 mm |
+| Altura da etiqueta | 15 a 300 mm | 50 mm |
+| Espaço entre etiquetas | 0 a 10 mm, só no desenho e na PPLB | 3 mm |
+
+A resolução não vem nos dados, por isso é configuração. A largura e a altura valem até a etiqueta trazer as suas (`^PW` e `^LL` na ZPL, `q` e `Q` na PPLB). O que passa da borda é cortado no desenho e avisado no log, como numa impressora real.
+
+**Modelo da etiqueta**
+
+Diferente do cupom, que é um fluxo de linhas, a etiqueta é uma área fixa com elementos posicionados em pontos: texto (fonte, ampliação, posição), caixa ou linha, e imagem (o código de barras, gerado no `core` como bitmap, como no ESC/POS). Uma etiqueta fecha no fim do formato (`^XZ` na ZPL, `P` na PPLB); as cópias pedidas aparecem como uma etiqueta com a contagem, não repetidas na bobina.
+
+**Comandos ZPL**
+
+Antes de implementar, conferir parâmetros e valores no [guia de programação ZPL da Zebra](https://docs.zebra.com/us/en/printers/software/zpl-pg.html); a tabela diz o que entra.
+
+| Grupo | Comandos | Etapa |
+| --- | --- | --- |
+| Formato | `^XA`, `^XZ`, `^FX` (comentário) | 7 |
+| Geometria e cópias | `^PW`, `^LL`, `^LH`, `^PQ` | 7 |
+| Campos | `^FO`, `^FT`, `^FD`, `^FS`, `^FH` (escape hexadecimal) | 7 |
+| Fontes | `^A` com as fontes bitmap A a H, orientação normal, e `^CF` (fonte padrão) | 7 |
+| Página de código | `^CI` 0 (padrão), 13 (CP850), 27 (Windows-1252) e 28 (UTF-8) | 7 |
+| Caixas e linhas | `^GB` | 7 |
+| Código de barras | `^BY` e `^BC` (Code 128, com a linha legível) | 7 |
+| Status | `~HS` | 8 |
+
+As medidas das fontes A a H (altura, largura e espaço entre caracteres, em 203 e 300 dpi) vêm da tabela do guia da Zebra, citada no código. A ampliação de `^A` segue a regra do guia para alturas que não são múltiplas da fonte.
+
+**Comandos PPLB**
+
+Antes de implementar, conferir no manual de programação PPLB da Argox e, onde ele for omisso, na documentação de uma Elgin que fale PPLB. A tabela diz o que entra; o que o manual não confirmar sai dela.
+
+| Grupo | Comandos | Etapa |
+| --- | --- | --- |
+| Formato e cópias | `N` (limpa o buffer), `P` (imprime, com o número de cópias) | 10 |
+| Geometria | `q` (largura), `Q` (altura e espaço entre etiquetas), `R` (ponto de referência) | 10 |
+| Texto | `A`, com as fontes residentes 1 a 5 e os multiplicadores, orientação normal | 10 |
+| Página de código | `I`, com CP850 e CP860 | 10 |
+| Caixas e linhas | `X`, `LO` | 10 |
+| Código de barras | `B` com o tipo Code 128 | 10 |
+
+Comandos de configuração da mídia (escuridão, velocidade, sensor) são aceitos, registrados no log e ignorados no desenho, como os comandos sem efeito visual do ESC/POS.
+
+**Status das etiquetas**
+
+As chaves do painel de estado são as mesmas, com os nomes da linguagem: no modo etiqueta, sem papel é "sem etiqueta", tampa aberta é "cabeça aberta" e offline é "pausada". A gaveta não existe nesse modo.
+
+| Estado | Impressão | Resposta ao `~HS` (ZPL) |
+| --- | --- | --- |
+| Normal | Imprime | Campos de erro zerados |
+| Sem etiqueta | Dados no log, nada impresso | Indicador de papel acabado (texto 1) |
+| Cabeça aberta | Dados no log, nada impresso | Indicador de cabeça levantada (texto 2) |
+| Pausada | Dados no log, nada impresso | Indicador de pausa (texto 1) |
+
+- A resposta ao `~HS` tem os três textos do guia da Zebra, cada um entre `STX` e `ETX CR LF`. Os campos que o PhantomPOS não simula vão com os valores de uma impressora parada e pronta, documentados no `core`.
+- Antes de implementar, confirmar no guia se a impressora responde ao `~HS` sem etiqueta ou com a cabeça aberta; o comportamento escolhido fica documentado no código.
+- A PPLB não tem consulta de status nesta especificação: os estados só impedem a impressão.
+
+**Desenho e exportação**
+
+- A etiqueta aparece no tamanho real em pontos, com o mesmo zoom dos cupons, sobre o papel de fundo (liner) com os cantos arredondados e o espaço entre etiquetas.
+- O código de barras abre em close-up, como no cupom, e precisa ser lido por um leitor ou celular.
+- Exportação em PNG, como no cupom, e dos bytes brutos em `.zpl` ou `.prn` (PPLB), que servem direto como fixture.
+
 ## Testes
 
 A qualidade do parser é garantida por capturas de referência: cada arquivo de bytes tem um JSON esperado, e todo comando novo precisa passar por todas elas.
@@ -213,6 +312,7 @@ A qualidade do parser é garantida por capturas de referência: cada arquivo de 
 - Teste de fragmentação: cada captura é processada inteira e byte a byte, e os dois resultados precisam ser iguais.
 - Teste de robustez: entradas aleatórias nunca causam pânico.
 - Origem das capturas: bytes gerados por bibliotecas ESC/POS conhecidas e, a partir da etapa 6, cupons reais exportados pelo próprio app.
+- ZPL e PPLB têm as suas pastas (`core/tests/fixtures/zpl/` e `core/tests/fixtures/pplb/`), com o mesmo teste, os de fragmentação e robustez, e o JSON com a etiqueta no lugar do cupom. As capturas são escritas à mão a partir dos exemplos dos manuais e, depois da etapa 9, exportadas pelo próprio app. Só dados fictícios.
 
 **No aplicativo**
 
@@ -262,7 +362,7 @@ Fonte: [macOS Code Signing, documentação do Tauri](https://v2.tauri.app/distri
 
 ## Etapas e critérios de aceite
 
-São seis etapas em sequência. Uma etapa só começa quando os critérios da anterior estão atendidos e o CI está verde.
+São dez etapas em sequência: as seis do cupom e, a partir de 20/12/2026, quatro de etiquetas. Uma etapa só começa quando os critérios da anterior estão atendidos e o CI está verde.
 
 | Etapa | Entrega | Critérios de aceite |
 | --- | --- | --- |
@@ -272,8 +372,12 @@ São seis etapas em sequência. Uma etapa só começa quando os critérios da an
 | 4. Imagem e códigos | `GS v 0`, QR Code e códigos de barras | Logo raster, QR Code e EAN-13 de um cupom de exemplo aparecem; o QR Code é lido por um celular |
 | 5. Status | Painel de estado e respostas a `DLE EOT`, `GS r` e `GS a` | Em cada estado, a resposta confere com a referência da Epson; em estados de erro nada é impresso |
 | 6. Configurações e exportação | Porta, modo de rede, endereços no cabeçalho, papel, exportação em PNG e `.bin` | Um segundo dispositivo imprime pelo IP exibido; a troca de porta funciona sem reiniciar; o `.bin` exportado passa como fixture |
+| 7. Núcleo ZPL | Parser ZPL dos grupos da etapa 7, modelo da etiqueta, tabela das fontes A a H, Code 128 da ZPL, fixtures | Fixtures de cada grupo passam, inclusive `^FH` com `^` e `~` no texto e acentos em `^CI13` e `^CI28`; as células das fontes conferem com a tabela do guia em 203 e 300 dpi; testes de fragmentação e robustez passam |
+| 8. Linguagem e status | Configuração da linguagem e do perfil da etiqueta, escolha do parser por conexão, resposta ao `~HS`, nomes dos estados no painel | Trocar a linguagem não exige reiniciar o app; em cada estado, a resposta ao `~HS` confere com o guia da Zebra; em estados de erro nada é impresso; um segundo dispositivo envia ZPL pelo IP exibido |
+| 9. Etiqueta na tela | Desenho da etiqueta, bobina com cupons e etiquetas, log com os mnemônicos ZPL, close-up do código, PNG e `.zpl` | Uma etiqueta de teste de 100 × 50 e de 100 × 150 mm, em 203 e 300 dpi, aparece em proporção com moldura, acentos e Code 128; o código é lido por um leitor ou celular na tela; o `.zpl` exportado passa como fixture; os dois temas em 1200 × 800 e 720 × 480 |
+| 10. PPLB | Parser PPLB dos grupos da etapa 10, sobre o mesmo modelo e o mesmo desenho; exportação `.prn` | As mesmas etiquetas de teste da etapa 9, em PPLB, aparecem iguais em geometria; fixtures com CP850, CP860, aspas e barra invertida no texto e o espaço entre etiquetas passam; em estados de erro nada é impresso |
 
-A versão 0.1.0 é publicada ao fim da etapa 6, depois de um teste com cupons reais de um PDV.
+A versão 0.1.0 é publicada ao fim da etapa 6, depois de um teste com cupons reais de um PDV. A versão 0.2.0 sai ao fim da etapa 10. Uma versão intermediária só com a ZPL, ao fim da etapa 9, fica a critério do mantenedor.
 
 ## Convenções para o Claude Code
 
@@ -288,6 +392,7 @@ O desenvolvimento será feito pelo Claude Code, uma etapa por vez, com esta espe
 - **Commits.** Pequenos, um por unidade lógica, no padrão Conventional Commits.
 - **Testes primeiro no parser.** Todo comando novo chega com sua fixture.
 - **Dúvida sobre ESC/POS.** Vale a referência da Epson. Desvios deliberados são documentados no código.
+- **Dúvida sobre ZPL ou PPLB.** Vale o guia da Zebra para a ZPL e o manual da Argox para a PPLB. Desvios deliberados são documentados no código.
 - **`CLAUDE.md`.** Manter atualizado com os comandos de build, teste e execução, e com o contrato de eventos entre backend e interface.
 - **Fim de etapa.** Relatar os critérios atendidos, o que ficou pendente e as decisões tomadas sem consulta.
 
@@ -311,3 +416,15 @@ As sete decisões foram tomadas em 17/11/2026. As tarefas do mantenedor prevista
 - [x] Criar o certificado Developer ID Application e a chave do App Store Connect, e cadastrar os secrets no repositório, antes da tag de teste da etapa 1. Concluído em 18/11/2026; a tag `v0.1.0-test.3` gerou os `.dmg` assinados e notarizados, que abrem sem alerta do Gatekeeper.
 - [x] Teste com cupons reais de um PDV, previsto para antes da versão 0.1.0. Realizado pelo mantenedor em 18/11/2026.
 - [x] Tornar o repositório público. Feito em 18/11/2026.
+
+**Etiquetas (20/12/2026)**
+
+O mantenedor aprovou as etapas 7 a 10 em 20/12/2026.
+
+| Tema | Decisão |
+| --- | --- |
+| Linguagens | ZPL e PPLB, as duas nesta leva; a PPLB depois da ZPL |
+| Escolha da linguagem | Configuração explícita, sem detecção automática; uma impressora virtual por vez |
+| Fidelidade | Exata na geometria, nas células das fontes de largura fixa, no Code 128 e no status; aproximada no desenho das letras |
+
+- [ ] Conferir a etiqueta de teste numa impressora ZPL e numa PPLB reais, quando houver uma à mão, e registrar as diferenças.
