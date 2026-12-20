@@ -1,0 +1,282 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 10
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        69,
+        78
+      ],
+      "command": {
+        "font": "E",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 11
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        70,
+        79,
+        78,
+        84,
+        32,
+        69
+      ],
+      "command": {
+        "text": "FONT E",
+        "type": "fieldData"
+      },
+      "offset": 15
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 24
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        56,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 80
+      },
+      "offset": 27
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        72,
+        78
+      ],
+      "command": {
+        "font": "H",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 35
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        70,
+        79,
+        78,
+        84,
+        32,
+        72
+      ],
+      "command": {
+        "text": "FONT H",
+        "type": "fieldData"
+      },
+      "offset": 39
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 48
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        53,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 150
+      },
+      "offset": 51
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78
+      ],
+      "command": {
+        "font": "D",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 60
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        70,
+        111,
+        110,
+        116,
+        32,
+        68
+      ],
+      "command": {
+        "text": "Font D",
+        "type": "fieldData"
+      },
+      "offset": 64
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 73
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 76
+    }
+  ],
+  "dpi": 300,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 300,
+      "elements": [
+        {
+          "advance": 27,
+          "approximate": true,
+          "baseline": 35,
+          "charHeight": 42,
+          "charWidth": 20,
+          "font": "E",
+          "height": 42,
+          "text": "FONT E",
+          "type": "text",
+          "width": 155,
+          "x": 10,
+          "y": 10
+        },
+        {
+          "advance": 32,
+          "approximate": true,
+          "baseline": 34,
+          "charHeight": 34,
+          "charWidth": 22,
+          "font": "H",
+          "height": 34,
+          "text": "FONT H",
+          "type": "text",
+          "width": 182,
+          "x": 10,
+          "y": 80
+        },
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "Font D",
+          "type": "text",
+          "width": 70,
+          "x": 10,
+          "y": 150
+        }
+      ],
+      "height": 590,
+      "notes": [
+        {
+          "detail": "E",
+          "kind": "approximateFont"
+        },
+        {
+          "detail": "H",
+          "kind": "approximateFont"
+        }
+      ],
+      "width": 1181
+    }
+  ]
+}

@@ -1,4 +1,5 @@
-//! ESC/POS parser and receipt model for PhantomPOS.
+//! ESC/POS parser and receipt model for PhantomPOS, and the ZPL parser and
+//! label model ([`zpl`]).
 //!
 //! This crate is deliberately isolated: it must never depend on networking,
 //! disk access, Tokio or Tauri. It turns bytes into typed commands and builds
@@ -60,6 +61,7 @@ mod qr;
 mod receipt;
 mod session;
 pub mod status;
+pub mod zpl;
 
 pub use codepage::CodePage;
 pub use command::{

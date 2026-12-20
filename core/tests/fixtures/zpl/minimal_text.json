@@ -1,0 +1,121 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        53,
+        48,
+        44,
+        53,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 50,
+        "y": 50
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78,
+        44,
+        51,
+        54,
+        44,
+        50,
+        48
+      ],
+      "command": {
+        "font": "D",
+        "height": 36,
+        "orientation": "normal",
+        "type": "font",
+        "width": 20
+      },
+      "offset": 11
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        72,
+        101,
+        108,
+        108,
+        111
+      ],
+      "command": {
+        "text": "Hello",
+        "type": "fieldData"
+      },
+      "offset": 21
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 29
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 32
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 24,
+          "approximate": false,
+          "baseline": 28,
+          "charHeight": 36,
+          "charWidth": 20,
+          "font": "D",
+          "height": 36,
+          "text": "Hello",
+          "type": "text",
+          "width": 116,
+          "x": 50,
+          "y": 50
+        }
+      ],
+      "height": 399,
+      "notes": [],
+      "width": 799
+    }
+  ]
+}

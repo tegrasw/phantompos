@@ -1,0 +1,138 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        13,
+        10,
+        94,
+        70,
+        79,
+        53,
+        48,
+        44,
+        53,
+        48,
+        13,
+        10
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 50,
+        "y": 50
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78,
+        44,
+        49,
+        56,
+        44,
+        49,
+        48,
+        13,
+        10
+      ],
+      "command": {
+        "font": "D",
+        "height": 18,
+        "orientation": "normal",
+        "type": "font",
+        "width": 10
+      },
+      "offset": 15
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        76,
+        105,
+        110,
+        101
+      ],
+      "command": {
+        "text": "Line",
+        "type": "fieldData"
+      },
+      "offset": 27
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 34
+    },
+    {
+      "bytes": [
+        13,
+        10,
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 37
+    },
+    {
+      "bytes": [
+        13,
+        10
+      ],
+      "command": {
+        "type": "lineBreaks"
+      },
+      "offset": 42
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "Line",
+          "type": "text",
+          "width": 46,
+          "x": 50,
+          "y": 50
+        }
+      ],
+      "height": 399,
+      "notes": [],
+      "width": 799
+    }
+  ]
+}

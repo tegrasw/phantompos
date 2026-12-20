@@ -1,0 +1,308 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        94,
+        80,
+        87,
+        50,
+        48,
+        48
+      ],
+      "command": {
+        "dots": 200,
+        "type": "printWidth"
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        76,
+        76,
+        49,
+        48,
+        48
+      ],
+      "command": {
+        "dots": 100,
+        "type": "labelLength"
+      },
+      "offset": 9
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        53,
+        48,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 150,
+        "y": 10
+      },
+      "offset": 15
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78
+      ],
+      "command": {
+        "font": "D",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 24
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        116,
+        111,
+        111,
+        32,
+        108,
+        111,
+        110,
+        103,
+        32,
+        116,
+        101,
+        120,
+        116
+      ],
+      "command": {
+        "text": "too long text",
+        "type": "fieldData"
+      },
+      "offset": 28
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 44
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        57,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 90
+      },
+      "offset": 47
+    },
+    {
+      "bytes": [
+        94,
+        71,
+        66,
+        53,
+        48,
+        44,
+        53,
+        48,
+        44,
+        50
+      ],
+      "command": {
+        "color": null,
+        "height": 50,
+        "rounding": null,
+        "thickness": 2,
+        "type": "graphicBox",
+        "width": 50
+      },
+      "offset": 55
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 65
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        51,
+        48,
+        48,
+        44,
+        51,
+        48,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 300,
+        "y": 300
+      },
+      "offset": 68
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78
+      ],
+      "command": {
+        "font": "D",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 78
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        103,
+        111,
+        110,
+        101
+      ],
+      "command": {
+        "text": "gone",
+        "type": "fieldData"
+      },
+      "offset": 82
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 89
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 92
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "too long text",
+          "type": "text",
+          "width": 154,
+          "x": 150,
+          "y": 10
+        },
+        {
+          "color": "black",
+          "height": 50,
+          "rounding": 0,
+          "thickness": 2,
+          "type": "box",
+          "width": 50,
+          "x": 10,
+          "y": 90
+        },
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "gone",
+          "type": "text",
+          "width": 46,
+          "x": 300,
+          "y": 300
+        }
+      ],
+      "height": 100,
+      "notes": [
+        {
+          "detail": "too long text",
+          "kind": "outsideLabel"
+        },
+        {
+          "detail": "^GB 50,50",
+          "kind": "outsideLabel"
+        },
+        {
+          "detail": "gone",
+          "kind": "outsideLabel"
+        }
+      ],
+      "width": 200
+    }
+  ]
+}

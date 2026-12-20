@@ -1,0 +1,91 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 10
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78
+      ],
+      "command": {
+        "font": "D",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 11
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        110,
+        101,
+        118,
+        101,
+        114,
+        32,
+        112,
+        114,
+        105,
+        110,
+        116,
+        101,
+        100
+      ],
+      "command": {
+        "text": "never printed",
+        "type": "fieldData"
+      },
+      "offset": 15
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 31
+    }
+  ],
+  "dpi": 203,
+  "incomplete": {
+    "elements": 1
+  },
+  "labels": []
+}

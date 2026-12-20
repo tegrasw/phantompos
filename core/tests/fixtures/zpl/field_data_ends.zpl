@@ -1,0 +1,1 @@
+^XA^FO10,10^ADN^FDno separator^FO10,40^ADN^FDlast field^XZ

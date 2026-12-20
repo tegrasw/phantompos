@@ -1,0 +1,721 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        94,
+        76,
+        76,
+        52,
+        48,
+        48
+      ],
+      "command": {
+        "dots": 400,
+        "type": "labelLength"
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 10
+      },
+      "offset": 9
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        65,
+        78
+      ],
+      "command": {
+        "font": "A",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 17
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        70,
+        111,
+        110,
+        116,
+        32,
+        65,
+        32,
+        57,
+        120,
+        53
+      ],
+      "command": {
+        "text": "Font A 9x5",
+        "type": "fieldData"
+      },
+      "offset": 21
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 34
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        51,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 30
+      },
+      "offset": 37
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        66,
+        78
+      ],
+      "command": {
+        "font": "B",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 45
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        70,
+        79,
+        78,
+        84,
+        32,
+        66,
+        32,
+        49,
+        49,
+        88,
+        55
+      ],
+      "command": {
+        "text": "FONT B 11X7",
+        "type": "fieldData"
+      },
+      "offset": 49
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 63
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        53,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 50
+      },
+      "offset": 66
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        67,
+        78
+      ],
+      "command": {
+        "font": "C",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 74
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        70,
+        111,
+        110,
+        116,
+        32,
+        67,
+        32,
+        49,
+        56,
+        120,
+        49,
+        48
+      ],
+      "command": {
+        "text": "Font C 18x10",
+        "type": "fieldData"
+      },
+      "offset": 78
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 93
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        56,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 80
+      },
+      "offset": 96
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78
+      ],
+      "command": {
+        "font": "D",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 104
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        70,
+        111,
+        110,
+        116,
+        32,
+        68,
+        32,
+        49,
+        56,
+        120,
+        49,
+        48
+      ],
+      "command": {
+        "text": "Font D 18x10",
+        "type": "fieldData"
+      },
+      "offset": 108
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 123
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        49,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 110
+      },
+      "offset": 126
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        69,
+        78
+      ],
+      "command": {
+        "font": "E",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 135
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        70,
+        79,
+        78,
+        84,
+        32,
+        69,
+        32,
+        50,
+        56,
+        88,
+        49,
+        53
+      ],
+      "command": {
+        "text": "FONT E 28X15",
+        "type": "fieldData"
+      },
+      "offset": 139
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 154
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        53,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 150
+      },
+      "offset": 157
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        70,
+        78
+      ],
+      "command": {
+        "font": "F",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 166
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        70,
+        111,
+        110,
+        116,
+        32,
+        70,
+        32,
+        50,
+        54,
+        120,
+        49,
+        51
+      ],
+      "command": {
+        "text": "Font F 26x13",
+        "type": "fieldData"
+      },
+      "offset": 170
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 185
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        57,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 190
+      },
+      "offset": 188
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        71,
+        78
+      ],
+      "command": {
+        "font": "G",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 197
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        71,
+        32,
+        54,
+        48,
+        120,
+        52,
+        48
+      ],
+      "command": {
+        "text": "G 60x40",
+        "type": "fieldData"
+      },
+      "offset": 201
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 211
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        50,
+        54,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 260
+      },
+      "offset": 214
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        72,
+        78
+      ],
+      "command": {
+        "font": "H",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 223
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        70,
+        79,
+        78,
+        84,
+        32,
+        72,
+        32,
+        50,
+        49,
+        88,
+        49,
+        51
+      ],
+      "command": {
+        "text": "FONT H 21X13",
+        "type": "fieldData"
+      },
+      "offset": 227
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 242
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 245
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 6,
+          "approximate": false,
+          "baseline": 7,
+          "charHeight": 9,
+          "charWidth": 5,
+          "font": "A",
+          "height": 9,
+          "text": "Font A 9x5",
+          "type": "text",
+          "width": 59,
+          "x": 10,
+          "y": 10
+        },
+        {
+          "advance": 9,
+          "approximate": false,
+          "baseline": 11,
+          "charHeight": 11,
+          "charWidth": 7,
+          "font": "B",
+          "height": 11,
+          "text": "FONT B 11X7",
+          "type": "text",
+          "width": 97,
+          "x": 10,
+          "y": 30
+        },
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "C",
+          "height": 18,
+          "text": "Font C 18x10",
+          "type": "text",
+          "width": 142,
+          "x": 10,
+          "y": 50
+        },
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "Font D 18x10",
+          "type": "text",
+          "width": 142,
+          "x": 10,
+          "y": 80
+        },
+        {
+          "advance": 20,
+          "approximate": false,
+          "baseline": 23,
+          "charHeight": 28,
+          "charWidth": 15,
+          "font": "E",
+          "height": 28,
+          "text": "FONT E 28X15",
+          "type": "text",
+          "width": 235,
+          "x": 10,
+          "y": 110
+        },
+        {
+          "advance": 16,
+          "approximate": false,
+          "baseline": 21,
+          "charHeight": 26,
+          "charWidth": 13,
+          "font": "F",
+          "height": 26,
+          "text": "Font F 26x13",
+          "type": "text",
+          "width": 189,
+          "x": 10,
+          "y": 150
+        },
+        {
+          "advance": 48,
+          "approximate": false,
+          "baseline": 48,
+          "charHeight": 60,
+          "charWidth": 40,
+          "font": "G",
+          "height": 60,
+          "text": "G 60x40",
+          "type": "text",
+          "width": 328,
+          "x": 10,
+          "y": 190
+        },
+        {
+          "advance": 19,
+          "approximate": false,
+          "baseline": 21,
+          "charHeight": 21,
+          "charWidth": 13,
+          "font": "H",
+          "height": 21,
+          "text": "FONT H 21X13",
+          "type": "text",
+          "width": 222,
+          "x": 10,
+          "y": 260
+        }
+      ],
+      "height": 400,
+      "notes": [],
+      "width": 799
+    }
+  ]
+}

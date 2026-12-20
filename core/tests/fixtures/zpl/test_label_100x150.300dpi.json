@@ -1,0 +1,496 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        94,
+        67,
+        73,
+        49,
+        51
+      ],
+      "command": {
+        "encoding": "cp850",
+        "type": "changeEncoding",
+        "value": 13
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        80,
+        87,
+        49,
+        49,
+        56,
+        49
+      ],
+      "command": {
+        "dots": 1181,
+        "type": "printWidth"
+      },
+      "offset": 8
+    },
+    {
+      "bytes": [
+        94,
+        76,
+        76,
+        49,
+        55,
+        55,
+        50
+      ],
+      "command": {
+        "dots": 1772,
+        "type": "labelLength"
+      },
+      "offset": 15
+    },
+    {
+      "bytes": [
+        94,
+        76,
+        72,
+        48,
+        44,
+        48
+      ],
+      "command": {
+        "type": "labelHome",
+        "x": 0,
+        "y": 0
+      },
+      "offset": 22
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        56,
+        44,
+        49,
+        56
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 18,
+        "y": 18
+      },
+      "offset": 28
+    },
+    {
+      "bytes": [
+        94,
+        71,
+        66,
+        49,
+        49,
+        52,
+        53,
+        44,
+        49,
+        55,
+        51,
+        54,
+        44,
+        51
+      ],
+      "command": {
+        "color": null,
+        "height": 1736,
+        "rounding": null,
+        "thickness": 3,
+        "type": "graphicBox",
+        "width": 1145
+      },
+      "offset": 36
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 50
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        51,
+        54,
+        44,
+        51,
+        54
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 36,
+        "y": 36
+      },
+      "offset": 53
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        70,
+        78,
+        44,
+        55,
+        56,
+        44,
+        51,
+        57
+      ],
+      "command": {
+        "font": "F",
+        "height": 78,
+        "orientation": "normal",
+        "type": "font",
+        "width": 39
+      },
+      "offset": 61
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        69,
+        116,
+        105,
+        113,
+        117,
+        101,
+        116,
+        97,
+        32,
+        100,
+        101,
+        32,
+        116,
+        101,
+        115,
+        116,
+        101
+      ],
+      "command": {
+        "text": "Etiqueta de teste",
+        "type": "fieldData"
+      },
+      "offset": 71
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 91
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        51,
+        54,
+        44,
+        49,
+        51,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 36,
+        "y": 130
+      },
+      "offset": 94
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78,
+        44,
+        53,
+        52,
+        44,
+        51,
+        48
+      ],
+      "command": {
+        "font": "D",
+        "height": 54,
+        "orientation": "normal",
+        "type": "font",
+        "width": 30
+      },
+      "offset": 103
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        65,
+        114,
+        103,
+        111,
+        120,
+        32,
+        101,
+        109,
+        117,
+        108,
+        97,
+        110,
+        100,
+        111,
+        32,
+        90,
+        80,
+        76
+      ],
+      "command": {
+        "text": "Argox emulando ZPL",
+        "type": "fieldData"
+      },
+      "offset": 113
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 134
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        89,
+        51,
+        44,
+        51,
+        44,
+        49,
+        50,
+        48
+      ],
+      "command": {
+        "height": 120,
+        "moduleWidth": 3,
+        "ratio": "3",
+        "type": "barcodeDefaults"
+      },
+      "offset": 137
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        51,
+        48,
+        48,
+        44,
+        49,
+        53,
+        48,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 300,
+        "y": 1500
+      },
+      "offset": 147
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        67,
+        78,
+        44,
+        44,
+        89,
+        44,
+        78
+      ],
+      "command": {
+        "height": null,
+        "interpretationAbove": false,
+        "interpretationLine": true,
+        "mode": "none",
+        "orientation": "normal",
+        "type": "code128",
+        "uccCheckDigit": false
+      },
+      "offset": 158
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        84,
+        69,
+        83,
+        84,
+        69,
+        45,
+        48,
+        48,
+        48,
+        50
+      ],
+      "command": {
+        "text": "TESTE-0002",
+        "type": "fieldData"
+      },
+      "offset": 167
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 180
+    },
+    {
+      "bytes": [
+        94,
+        80,
+        81,
+        49
+      ],
+      "command": {
+        "quantity": 1,
+        "type": "printQuantity"
+      },
+      "offset": 183
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 187
+    }
+  ],
+  "dpi": 300,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 300,
+      "elements": [
+        {
+          "color": "black",
+          "height": 1736,
+          "rounding": 0,
+          "thickness": 3,
+          "type": "box",
+          "width": 1145,
+          "x": 18,
+          "y": 18
+        },
+        {
+          "advance": 48,
+          "approximate": false,
+          "baseline": 63,
+          "charHeight": 78,
+          "charWidth": 39,
+          "font": "F",
+          "height": 78,
+          "text": "Etiqueta de teste",
+          "type": "text",
+          "width": 807,
+          "x": 36,
+          "y": 36
+        },
+        {
+          "advance": 36,
+          "approximate": false,
+          "baseline": 42,
+          "charHeight": 54,
+          "charWidth": 30,
+          "font": "D",
+          "height": 54,
+          "text": "Argox emulando ZPL",
+          "type": "text",
+          "width": 642,
+          "x": 36,
+          "y": 130
+        },
+        {
+          "data": "/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg/HA4AH4/4A44A/HAH4/44A/H/AHHAH44A4H4/4HA/4/A4H/H4HA/4/A/A/4HHAH/44/AH/HH4PxwOAB+P+AOOAPxwB+P+OAPx/wBxwB+OAOB+P+BwP+PwOB/x+BwP+PwPwP+BxwB/+OPwB/xx+D8cDgAfj/gDjgD8cAfj/jgD8f8AccAfjgDgfj/gcD/j8Dgf8fgcD/j8D8D/gccAf/jj8Af8cfg",
+          "height": 120,
+          "symbology": "code128",
+          "type": "barcode",
+          "value": "TESTE-0002",
+          "width": 435,
+          "x": 300,
+          "y": 1500
+        },
+        {
+          "advance": 6,
+          "approximate": true,
+          "baseline": 7,
+          "charHeight": 9,
+          "charWidth": 5,
+          "font": "A",
+          "height": 9,
+          "text": "TESTE-0002",
+          "type": "text",
+          "width": 59,
+          "x": 488,
+          "y": 1623
+        }
+      ],
+      "height": 1772,
+      "notes": [],
+      "width": 1181
+    }
+  ]
+}

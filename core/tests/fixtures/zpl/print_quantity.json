@@ -1,0 +1,252 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 10
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78
+      ],
+      "command": {
+        "font": "D",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 11
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        116,
+        119,
+        111,
+        32,
+        99,
+        111,
+        112,
+        105,
+        101,
+        115
+      ],
+      "command": {
+        "text": "two copies",
+        "type": "fieldData"
+      },
+      "offset": 15
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 28
+    },
+    {
+      "bytes": [
+        94,
+        80,
+        81,
+        50
+      ],
+      "command": {
+        "quantity": 2,
+        "type": "printQuantity"
+      },
+      "offset": 31
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 35
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 38
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 10
+      },
+      "offset": 41
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78
+      ],
+      "command": {
+        "font": "D",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 49
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        98,
+        97,
+        100
+      ],
+      "command": {
+        "text": "bad",
+        "type": "fieldData"
+      },
+      "offset": 53
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 59
+    },
+    {
+      "bytes": [
+        94,
+        80,
+        81,
+        48
+      ],
+      "command": {
+        "quantity": 0,
+        "type": "printQuantity"
+      },
+      "offset": 62
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 66
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 2,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "two copies",
+          "type": "text",
+          "width": 118,
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "height": 399,
+      "notes": [],
+      "width": 799
+    },
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 14,
+          "charHeight": 18,
+          "charWidth": 10,
+          "font": "D",
+          "height": 18,
+          "text": "bad",
+          "type": "text",
+          "width": 34,
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "height": 399,
+      "notes": [],
+      "width": 799
+    }
+  ]
+}

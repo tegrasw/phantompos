@@ -1,0 +1,17 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        126,
+        72,
+        83
+      ],
+      "command": {
+        "type": "hostStatus"
+      },
+      "offset": 0
+    }
+  ],
+  "dpi": 203,
+  "labels": []
+}

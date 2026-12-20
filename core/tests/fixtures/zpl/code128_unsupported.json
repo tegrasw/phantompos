@@ -1,0 +1,432 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        89,
+        50
+      ],
+      "command": {
+        "height": null,
+        "moduleWidth": 2,
+        "ratio": null,
+        "type": "barcodeDefaults"
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        50,
+        48,
+        44,
+        50,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 20,
+        "y": 20
+      },
+      "offset": 7
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        67,
+        78,
+        44,
+        44,
+        89,
+        44,
+        78,
+        44,
+        78,
+        44,
+        85
+      ],
+      "command": {
+        "height": null,
+        "interpretationAbove": false,
+        "interpretationLine": true,
+        "mode": "ucc",
+        "orientation": "normal",
+        "type": "code128",
+        "uccCheckDigit": false
+      },
+      "offset": 15
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        48,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56
+      ],
+      "command": {
+        "text": "0012345678",
+        "type": "fieldData"
+      },
+      "offset": 28
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 41
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        50,
+        48,
+        44,
+        49,
+        48,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 20,
+        "y": 100
+      },
+      "offset": 44
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        67,
+        78,
+        44,
+        44,
+        89,
+        44,
+        78,
+        44,
+        78,
+        44,
+        68
+      ],
+      "command": {
+        "height": null,
+        "interpretationAbove": false,
+        "interpretationLine": true,
+        "mode": "uccEan",
+        "orientation": "normal",
+        "type": "code128",
+        "uccCheckDigit": false
+      },
+      "offset": 53
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        40,
+        48,
+        48,
+        41,
+        49,
+        50,
+        51,
+        52
+      ],
+      "command": {
+        "text": "(00)1234",
+        "type": "fieldData"
+      },
+      "offset": 66
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 77
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        50,
+        48,
+        44,
+        49,
+        56,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 20,
+        "y": 180
+      },
+      "offset": 80
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        67,
+        78,
+        44,
+        44,
+        89,
+        44,
+        78,
+        44,
+        89
+      ],
+      "command": {
+        "height": null,
+        "interpretationAbove": false,
+        "interpretationLine": true,
+        "mode": "none",
+        "orientation": "normal",
+        "type": "code128",
+        "uccCheckDigit": true
+      },
+      "offset": 89
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        49,
+        50,
+        51
+      ],
+      "command": {
+        "text": "123",
+        "type": "fieldData"
+      },
+      "offset": 100
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 106
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        50,
+        48,
+        44,
+        50,
+        54,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 20,
+        "y": 260
+      },
+      "offset": 109
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        67,
+        78,
+        44,
+        44,
+        89
+      ],
+      "command": {
+        "height": null,
+        "interpretationAbove": false,
+        "interpretationLine": true,
+        "mode": "none",
+        "orientation": "normal",
+        "type": "code128",
+        "uccCheckDigit": false
+      },
+      "offset": 118
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68
+      ],
+      "command": {
+        "text": "",
+        "type": "fieldData"
+      },
+      "offset": 125
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 128
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        50,
+        48,
+        44,
+        51,
+        48,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 20,
+        "y": 300
+      },
+      "offset": 131
+    },
+    {
+      "bytes": [
+        94,
+        66,
+        67,
+        82,
+        44,
+        44,
+        89
+      ],
+      "command": {
+        "height": null,
+        "interpretationAbove": false,
+        "interpretationLine": true,
+        "mode": "none",
+        "orientation": "rotated",
+        "type": "code128",
+        "uccCheckDigit": false
+      },
+      "offset": 140
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        82,
+        79,
+        84
+      ],
+      "command": {
+        "text": "ROT",
+        "type": "fieldData"
+      },
+      "offset": 147
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 153
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 156
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [],
+      "height": 399,
+      "notes": [
+        {
+          "detail": "0012345678",
+          "kind": "barcodeOption"
+        },
+        {
+          "detail": "(00)1234",
+          "kind": "barcodeOption"
+        },
+        {
+          "detail": "123",
+          "kind": "barcodeOption"
+        },
+        {
+          "detail": "",
+          "kind": "invalidBarcode"
+        },
+        {
+          "detail": "ROT",
+          "kind": "rotated"
+        }
+      ],
+      "width": 799
+    }
+  ]
+}
