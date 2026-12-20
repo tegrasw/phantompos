@@ -276,6 +276,8 @@ pub struct LabelCompleted {
     pub id: u64,
     pub connection_id: u64,
     pub peer: String,
+    /// `zpl` or `pplb`: names the raw-bytes export (`.zpl` or `.prn`).
+    pub language: PrinterLanguage,
     pub label: Label,
 }
 
@@ -768,6 +770,7 @@ impl ListenerState {
             id,
             connection_id,
             peer: peer.to_owned(),
+            language,
             label,
         }));
     }
@@ -1910,6 +1913,7 @@ mod tests {
             id: 1,
             connection_id: 2,
             peer: "p".into(),
+            language: PrinterLanguage::Zpl,
             label: phantompos_core::zpl::render_zpl(
                 &phantompos_core::zpl::parse_zpl(ZPL_LABEL),
                 phantompos_core::zpl::LabelConfig::default(),
@@ -1918,7 +1922,9 @@ mod tests {
             .remove(0),
         });
         assert!(
-            first.starts_with(r#"{"id":1,"connectionId":2,"peer":"p","label":{"width":800,"#),
+            first.starts_with(
+                r#"{"id":1,"connectionId":2,"peer":"p","language":"zpl","label":{"width":800,"#
+            ),
             "{first}"
         );
 
@@ -2012,6 +2018,7 @@ mod tests {
                     assert!(json.contains(r#""language":"pplb""#), "{json}");
                 }
                 ListenerEvent::LabelCompleted(completed) => {
+                    assert_eq!(completed.language, PrinterLanguage::Pplb);
                     assert_eq!(completed.label.height, 240);
                     assert_eq!(completed.label.gap, Some(24));
                     assert_eq!(completed.label.elements.len(), 1);

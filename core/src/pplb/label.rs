@@ -278,7 +278,10 @@ impl LabelBuilder {
     fn literal(&mut self, command: &str, text: Option<&str>, variables: bool) -> Option<String> {
         if variables {
             let shown = text.unwrap_or_default();
-            self.note(NoteKind::Unsupported, format!("{command} \"{shown}\" + V/C"));
+            self.note(
+                NoteKind::Unsupported,
+                format!("{command} \"{shown}\" + V/C"),
+            );
             return None;
         }
         text.filter(|t| !t.is_empty()).map(str::to_owned)
