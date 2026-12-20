@@ -47,7 +47,7 @@
         "reverse": false,
         "rotation": 0,
         "text": "no print",
-        "type": "text",
+        "type": "textField",
         "variables": false,
         "vertical": 1,
         "x": 10,

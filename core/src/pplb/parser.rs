@@ -24,7 +24,7 @@
 //! then shows up as `unknown` lines). Memory is bounded by [`MAX_LINE`] and
 //! [`MAX_GRAPHIC`].
 
-use super::command::{LineMode, Media, PplbCommand, PplbDecoded, PplbUnknownReason};
+use super::command::{LineMode, PplbCommand, PplbDecoded, PplbUnknownReason};
 use crate::CodePage;
 
 /// Longest line kept: 64 KiB. A longer one is cut there as `unknown` /
@@ -256,18 +256,27 @@ impl PplbParser {
                 copies: num(1),
             },
             b'q' => PplbCommand::LabelWidth { width: num(0) },
-            b'Q' => PplbCommand::FormLength {
-                length: num(0),
-                media: params.get(1).and_then(|t| media(t)),
-                offset: params.get(2).and_then(|t| signed(t)),
-            },
+            b'Q' => {
+                let media = params.get(1).map_or(&b""[..], |t| trim(t));
+                let black_mark = media.strip_prefix(b"B");
+                PplbCommand::FormLength {
+                    length: num(0),
+                    gap: if black_mark.is_some() {
+                        None
+                    } else {
+                        number(media)
+                    },
+                    black_mark: black_mark.and_then(number),
+                    offset: params.get(2).and_then(|t| signed(t)),
+                }
+            }
             b'R' => PplbCommand::ReferencePoint {
                 x: num(0),
                 y: num(1),
             },
             b'A' => {
                 let (text, variables) = self.data(&params, 7);
-                PplbCommand::Text {
+                PplbCommand::TextField {
                     x: num(0),
                     y: num(1),
                     rotation: num(2),
@@ -423,14 +432,6 @@ fn signed(token: &[u8]) -> Option<i32> {
     std::str::from_utf8(t).ok()?.parse().ok()
 }
 
-fn media(token: &[u8]) -> Option<Media> {
-    let t = trim(token);
-    match t.strip_prefix(b"B") {
-        Some(mark) => number(mark).map(|dots| Media::BlackMark { dots }),
-        None => number(t).map(|dots| Media::Gap { dots }),
-    }
-}
-
 fn token_string(token: Option<&&[u8]>) -> String {
     token
         .map(|t| String::from_utf8_lossy(trim(t)).into_owned())
@@ -482,7 +483,7 @@ mod tests {
         let out = commands(b"A10,20,0,3,1,2,R,\"a,\\\"b\\\\\"\r\n");
         assert_eq!(
             out,
-            vec![PplbCommand::Text {
+            vec![PplbCommand::TextField {
                 x: Some(10),
                 y: Some(20),
                 rotation: Some(0),
@@ -501,12 +502,12 @@ mod tests {
         let out = commands(b"A1,1,0,1,1,1,N,\"Lot \"V01\n");
         assert!(matches!(
             &out[0],
-            PplbCommand::Text { text: Some(t), variables: true, .. } if t == "Lot "
+            PplbCommand::TextField { text: Some(t), variables: true, .. } if t == "Lot "
         ));
         let out = commands(b"A1,1,0,1,1,1,N,C0\n");
         assert!(matches!(
             &out[0],
-            PplbCommand::Text {
+            PplbCommand::TextField {
                 text: None,
                 variables: true,
                 ..
@@ -517,11 +518,11 @@ mod tests {
     #[test]
     fn code_page_changes_decoding() {
         let out = commands(b"I8,1,001\nA0,0,0,1,1,1,N,\"\x87\"\nI8,0\nA0,0,0,1,1,1,N,\"\x87\"\n");
-        assert!(matches!(&out[1], PplbCommand::Text { text: Some(t), .. } if t == "ç"));
-        assert!(matches!(&out[3], PplbCommand::Text { text: Some(t), .. } if t == "ç"));
+        assert!(matches!(&out[1], PplbCommand::TextField { text: Some(t), .. } if t == "ç"));
+        assert!(matches!(&out[3], PplbCommand::TextField { text: Some(t), .. } if t == "ç"));
         let out = commands(b"I8,3\nA0,0,0,1,1,1,N,\"\x84\"\nI8,A\nA0,0,0,1,1,1,N,\"\xe7\"\n");
-        assert!(matches!(&out[1], PplbCommand::Text { text: Some(t), .. } if t == "ã"));
-        assert!(matches!(&out[3], PplbCommand::Text { text: Some(t), .. } if t == "ç"));
+        assert!(matches!(&out[1], PplbCommand::TextField { text: Some(t), .. } if t == "ã"));
+        assert!(matches!(&out[3], PplbCommand::TextField { text: Some(t), .. } if t == "ç"));
     }
 
     #[test]
@@ -531,17 +532,20 @@ mod tests {
             vec![
                 PplbCommand::FormLength {
                     length: Some(400),
-                    media: Some(Media::Gap { dots: 24 }),
+                    gap: Some(24),
+                    black_mark: None,
                     offset: None
                 },
                 PplbCommand::FormLength {
                     length: Some(80),
-                    media: Some(Media::Gap { dots: 0 }),
+                    gap: Some(0),
+                    black_mark: None,
                     offset: None
                 },
                 PplbCommand::FormLength {
                     length: Some(600),
-                    media: Some(Media::BlackMark { dots: 16 }),
+                    gap: None,
+                    black_mark: Some(16),
                     offset: Some(-8)
                 },
             ]

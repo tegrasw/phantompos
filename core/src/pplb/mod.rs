@@ -28,7 +28,7 @@ mod label;
 mod parser;
 mod session;
 
-pub use command::{LineMode, Media, PplbCommand, PplbDecoded, PplbUnknownReason};
+pub use command::{LineMode, PplbCommand, PplbDecoded, PplbUnknownReason};
 pub use label::{LabelBuilder, render_pplb};
 pub use parser::{MAX_GRAPHIC, MAX_LINE, PplbParser, parse_pplb};
 pub use session::{PplbEvent, PplbOutput, PplbSession};

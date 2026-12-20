@@ -32,20 +32,6 @@ pub enum LineMode {
     Xor,
 }
 
-/// How labels are separated (`Q` second parameter).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(
-    tag = "kind",
-    rename_all = "camelCase",
-    rename_all_fields = "camelCase"
-)]
-pub enum Media {
-    /// Labels with a gap of `dots` between them (`0`: continuous media).
-    Gap { dots: u32 },
-    /// A black mark of `dots` on the back (`B` followed by the thickness).
-    BlackMark { dots: u32 },
-}
-
 /// Why a log item is `unknown`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -82,13 +68,16 @@ pub enum PplbCommand {
     /// form offset.
     FormLength {
         length: Option<u32>,
-        media: Option<Media>,
+        /// Gap between labels in dots (`0`: continuous media).
+        gap: Option<u32>,
+        /// Thickness of a black mark on the back (`B` followed by it).
+        black_mark: Option<u32>,
         offset: Option<i32>,
     },
     /// `R p1,p2` - reference point added to every position.
     ReferencePoint { x: Option<u32>, y: Option<u32> },
-    /// `A` - text.
-    Text {
+    /// `A` - a text field (named apart from ESC/POS plain `text`).
+    TextField {
         x: Option<u32>,
         y: Option<u32>,
         rotation: Option<u32>,

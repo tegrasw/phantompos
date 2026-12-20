@@ -28,11 +28,9 @@
         10
       ],
       "command": {
+        "blackMark": null,
+        "gap": 24,
         "length": 240,
-        "media": {
-          "dots": 24,
-          "kind": "gap"
-        },
         "offset": null,
         "type": "formLength"
       },
@@ -87,7 +85,7 @@
         "reverse": false,
         "rotation": 0,
         "text": "gap 3 mm",
-        "type": "text",
+        "type": "textField",
         "variables": false,
         "vertical": 1,
         "x": 10,
@@ -121,11 +119,9 @@
         10
       ],
       "command": {
+        "blackMark": null,
+        "gap": 0,
         "length": 160,
-        "media": {
-          "dots": 0,
-          "kind": "gap"
-        },
         "offset": null,
         "type": "formLength"
       },
@@ -182,7 +178,7 @@
         "reverse": false,
         "rotation": 0,
         "text": "continuous",
-        "type": "text",
+        "type": "textField",
         "variables": false,
         "vertical": 1,
         "x": 10,
@@ -222,11 +218,9 @@
         10
       ],
       "command": {
+        "blackMark": 24,
+        "gap": null,
         "length": 200,
-        "media": {
-          "dots": 24,
-          "kind": "blackMark"
-        },
         "offset": -16,
         "type": "formLength"
       },
@@ -283,7 +277,7 @@
         "reverse": false,
         "rotation": 0,
         "text": "black mark",
-        "type": "text",
+        "type": "textField",
         "variables": false,
         "vertical": 1,
         "x": 10,

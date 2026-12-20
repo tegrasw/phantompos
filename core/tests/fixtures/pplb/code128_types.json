@@ -13,11 +13,9 @@
         10
       ],
       "command": {
+        "blackMark": null,
+        "gap": 24,
         "length": 600,
-        "media": {
-          "dots": 24,
-          "kind": "gap"
-        },
         "offset": null,
         "type": "formLength"
       },

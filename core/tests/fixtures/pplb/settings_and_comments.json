@@ -172,7 +172,7 @@
         "reverse": false,
         "rotation": 0,
         "text": "settings do not draw",
-        "type": "text",
+        "type": "textField",
         "variables": false,
         "vertical": 1,
         "x": 10,

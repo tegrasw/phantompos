@@ -51,11 +51,9 @@
         10
       ],
       "command": {
+        "blackMark": null,
+        "gap": 36,
         "length": 600,
-        "media": {
-          "dots": 36,
-          "kind": "gap"
-        },
         "offset": null,
         "type": "formLength"
       },
@@ -151,7 +149,7 @@
         "reverse": false,
         "rotation": 0,
         "text": "Etiqueta de teste",
-        "type": "text",
+        "type": "textField",
         "variables": false,
         "vertical": 2,
         "x": 36,
@@ -207,7 +205,7 @@
         "reverse": false,
         "rotation": 0,
         "text": "Argox da farmácia",
-        "type": "text",
+        "type": "textField",
         "variables": false,
         "vertical": 1,
         "x": 36,
@@ -262,7 +260,7 @@
         "reverse": false,
         "rotation": 0,
         "text": "ÁÉÍÓÚ ãõ ç ÂÊÔ à",
-        "type": "text",
+        "type": "textField",
         "variables": false,
         "vertical": 1,
         "x": 36,
@@ -360,7 +358,7 @@
         "reverse": false,
         "rotation": 0,
         "text": "100 x 50 mm · 300 dpi · cp850",
-        "type": "text",
+        "type": "textField",
         "variables": false,
         "vertical": 1,
         "x": 36,
@@ -466,7 +464,7 @@
         "reverse": false,
         "rotation": 0,
         "text": "TESTE-0001",
-        "type": "text",
+        "type": "textField",
         "variables": false,
         "vertical": 1,
         "x": 450,

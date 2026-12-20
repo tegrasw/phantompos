@@ -37,7 +37,7 @@
 //!   noted. `b` (2D barcodes), `GW`, `GG` (graphics) and `LS` (diagonal
 //!   line) are noted as unsupported.
 
-use super::command::{LineMode, Media, PplbCommand, PplbDecoded};
+use super::command::{LineMode, PplbCommand, PplbDecoded};
 use super::fonts::{Cell, resident};
 use crate::barcode::code128_symbol;
 use crate::bitmap::Bitmap;
@@ -127,20 +127,25 @@ impl LabelBuilder {
                     self.width = Some((*width).clamp(2, self.config.dpi.max_width()));
                 }
             }
-            PplbCommand::FormLength { length, media, .. } => {
+            PplbCommand::FormLength {
+                length,
+                gap,
+                black_mark,
+                ..
+            } => {
                 if let Some(length) = length {
                     self.length = Some((*length).clamp(1, MAX_LABEL_LENGTH));
                 }
-                match media {
-                    Some(Media::Gap { dots }) => self.gap = Some(*dots),
-                    Some(Media::BlackMark { .. }) => self.gap = None,
-                    None => {}
+                if gap.is_some() {
+                    self.gap = *gap;
+                } else if black_mark.is_some() {
+                    self.gap = None;
                 }
             }
             PplbCommand::ReferencePoint { x, y } => {
                 self.reference = (x.unwrap_or(0), y.unwrap_or(0));
             }
-            PplbCommand::Text {
+            PplbCommand::TextField {
                 x,
                 y,
                 rotation,

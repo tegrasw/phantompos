@@ -28,11 +28,9 @@
         10
       ],
       "command": {
+        "blackMark": null,
+        "gap": 16,
         "length": 100,
-        "media": {
-          "dots": 16,
-          "kind": "gap"
-        },
         "offset": null,
         "type": "formLength"
       },
@@ -93,7 +91,7 @@
         "reverse": false,
         "rotation": 0,
         "text": "too long text",
-        "type": "text",
+        "type": "textField",
         "variables": false,
         "vertical": 1,
         "x": 150,

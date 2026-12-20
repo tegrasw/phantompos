@@ -526,9 +526,9 @@ than Code 128, `LE`, graphics and variables are left out with a note.
 | `clearBuffer` | - | `N` |
 | `print` | `labels`, `copies` | `P` |
 | `labelWidth` | `width` | `q` |
-| `formLength` | `length`, `media`: `{ kind: "gap" \| "blackMark", dots }` \| null, `offset` | `Q` |
+| `formLength` | `length`, `gap` (0: continuous), `blackMark`, `offset` | `Q` |
 | `referencePoint` | `x`, `y` | `R` |
-| `text` | `x`, `y`, `rotation`, `font` (string), `horizontal`, `vertical`, `reverse`, `text` (decoded, null without quotes), `variables` | `A` |
+| `textField` | `x`, `y`, `rotation`, `font` (string), `horizontal`, `vertical`, `reverse`, `text` (decoded, null without quotes), `variables` | `A` |
 | `barcode` | `x`, `y`, `rotation`, `symbology` (string), `narrow`, `wide`, `height`, `readable`, `text`, `variables` | `B` |
 | `codePage` | `bits`, `page`, `country`, `encoding`: `"cp437"` \| `"cp850"` \| `"cp860"` \| `"windows1252"` \| null | `I` |
 | `box` | `x`, `y`, `thickness`, `xEnd`, `yEnd` | `X` |

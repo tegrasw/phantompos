@@ -58,7 +58,7 @@
         "reverse": false,
         "rotation": 0,
         "text": "three sets of two",
-        "type": "text",
+        "type": "textField",
         "variables": false,
         "vertical": 1,
         "x": 10,

@@ -44,7 +44,7 @@
         "reverse": false,
         "rotation": 0,
         "text": "Hello",
-        "type": "text",
+        "type": "textField",
         "variables": false,
         "vertical": 1,
         "x": 50,
