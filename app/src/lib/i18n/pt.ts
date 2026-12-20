@@ -80,6 +80,10 @@ export const pt: Messages = {
       "Aponte o seu sistema de PDV para este endereço. O PhantomPOS aceita ESC/POS bruto via TCP, igual a uma impressora térmica de rede.",
     readyBodyNetwork:
       "Aponte o seu sistema de PDV para qualquer um destes endereços. O PhantomPOS aceita ESC/POS bruto via TCP, igual a uma impressora térmica de rede.",
+    readyBodyLabel:
+      "Aponte o seu sistema para este endereço. O PhantomPOS aceita ZPL via TCP, igual a uma impressora de etiquetas Zebra de rede. Os comandos recebidos e as respostas de status aparecem no log de comandos.",
+    readyBodyLabelNetwork:
+      "Aponte o seu sistema para qualquer um destes endereços. O PhantomPOS aceita ZPL via TCP, igual a uma impressora de etiquetas Zebra de rede. Os comandos recebidos e as respostas de status aparecem no log de comandos.",
     addressLabel: "Endereço da impressora",
     addressesLabel: "Endereços da impressora",
     networkBadge: "Rede local",
@@ -89,6 +93,8 @@ export const pt: Messages = {
     testLabel: "Enviar uma impressão de teste",
     testCommand: (host: string, port: number): string =>
       `printf '\\033@Teste do PhantomPOS\\n' | nc ${host} ${port}`,
+    testCommandLabel: (host: string, port: number): string =>
+      `printf '^XA^FO50,50^ADN,36,20^FDTeste do PhantomPOS^FS^XZ' | nc ${host} ${port}`,
     copyCommand: "Copiar comando",
     startingTitle: "Iniciando a impressora",
     startingBody: "Abrindo a porta. Leva só um instante.",
@@ -196,6 +202,25 @@ export const pt: Messages = {
     reachableAt: "Acessível em",
     noAddresses: "Nenhum endereço de rede encontrado. Conecte este computador a uma rede para imprimir de outros dispositivos.",
     printer: "Impressora",
+    language: "Tipo de impressora",
+    languageHint: "Vale para as próximas conexões; as abertas continuam na linguagem em que começaram.",
+    languages: {
+      escpos: { title: "Impressora de cupom", hint: "ESC/POS · cupons térmicos" },
+      zpl: { title: "Impressora de etiquetas", hint: "ZPL · Zebra e compatíveis" },
+    } as Record<string, { title: string; hint: string }>,
+    labelDpi: "Resolução",
+    labelDpiHint: "Vem do modelo da impressora; os dados não dizem.",
+    dpiNames: { "203": "203 dpi", "300": "300 dpi" } as Vocabulary,
+    labelSize: "Tamanho da etiqueta",
+    labelSizeHint: "Vale até um formato trazer a própria largura (^PW) ou altura (^LL). Aplica-se à próxima etiqueta.",
+    labelWidth: "Largura",
+    labelHeight: "Altura",
+    labelGap: "Espaço",
+    mm: "mm",
+    labelDots: (width: number, height: number): string => `${width} × ${height} pontos`,
+    labelInvalid: (min: number, max: number): string => `Digite um número inteiro de ${min} a ${max}`,
+    labelPreview: (width: number, height: number, gap: number): string =>
+      `Etiquetas de ${width} × ${height} mm com ${gap} mm entre elas`,
     paper: "Largura do papel",
     paperHint: "Vale a partir do próximo cupom.",
     codePage: "Code page padrão",
@@ -296,6 +321,21 @@ export const pt: Messages = {
       coverOpen: "tampa aberta",
       offline: "offline",
     } as Vocabulary,
+    labelFaults: {
+      paperOut: "Sem etiqueta",
+      coverOpen: "Cabeça aberta",
+      offline: "Pausada",
+    } as Vocabulary,
+    labelFaultHints: {
+      paperOut: "Acabaram as etiquetas: ~HS fica sem resposta",
+      coverOpen: "Cabeça levantada: ~HS fica sem resposta",
+      offline: "Em pausa: ~HS informa a pausa",
+    } as Vocabulary,
+    labelFaultsLower: {
+      paperOut: "sem etiqueta",
+      coverOpen: "cabeça aberta",
+      offline: "pausada",
+    } as Vocabulary,
     list: (names: readonly string[]): string => formatList(names),
     changeFailed: "Não foi possível mudar o estado da impressora",
     stateReady: "Pronta",
@@ -322,6 +362,22 @@ export const pt: Messages = {
     },
     answered:
       "Pedidos de status (DLE EOT, GS r) são respondidos em qualquer estado, e clientes que ativaram o GS a recebem cada mudança automaticamente.",
+    labelReports: {
+      status: "Status",
+      ready: "Pronta",
+      paused: "Pausada",
+      labels: "Etiquetas",
+      labelsLoaded: "Carregadas",
+      labelsOut: "Acabaram",
+      head: "Cabeça",
+      headClosed: "Fechada",
+      headOpen: "Aberta",
+      hostStatus: "~HS",
+      hostStatusReply: "Responde",
+      hostStatusNone: "Sem resposta",
+    },
+    labelAnswered:
+      "O ~HS é respondido com a impressora pronta ou pausada. Sem etiqueta ou com a cabeça aberta, uma Zebra não responde, e o sistema só percebe o tempo esgotado.",
     lastReply: "Última resposta",
     noReplies: "Nenhum pedido de status ainda",
     replyCount: (n: number): string => plural(n, "resposta", "respostas"),
@@ -493,7 +549,7 @@ export const pt: Messages = {
     replyOffset: "←",
     replyKinds: { realTime: "Resp.", transmit: "Resp.", automatic: "ASB" } as Vocabulary,
     replyKindTitles: {
-      realTime: "Status em tempo real (DLE EOT)",
+      realTime: "Status em tempo real (DLE EOT, ~HS)",
       transmit: "Status transmitido (GS r)",
       automatic: "Automatic Status Back (ativado com GS a)",
     } as Vocabulary,
@@ -516,6 +572,8 @@ export const pt: Messages = {
       autoCutterError: "Erro na guilhotina",
       autoRecoverableError: "Erro autorrecuperável",
       waitingForOnline: "Aguardando online",
+      paused: "Pausada",
+      partialFormat: "Formato em andamento",
     } as Vocabulary,
     noFlags: "Nenhuma condição",
     replyAnnounce: (request: string, flags: string): string => `A impressora respondeu a ${request}: ${flags}`,

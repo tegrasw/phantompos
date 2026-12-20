@@ -16,8 +16,13 @@
     network access" applies it. Back to local applies at once. In network
     mode the resulting addresses are listed with copy buttons.
   Printer
-  - Paper width (next receipt) and default code page (next connection) apply
-    at once.
+  - Printer type: receipt (ESC/POS) or label (ZPL), for new connections.
+  - Receipt printer: paper width (next receipt) and default code page (next
+    connection) apply at once.
+  - Label printer: resolution applies at once; width, length and gap are
+    typed in millimetres and applied on Enter or when the field loses focus
+    (invalid values stay in the field with a message). A small drawing shows
+    the profile in proportion, with its size in dots.
 
   Every change is optimistic (App updates `settings` first and rolls back if
   `update_settings` rejects); a rejection shows its message under the field.
@@ -36,8 +41,13 @@
   import {
     CODE_PAGES,
     isValidPort,
+    LABEL_DPIS,
+    LABEL_LIMITS,
     PAPERS,
+    PRINTER_LANGUAGES,
     type CodePage,
+    type LabelDpi,
+    type PrinterLanguage,
     type ExternalLink,
     type NetworkMode,
     type Paper,
@@ -51,6 +61,7 @@
   import AppMark from "./AppMark.svelte";
   import CopyButton from "./CopyButton.svelte";
   import Icon from "./Icon.svelte";
+  import LabelProfilePreview from "./LabelProfilePreview.svelte";
   import ListenerActions from "./ListenerActions.svelte";
 
   let {
@@ -328,7 +339,120 @@
     }
   }
 
+  // Printer type and label profile ----------------------------------------------
+  let languageError = $state<string | null>(null);
+  let dpiError = $state<string | null>(null);
+
+  async function chooseLanguage(language: PrinterLanguage): Promise<void> {
+    if (language === settings.language) return;
+    languageError = null;
+    try {
+      await onChange({ language });
+    } catch (error) {
+      languageError = `${t.saveFailed}: ${errorText(error)}`;
+    }
+  }
+
+  function onLanguageKey(event: KeyboardEvent): void {
+    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const order = PRINTER_LANGUAGES;
+    const next = order[(order.indexOf(settings.language) + step + order.length) % order.length];
+    void chooseLanguage(next);
+    const group = event.currentTarget as HTMLElement;
+    queueMicrotask(() => group.querySelector<HTMLElement>(`[data-language="${next}"]`)?.focus());
+  }
+
+  async function chooseDpi(dpi: LabelDpi): Promise<void> {
+    if (dpi === settings.labelDpi) return;
+    dpiError = null;
+    try {
+      await onChange({ labelDpi: dpi });
+    } catch (error) {
+      dpiError = `${t.saveFailed}: ${errorText(error)}`;
+    }
+  }
+
+  function onDpiKey(event: KeyboardEvent): void {
+    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const next = LABEL_DPIS[(LABEL_DPIS.indexOf(settings.labelDpi) + step + LABEL_DPIS.length) % LABEL_DPIS.length];
+    void chooseDpi(next);
+    const group = event.currentTarget as HTMLElement;
+    queueMicrotask(() => group.querySelector<HTMLElement>(`[data-dpi="${next}"]`)?.focus());
+  }
+
+  type SizeKey = "width" | "height" | "gap";
+  const SIZE_FIELDS: { key: SizeKey; setting: "labelWidthMm" | "labelHeightMm" | "labelGapMm" }[] = [
+    { key: "width", setting: "labelWidthMm" },
+    { key: "height", setting: "labelHeightMm" },
+    { key: "gap", setting: "labelGapMm" },
+  ];
+  let sizeDrafts = $state<Record<SizeKey, string>>({ width: "", height: "", gap: "" });
+  let sizeFocused = $state<SizeKey | null>(null);
+  let sizeError = $state<string | null>(null);
+
+  function sizeValue(key: SizeKey): number {
+    const draft = sizeDrafts[key];
+    return /^\s*\d{1,3}\s*$/.test(draft) ? Number(draft) : NaN;
+  }
+  function sizeValid(key: SizeKey): boolean {
+    const value = sizeValue(key);
+    const { min, max } = LABEL_LIMITS[key];
+    return Number.isInteger(value) && value >= min && value <= max;
+  }
+
+  // Follow outside changes while a field is idle.
+  $effect(() => {
+    const current = { width: settings.labelWidthMm, height: settings.labelHeightMm, gap: settings.labelGapMm };
+    for (const { key } of SIZE_FIELDS) {
+      if (sizeFocused !== key) sizeDrafts[key] = String(current[key]);
+    }
+  });
+
+  async function applySize(key: SizeKey, setting: "labelWidthMm" | "labelHeightMm" | "labelGapMm"): Promise<void> {
+    if (!sizeValid(key)) return;
+    const value = sizeValue(key);
+    sizeDrafts[key] = String(value);
+    if (value === settings[setting]) return;
+    sizeError = null;
+    try {
+      await onChange({ [setting]: value });
+    } catch (error) {
+      sizeError = `${t.saveFailed}: ${errorText(error)}`;
+    }
+  }
+
+  function onSizeKey(event: KeyboardEvent, key: SizeKey, setting: "labelWidthMm" | "labelHeightMm" | "labelGapMm"): void {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      void applySize(key, setting);
+    } else if (event.key === "Escape" && sizeDrafts[key].trim() !== String(settings[setting])) {
+      event.preventDefault();
+      event.stopPropagation();
+      sizeDrafts[key] = String(settings[setting]);
+    }
+  }
+
+  const invalidSize = $derived(SIZE_FIELDS.find(({ key }) => sizeDrafts[key].trim() !== "" && !sizeValid(key))?.key ?? null);
+  const sizeMessage = $derived(
+    sizeError ?? (invalidSize ? t.labelInvalid(LABEL_LIMITS[invalidSize].min, LABEL_LIMITS[invalidSize].max) : null),
+  );
+  const sizeLabels = $derived({ width: t.labelWidth, height: t.labelHeight, gap: t.labelGap });
+
+  /** The preview follows valid drafts as they are typed. */
+  const previewSize = $derived({
+    width: sizeValid("width") ? sizeValue("width") : settings.labelWidthMm,
+    height: sizeValid("height") ? sizeValue("height") : settings.labelHeightMm,
+    gap: sizeValid("gap") ? sizeValue("gap") : settings.labelGapMm,
+  });
+
   function resetDrafts(): void {
+    languageError = null;
+    dpiError = null;
+    sizeError = null;
     portDraft = String(settings.port);
     portError = null;
     confirming = false;
@@ -560,6 +684,37 @@
             <section class="section" aria-labelledby="settings-printer">
               <h3 class="section-title caps-label" id="settings-printer">{t.printer}</h3>
 
+              <div class="field">
+                <span class="field-label" id="settings-language-label">{t.language}</span>
+                <div class="choices" role="radiogroup" aria-labelledby="settings-language-label" aria-describedby="settings-language-hint" tabindex="-1" onkeydown={onLanguageKey}>
+                  {#each PRINTER_LANGUAGES as language (language)}
+                    <button
+                      type="button"
+                      role="radio"
+                      class="choice"
+                      data-language={language}
+                      aria-checked={settings.language === language}
+                      tabindex={settings.language === language ? 0 : -1}
+                      onclick={() => chooseLanguage(language)}
+                    >
+                      <span class="choice-icon"><Icon name={language === "escpos" ? "receipt" : "label"} size={16} /></span>
+                      <span class="choice-text">
+                        <span class="choice-title">{t.languages[language].title}</span>
+                        <span class="choice-hint">{t.languages[language].hint}</span>
+                      </span>
+                      <span class="radio" aria-hidden="true"></span>
+                    </button>
+                  {/each}
+                </div>
+                {#if languageError}
+                  <p class="field-error" role="alert"><Icon name="alert" size={12} />{languageError}</p>
+                {/if}
+                <p class="hint" id="settings-language-hint">{t.languageHint}</p>
+              </div>
+
+              {#key settings.language}
+              <div class="printer-fields" in:fade={{ duration: duration("base") }}>
+              {#if settings.language === "escpos"}
               <div class="field inline">
                 <div class="field-text">
                   <span class="field-label" id="settings-paper-label">{t.paper}</span>
@@ -600,6 +755,84 @@
                 {/if}
                 <p class="hint" id="settings-codepage-hint">{t.codePageHint}</p>
               </div>
+              {:else}
+              <div class="field inline">
+                <div class="field-text">
+                  <span class="field-label" id="settings-dpi-label">{t.labelDpi}</span>
+                  <p class="hint">{t.labelDpiHint}</p>
+                </div>
+                <div class="segmented" role="radiogroup" aria-labelledby="settings-dpi-label" tabindex="-1" onkeydown={onDpiKey}>
+                  <span class="thumb" style:translate={settings.labelDpi === 300 ? "100% 0" : "0 0"} aria-hidden="true"></span>
+                  {#each LABEL_DPIS as option (option)}
+                    <button
+                      type="button"
+                      role="radio"
+                      data-dpi={option}
+                      aria-checked={settings.labelDpi === option}
+                      tabindex={settings.labelDpi === option ? 0 : -1}
+                      onclick={() => chooseDpi(option)}
+                    >
+                      {t.dpiNames[String(option)]}
+                    </button>
+                  {/each}
+                </div>
+              </div>
+              {#if dpiError}
+                <p class="field-error" role="alert"><Icon name="alert" size={12} />{dpiError}</p>
+              {/if}
+
+              <div class="field">
+                <span class="field-label" id="settings-size-label">{t.labelSize}</span>
+                <div class="size-row">
+                  <div class="size-main">
+                    <div class="size-inputs" role="group" aria-labelledby="settings-size-label" aria-describedby="settings-size-hint">
+                      {#each SIZE_FIELDS as field (field.key)}
+                        {@const invalid = sizeDrafts[field.key].trim() !== "" && !sizeValid(field.key)}
+                        <label class="size-field">
+                          <span class="size-name">{sizeLabels[field.key]}</span>
+                          <span class="size-box" class:invalid>
+                            <input
+                              class="size-input"
+                              aria-label="{sizeLabels[field.key]} ({t.mm})"
+                              type="text"
+                              inputmode="numeric"
+                              autocomplete="off"
+                              spellcheck="false"
+                              maxlength="3"
+                              aria-invalid={invalid}
+                              bind:value={sizeDrafts[field.key]}
+                              onfocus={() => (sizeFocused = field.key)}
+                              onblur={() => {
+                                sizeFocused = null;
+                                void applySize(field.key, field.setting);
+                              }}
+                              onkeydown={(event) => onSizeKey(event, field.key, field.setting)}
+                              oninput={() => (sizeError = null)}
+                            />
+                            <span class="size-unit" aria-hidden="true">{t.mm}</span>
+                          </span>
+                          <span class="size-range">{LABEL_LIMITS[field.key].min}–{LABEL_LIMITS[field.key].max}</span>
+                        </label>
+                      {/each}
+                    </div>
+                  {#if sizeMessage}
+                    <p class="field-error" role="alert" transition:fade={{ duration: duration("fast") }}>
+                      <Icon name="alert" size={12} />{sizeMessage}
+                    </p>
+                  {/if}
+                    <p class="hint" id="settings-size-hint">{t.labelSizeHint}</p>
+                  </div>
+                  <LabelProfilePreview
+                    widthMm={previewSize.width}
+                    heightMm={previewSize.height}
+                    gapMm={previewSize.gap}
+                    dpi={settings.labelDpi}
+                  />
+                </div>
+              </div>
+              {/if}
+              </div>
+              {/key}
             </section>
           {/if}
         </div>
@@ -721,7 +954,7 @@
   .field ~ .field {
     margin-top: var(--space-5);
   }
-  .section > .field-error {
+  .printer-fields > .field-error {
     margin-top: var(--space-1-5);
   }
   .field.inline {
@@ -1042,6 +1275,87 @@
   }
   .segmented button:focus-visible {
     outline-offset: 0;
+  }
+
+  /* Printer type and label profile --------------------------------------------- */
+  .printer-fields {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--space-5);
+  }
+  .size-row {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+  .size-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .size-inputs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .size-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  .size-name {
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+  }
+  .size-box {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 var(--space-2) 0 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-sunken);
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .size-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .size-box.invalid {
+    border-color: var(--text-secondary);
+  }
+  .size-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 var(--space-1) 0 var(--space-2-5, 10px);
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: var(--text-md);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .size-input:focus {
+    outline: none;
+  }
+  .size-unit {
+    color: var(--text-tertiary);
+    font-size: var(--text-xs);
+  }
+  .size-range {
+    color: var(--text-tertiary);
+    font-size: var(--text-2xs);
+    font-variant-numeric: tabular-nums;
   }
 
   /* Code page ---------------------------------------------------------------- */

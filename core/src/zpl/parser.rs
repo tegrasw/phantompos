@@ -174,6 +174,11 @@ impl ZplParser {
         self.item.len()
     }
 
+    /// Bytes fed so far (the stream offset of the next byte).
+    pub fn bytes_consumed(&self) -> u64 {
+        self.position
+    }
+
     /// Parses more bytes; returns the items completed by them.
     pub fn feed(&mut self, bytes: &[u8]) -> Vec<ZplDecoded> {
         let mut out = Vec::new();

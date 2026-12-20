@@ -287,12 +287,13 @@ As chaves do painel de estado são as mesmas, com os nomes da linguagem: no modo
 | Estado | Impressão | Resposta ao `~HS` (ZPL) |
 | --- | --- | --- |
 | Normal | Imprime | Campos de erro zerados |
-| Sem etiqueta | Dados no log, nada impresso | Indicador de papel acabado (texto 1) |
-| Cabeça aberta | Dados no log, nada impresso | Indicador de cabeça levantada (texto 2) |
+| Sem etiqueta | Dados no log, nada impresso | Nenhuma |
+| Cabeça aberta | Dados no log, nada impresso | Nenhuma |
 | Pausada | Dados no log, nada impresso | Indicador de pausa (texto 1) |
 
 - A resposta ao `~HS` tem os três textos do guia da Zebra, cada um entre `STX` e `ETX CR LF`. Os campos que o PhantomPOS não simula vão com os valores de uma impressora parada e pronta, documentados no `core`.
-- Antes de implementar, confirmar no guia se a impressora responde ao `~HS` sem etiqueta ou com a cabeça aberta; o comportamento escolhido fica documentado no código.
+- Sem etiqueta e com a cabeça aberta não há resposta: o guia diz que a impressora não responde ao `~HS` com a mídia acabada, o ribbon acabado, a cabeça aberta, o rebobinador cheio ou a cabeça superaquecida. O sistema só percebe o tempo esgotado. Por isso os indicadores de papel acabado (texto 1) e de cabeça levantada (texto 2) ficam sempre zerados. Decidido em 20/12/2026, na etapa 8.
+- Com um formato aberto (entre `^XA` e `^XZ`), o texto 1 marca o formato parcial e traz o comprimento da etiqueta em curso. O `~HS` é atendido mesmo em estado de erro, como as consultas de status do ESC/POS.
 - A PPLB não tem consulta de status nesta especificação: os estados só impedem a impressão.
 
 **Desenho e exportação**

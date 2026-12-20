@@ -482,7 +482,7 @@
           "y": 200
         }
       ],
-      "height": 399,
+      "height": 400,
       "notes": [
         {
           "detail": "^GF",
@@ -505,7 +505,7 @@
           "kind": "rotated"
         }
       ],
-      "width": 799
+      "width": 800
     }
   ]
 }

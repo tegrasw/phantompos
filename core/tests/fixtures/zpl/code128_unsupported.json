@@ -403,7 +403,7 @@
       "copies": 1,
       "dpi": 203,
       "elements": [],
-      "height": 399,
+      "height": 400,
       "notes": [
         {
           "detail": "0012345678",
@@ -426,7 +426,7 @@
           "kind": "rotated"
         }
       ],
-      "width": 799
+      "width": 800
     }
   ]
 }

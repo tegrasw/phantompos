@@ -8,6 +8,7 @@
   import { formatBytes, formatClock, formatCount } from "../format";
   import { i18n } from "../i18n";
   import { duration } from "../motion";
+  import { printerMode } from "../printerMode.svelte";
   import { loopbackAddress, type EndpointStatus, type ListenerControls } from "../status";
   import CopyButton from "./CopyButton.svelte";
   import Icon from "./Icon.svelte";
@@ -57,6 +58,7 @@
   const body = $derived.by(() => {
     switch (status.kind) {
       case "listening":
+        if (printerMode.labels) return status.addresses.length > 1 ? t.readyBodyLabelNetwork : t.readyBodyLabel;
         return status.addresses.length > 1 ? t.readyBodyNetwork : t.readyBody;
       case "stopped":
         return t.stoppedBody;
@@ -136,7 +138,7 @@
             {/each}
           </div>
           {#if status.kind === "listening"}
-            {@const command = t.testCommand(reach.host, reach.port)}
+            {@const command = (printerMode.labels ? t.testCommandLabel : t.testCommand)(reach.host, reach.port)}
             <div class="field">
               <span class="field-label"><Icon name="terminal" size={13} />{t.testLabel}</span>
               <div class="field-row command">

@@ -15,7 +15,7 @@
 // of socket reads and the time range. Notices share the cap with receipts
 // (they are rare once coalesced) and are cleared with the roll.
 
-import type { PrintSuppressed, Receipt, ReceiptCompleted, ReceiptUpdated } from "./backend";
+import type { PrinterLanguage, PrintSuppressed, Receipt, ReceiptCompleted, ReceiptUpdated } from "./backend";
 
 /** Entries (completed receipts and notices) kept; the oldest go beyond this. */
 export const MAX_RECEIPTS = 200;
@@ -40,6 +40,8 @@ export interface SuppressedNotice {
   key: number;
   connectionId: number;
   peer: string;
+  /** Names the state: "paper out" on a receipt printer, "no labels" on a label printer. */
+  language: PrinterLanguage;
   reason: string;
   bytes: number;
   /** Socket reads coalesced into this notice. */
@@ -139,6 +141,7 @@ export class Roll {
             key: this.#nextKey++,
             connectionId,
             peer,
+            language: event.payload.language ?? "escpos",
             reason,
             bytes,
             reads: 1,

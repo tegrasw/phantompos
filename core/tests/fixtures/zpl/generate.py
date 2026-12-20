@@ -158,6 +158,13 @@ fx["unknown_and_unsupported"] = (
     b"^XZ"
 )
 fx["host_status"] = b"~HS"
+# ~HS in every state; a label in between is printed only in the normal state.
+status_stream = b"~HS^XA^LL240^FO10,10^ADN^FDin a format^FS~HS^XZ~HS"
+fx["host_status_states"] = status_stream
+fx["host_status_states.offline"] = status_stream
+fx["host_status_states.paperOut"] = status_stream
+fx["host_status_states.coverOpen"] = status_stream
+fx["host_status_states.coverOpen+offline+paperOut"] = status_stream
 fx["two_labels"] = b"^XA^FO10,10^ADN^FDfirst^FS^XZ^XA^FO10,10^ADN^FDsecond^FS^XZ"
 fx["test_label_100x50"] = (
     "^XA^CI28^PW800^LL400^LH0,0"

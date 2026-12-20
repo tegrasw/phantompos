@@ -20,7 +20,7 @@
 // rows. They count as rows for retention but not as received commands or
 // bytes; the statistics count them separately.
 
-import type { CommandsReceived, DecodedCommand, StatusSent } from "./backend";
+import type { CommandsReceived, DecodedCommand, PrinterLanguage, StatusSent } from "./backend";
 import {
   commandLabel,
   commandSummary,
@@ -34,6 +34,7 @@ import {
   type DisplayParam,
   type TextSegment,
 } from "./escpos";
+import { zplMnemonic } from "./zpl";
 
 export const MAX_ROWS = 5000;
 export const MAX_BYTES = 2 * 1024 * 1024;
@@ -144,7 +145,7 @@ export function hexLines(bytes: readonly number[], limit = bytes.length): string
   return lines;
 }
 
-function toRow(decoded: DecodedCommand, key: number, enter: boolean): LogRow {
+function toRow(decoded: DecodedCommand, key: number, enter: boolean, language: PrinterLanguage = "escpos"): LogRow {
   const all = decoded.bytes;
   const bytes = all.length > HEX_RETAINED_BYTES ? all.slice(0, HEX_RETAINED_BYTES) : all;
   const base: RowBase = {
@@ -154,7 +155,7 @@ function toRow(decoded: DecodedCommand, key: number, enter: boolean): LogRow {
     byteLength: all.length,
     hexPreview: hexLines(bytes, HEX_PREVIEW_BYTES),
     hiddenBytes: Math.max(0, all.length - HEX_PREVIEW_BYTES),
-    mnemonic: mnemonic(bytes),
+    mnemonic: language === "zpl" ? zplMnemonic(bytes) : mnemonic(bytes),
     enter,
   };
   const command = decoded.command;
@@ -294,7 +295,7 @@ export class CommandLog {
       const batch = item.kind === "commands" ? item.batch : item.sent;
       if (item.kind === "commands") {
         for (const decoded of item.batch.commands) {
-          const row = toRow(decoded, this.#nextKey++, enter);
+          const row = toRow(decoded, this.#nextKey++, enter, item.batch.language);
           rows.push(row);
           batchBytes += row.byteLength;
           batchRetained += row.bytes.length;

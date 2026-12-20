@@ -318,6 +318,11 @@ impl LabelBuilder {
         self.open
     }
 
+    /// Length of the next label in dots: the last `^LL`, or the profile's.
+    pub fn label_length(&self) -> u32 {
+        self.label_length.unwrap_or(self.config.height).max(1)
+    }
+
     /// Every command of a batch; the labels printed, in order.
     pub fn apply_all(&mut self, batch: &[ZplDecoded]) -> Vec<Label> {
         batch

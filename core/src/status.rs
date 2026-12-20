@@ -165,6 +165,10 @@ pub enum StatusFlag {
     PaperNearEnd,
     /// `DLE DC4 8`: the receive and print buffers were cleared.
     BuffersCleared,
+    /// ZPL `~HS`: the pause flag is set (the printer is paused).
+    Paused,
+    /// ZPL `~HS`: a format is in progress (`^XA` without its `^XZ`).
+    PartialFormat,
 }
 
 /// Bytes the printer sends back, with what they report.

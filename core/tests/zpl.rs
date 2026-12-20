@@ -1,10 +1,13 @@
 //! ZPL golden fixtures, fragmentation and robustness.
 //!
 //! Every `tests/fixtures/zpl/<name>.zpl` must match `<name>.json`:
-//! `{ "dpi", "commands", "labels" }`, plus `"incomplete"` when the stream
-//! leaves a format open. A `300dpi` tag in the name (`name.300dpi.zpl`)
-//! renders at 300 dpi; anything else at 203 dpi. The label profile is the
-//! default 100 x 50 mm. Run with `UPDATE_FIXTURES=1` to (re)write the JSON
+//! `{ "dpi", "commands", "labels" }`, plus `"status"` (when not the normal
+//! state), `"incomplete"` (a format left open), `"replies"` and
+//! `"suppressed"` when they are not empty. Every stream runs through a
+//! `ZplSession`. A `300dpi` tag in the name (`name.300dpi.zpl`) renders at
+//! 300 dpi, anything else at 203 dpi; a tag of `paperOut`, `coverOpen`
+//! and/or `offline` joined by `+` runs the stream in that state. The label
+//! profile is the default 100 x 50 mm. Run with `UPDATE_FIXTURES=1` to (re)write the JSON
 //! after reviewing the change (`tests/fixtures/README.md`).
 
 mod common;
@@ -13,8 +16,11 @@ use std::path::{Path, PathBuf};
 
 use common::Rng;
 use phantompos_core::zpl::{
-    Dpi, LabelBuilder, LabelConfig, MAX_PARAMS, ZplDecoded, ZplParser, ZplRender, render_zpl,
+    Dpi, IncompleteFormat, Label, LabelConfig, MAX_PARAMS, ZplDecoded, ZplEvent, ZplOutput,
+    ZplSession, parse_zpl, render_zpl,
 };
+use phantompos_core::{PrinterStatus, Reply, StatusReply, SuppressReason};
+use serde::Serialize;
 use serde_json::{Value, json};
 
 fn zpl_dir() -> PathBuf {
@@ -31,52 +37,95 @@ fn zpl_fixtures() -> Vec<PathBuf> {
     paths
 }
 
-fn config_for(path: &Path) -> LabelConfig {
+fn config_for(path: &Path) -> (LabelConfig, PrinterStatus) {
     let stem = path
         .file_stem()
         .and_then(|s| s.to_str())
         .unwrap_or_default();
     let mut dpi = Dpi::Dpi203;
+    let mut status = PrinterStatus::default();
     for tag in stem.split('.').skip(1) {
-        match tag {
-            "300dpi" => dpi = Dpi::Dpi300,
-            other => panic!("{}: unknown fixture tag {other:?}", path.display()),
+        if tag == "300dpi" {
+            dpi = Dpi::Dpi300;
+            continue;
+        }
+        for name in tag.split('+') {
+            match name {
+                "paperOut" => status.paper_out = true,
+                "coverOpen" => status.cover_open = true,
+                "offline" => status.offline = true,
+                other => panic!("{}: unknown fixture tag {other:?}", path.display()),
+            }
         }
     }
-    LabelConfig::from_mm(dpi, 100, 50)
+    (LabelConfig::from_mm(dpi, 100, 50), status)
 }
 
-/// Feeds `input` in chunks (lengths from `chunks`), as the backend does per
-/// socket read, building labels as commands arrive.
+/// A reply as recorded in the fixture JSON.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+struct RecordedReply {
+    request: String,
+    #[serde(flatten)]
+    reply: StatusReply,
+}
+
+/// Everything a stream produced through a [`ZplSession`].
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+struct Run {
+    commands: Vec<ZplDecoded>,
+    labels: Vec<Label>,
+    label_ends: Vec<u64>,
+    replies: Vec<RecordedReply>,
+    suppressed: Option<(SuppressReason, u64)>,
+    incomplete: Option<IncompleteFormat>,
+}
+
+impl Run {
+    fn record(&mut self, out: ZplOutput) {
+        for event in out.events {
+            match event {
+                ZplEvent::LabelCompleted { label, end } => {
+                    self.labels.push(label);
+                    self.label_ends.push(end);
+                }
+                ZplEvent::Reply(Reply { request, reply }) => {
+                    self.replies.push(RecordedReply { request, reply });
+                }
+                ZplEvent::FormatIncomplete(incomplete) => self.incomplete = Some(incomplete),
+            }
+        }
+        if let Some(s) = out.suppressed {
+            let bytes = self.suppressed.map_or(0, |(_, b)| b) + s.bytes;
+            self.suppressed = Some((s.reason, bytes));
+        }
+        self.commands.extend(out.commands);
+    }
+}
+
+/// Feeds `input` in chunks (lengths from `chunks`) to a [`ZplSession`] in
+/// state `status`, as the backend does per socket read.
 fn run_chunked(
     input: &[u8],
     chunks: &mut dyn FnMut() -> usize,
     config: LabelConfig,
-) -> (Vec<ZplDecoded>, ZplRender) {
-    let mut parser = ZplParser::new();
-    let mut builder = LabelBuilder::new(config);
-    let mut commands = Vec::new();
-    let mut render = ZplRender::default();
+    status: PrinterStatus,
+) -> Run {
+    let mut session = ZplSession::new(config, status);
+    let mut run = Run::default();
     let mut rest = input;
     while !rest.is_empty() {
         let len = chunks().clamp(1, rest.len());
         let (chunk, tail) = rest.split_at(len);
-        let batch = parser.feed(chunk);
-        render.labels.extend(builder.apply_all(&batch));
-        commands.extend(batch);
+        run.record(session.feed(chunk, status));
         rest = tail;
     }
-    let batch = parser.finish();
-    render.labels.extend(builder.apply_all(&batch));
-    commands.extend(batch);
-    render.incomplete = builder.finish();
-    (commands, render)
+    run.record(session.finish(status));
+    run
 }
 
-fn run_whole(input: &[u8], config: LabelConfig) -> (Vec<ZplDecoded>, ZplRender) {
-    let commands = phantompos_core::zpl::parse_zpl(input);
-    let render = render_zpl(&commands, config);
-    (commands, render)
+fn run_whole(input: &[u8], config: LabelConfig, status: PrinterStatus) -> Run {
+    let len = input.len().max(1);
+    run_chunked(input, &mut || len, config, status)
 }
 
 #[test]
@@ -87,15 +136,28 @@ fn zpl_fixtures_match_expected_json() {
     let mut failures = Vec::new();
     for path in &fixtures {
         let input = std::fs::read(path).expect("fixture is readable");
-        let config = config_for(path);
-        let (commands, render) = run_whole(&input, config);
-        let mut actual = json!({
-            "dpi": config.dpi,
-            "commands": commands,
-            "labels": render.labels,
-        });
-        if let Some(incomplete) = render.incomplete {
+        let (config, status) = config_for(path);
+        let run = run_whole(&input, config, status);
+        if status == PrinterStatus::default() {
+            // The one-call API gives the same labels.
+            let render = render_zpl(&parse_zpl(&input), config);
+            assert_eq!(render.labels, run.labels, "{}", path.display());
+            assert_eq!(render.incomplete, run.incomplete, "{}", path.display());
+        }
+        let mut actual = json!({ "dpi": config.dpi });
+        if status != PrinterStatus::default() {
+            actual["status"] = json!(status);
+        }
+        actual["commands"] = json!(run.commands);
+        actual["labels"] = json!(run.labels);
+        if let Some(incomplete) = run.incomplete {
             actual["incomplete"] = json!(incomplete);
+        }
+        if !run.replies.is_empty() {
+            actual["replies"] = json!(run.replies);
+        }
+        if let Some((reason, bytes)) = run.suppressed {
+            actual["suppressed"] = json!({ "reason": reason, "bytes": bytes });
         }
         let json_path = path.with_extension("json");
         if update {
@@ -123,6 +185,24 @@ fn zpl_fixtures_match_expected_json() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+/// Each label's byte range, replayed alone, prints the same label when it
+/// does not depend on state from an earlier format.
+#[test]
+fn label_ranges_replay_their_label() {
+    let path = zpl_dir().join("two_labels.zpl");
+    let input = std::fs::read(&path).expect("fixture is readable");
+    let (config, status) = config_for(&path);
+    let run = run_whole(&input, config, status);
+    let mut start = 0usize;
+    for (label, end) in run.labels.iter().zip(&run.label_ends) {
+        let end = usize::try_from(*end).expect("small");
+        let range = input.get(start..end).expect("in range");
+        let replay = run_whole(range, config, status);
+        assert_eq!(replay.labels, vec![label.clone()]);
+        start = end;
+    }
+}
+
 #[test]
 fn every_zpl_json_has_a_zpl() {
     for entry in std::fs::read_dir(zpl_dir()).expect("directory is readable") {
@@ -141,14 +221,14 @@ fn every_zpl_json_has_a_zpl() {
 fn zpl_fixtures_are_independent_of_fragmentation() {
     for path in zpl_fixtures() {
         let input = std::fs::read(&path).expect("fixture is readable");
-        let config = config_for(&path);
-        let whole = run_whole(&input, config);
+        let (config, status) = config_for(&path);
+        let whole = run_whole(&input, config, status);
         for size in [1usize, 2, 3, 5, 7, 64] {
-            let chunked = run_chunked(&input, &mut || size, config);
+            let chunked = run_chunked(&input, &mut || size, config, status);
             assert_eq!(whole, chunked, "{}: chunks of {size}", path.display());
         }
         let mut rng = Rng::new(input.len() as u64 + 11);
-        let random = run_chunked(&input, &mut || 1 + rng.below(16), config);
+        let random = run_chunked(&input, &mut || 1 + rng.below(16), config, status);
         assert_eq!(whole, random, "{}: random chunks", path.display());
     }
 }
@@ -235,20 +315,24 @@ fn random_input_never_panics_and_is_lossless() {
         } else {
             LabelConfig::from_mm(Dpi::Dpi300, 50, 30)
         };
-        let whole = run_whole(&input, config);
+        let status = PrinterStatus {
+            offline: i % 5 == 0,
+            ..PrinterStatus::default()
+        };
+        let whole = run_whole(&input, config, status);
         let joined: Vec<u8> = whole
-            .0
+            .commands
             .iter()
             .flat_map(|d| d.bytes.iter().copied())
             .collect();
         assert_eq!(joined, input, "bytes lost or duplicated");
         let mut offset = 0u64;
-        for item in &whole.0 {
+        for item in &whole.commands {
             assert_eq!(item.offset, offset);
             assert!(item.bytes.len() <= MAX_PARAMS + 4);
             offset += item.bytes.len() as u64;
         }
-        let split = run_chunked(&input, &mut || 1 + rng.below(9), config);
+        let split = run_chunked(&input, &mut || 1 + rng.below(9), config, status);
         assert_eq!(whole, split);
     }
 }

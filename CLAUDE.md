@@ -3,7 +3,7 @@
 Virtual ESC/POS thermal printer: a Tauri 2 desktop app that listens on TCP 9100,
 parses ESC/POS and draws the receipt. `SPEC.md` (Portuguese) is the source of
 truth; work proceeds one stage at a time ("Etapas e critérios de aceite").
-Current stage: **6 (settings and export) done**. All six stages are implemented; macOS signing and notarization are set up and verified (tag `v0.1.0-test.3`). The maintainer ran the test with real POS receipts and made the repository public on 2026-11-18, and version **0.1.0 was released on 2026-11-19** (tag `v0.1.0`, installers on GitHub Releases). On 2026-12-20 the owner approved stages 7 to 10 (label printers: ZPL, then PPLB; section "Etiquetas: ZPL e PPLB" in the SPEC). **Stage 7 (ZPL core) is done** (module `core/src/zpl/`, fixtures in `core/tests/fixtures/zpl/`); the app does not use it yet. Next: **stage 8 (printer language and label status)**. Work outside the SPEC still needs a plan approved by the owner first.
+Current stage: **6 (settings and export) done**. All six stages are implemented; macOS signing and notarization are set up and verified (tag `v0.1.0-test.3`). The maintainer ran the test with real POS receipts and made the repository public on 2026-11-18, and version **0.1.0 was released on 2026-11-19** (tag `v0.1.0`, installers on GitHub Releases). On 2026-12-20 the owner approved stages 7 to 10 (label printers: ZPL, then PPLB; section "Etiquetas: ZPL e PPLB" in the SPEC). **Stage 7 (ZPL core) is done** (module `core/src/zpl/`, fixtures in `core/tests/fixtures/zpl/`). **Stage 8 (printer language and label status) is done**: a ZPL connection logs its commands, answers `~HS` and emits `label:completed`, but the UI does not draw labels yet. Next: **stage 9 (labels on screen)**. Work outside the SPEC still needs a plan approved by the owner first.
 
 ## Layout
 
@@ -54,7 +54,7 @@ UPDATE_FIXTURES=1 cargo test -p phantompos-core --test zpl
 node scripts/generate-licenses.mjs
 
 # UI with mock data in a plain browser (dev only, from app/)
-pnpm dev   # then open http://localhost:1420/?demo (also ?demo=gallery, cap, status, portinuse, network, noaddr, tall)
+pnpm dev   # then open http://localhost:1420/?demo (also ?demo=gallery, cap, status, zpl, portinuse, network, noaddr, tall)
 ```
 
 `app/dist` must exist before a release compile of the app crate
@@ -91,17 +91,18 @@ All payloads are camelCase JSON. Names are declared once on each side:
 | Kind | Name | Payload |
 | --- | --- | --- |
 | Event | `listener:status` | `{ state: "listening" \| "error" \| "stopped", address, port, addresses: string[], message?, code?: "portInUse" \| "permissionDenied" \| "other", suggestedPort? }`. `address` is the bind address; `addresses` is what to show (`127.0.0.1` in local mode, every non-loopback, non-link-local IPv4 in network mode, possibly empty). `suggestedPort` only on `portInUse`. |
-| Event | `settings:changed` | Full `Settings = { port, networkMode: "local" \| "network", paper: "58mm" \| "80mm", defaultCodePage: "cp437" \| "cp850" \| "cp860" \| "cp858" \| "windows1252" }`. |
+| Event | `settings:changed` | Full `Settings = { port, networkMode: "local" \| "network", paper: "58mm" \| "80mm", defaultCodePage: "cp437" \| "cp850" \| "cp860" \| "cp858" \| "windows1252", language: "escpos" \| "zpl", labelDpi: 203 \| 300, labelWidthMm: 25-104, labelHeightMm: 15-300, labelGapMm: 0-10 }`. |
 | Event | `connection:changed` | `{ active: number, peers: string[] }` |
-| Event | `commands:received` | `{ connectionId: number, peer: string, commands: DecodedCommand[] }`, never empty. `DecodedCommand = { offset, bytes: number[], command: { type, ...params } }`; `offset` counts from the start of the connection stream. Variants and fields: `core/README.md`. Pending text and incomplete sequences are flushed on disconnect, before `connection:changed`. |
+| Event | `commands:received` | `{ connectionId: number, peer: string, language: "escpos" \| "zpl", commands: DecodedCommand[] }`, never empty; ZPL items have the same shape with their own variants. `DecodedCommand = { offset, bytes: number[], command: { type, ...params } }`; `offset` counts from the start of the connection stream. Variants and fields: `core/README.md`. Pending text and incomplete sequences are flushed on disconnect, before `connection:changed`. |
 | Event | `receipt:updated` | `{ connectionId, peer, receipt: Receipt }`: full snapshot of that connection's in-progress receipt (`cut: null`). Only when something new was printed; throttled per connection to one per 50 ms (the first change is sent at once, a pending snapshot is dropped when its receipt completes). |
 | Event | `receipt:completed` | `{ id, connectionId, peer, receipt: Receipt }`: closed by a cut (`cut: "full" \| "partial"`) or by the end of the connection (`cut: null`). `id` is unique and increasing in closing order. |
+| Event | `label:completed` | `{ id, connectionId, peer, label: Label }` for every `^XZ` (`Label` in `core/README.md`). `id` shares the receipt sequence and the retained raw bytes (from the end of the previous label through its `^XZ`). A format left open at disconnect is not printed. |
 | Event | `drawer:kicked` | `{ connectionId, peer, pin: 2 \| 5, onMs, offMs }`. The drawer stays open until the UI closes it with `set_printer_status`. |
 | Event | `printer:status` | Full `PrinterStatus = { paperOut, coverOpen, offline, drawerOpen }`, only when it changes (UI command or drawer kick). |
 | Event | `status:sent` | `{ connectionId, peer, request, reply: { kind: "realTime" \| "transmit" \| "automatic", bytes, flags } }` for every reply written to a socket. `request` is a mnemonic such as `DLE EOT 1`, `GS r 49` or `ASB`; `flags` are decoded from the bytes (vocabulary in `core/README.md`). |
-| Event | `print:suppressed` | `{ connectionId, peer, reason: "coverOpen" \| "paperOut" \| "offline", bytes }`, at most one per socket read while an error state is active (reason priority in that order). |
+| Event | `print:suppressed` | `{ connectionId, peer, language, reason: "coverOpen" \| "paperOut" \| "offline", bytes }` (the UI names the reason by `language`), at most one per socket read while an error state is active (reason priority in that order). |
 | Command | `get_state` | `{ listener, connections, settings: Settings, status: PrinterStatus }` |
-| Command | `update_settings` | Argument `settings`: a partial `Settings` (invalid values reject). Persists, emits `settings:changed`, and restarts only the listener when `port` or `networkMode` changed. `paper` applies to the next receipt, `defaultCodePage` to the next connection. Returns the full settings. |
+| Command | `update_settings` | Argument `settings`: a partial `Settings` (invalid values reject). Persists, emits `settings:changed`, and restarts only the listener when `port` or `networkMode` changed. `paper` applies to the next receipt, `defaultCodePage` and `language` to the next connection (open connections keep their parser), the label profile to the next label. Returns the full settings. |
 | Command | `retry_listener` | No arguments. Binds again with the current settings; the result arrives as `listener:status`. |
 | Command | `export_receipt` | Arguments `id` (from `receipt:completed`), `format: "png" \| "bin"`, `png?: number[]` (PNG file bytes from the UI renderer). The backend opens the native save dialog and writes the file. Returns `{ saved: true, path }` or `{ saved: false }` on cancel. |
 | Command | `open_link` | Argument `link: "website" \| "repository" \| "issues" \| "license"`: an id, never a URL. Rust maps it to a fixed address (`src/links.rs`) and opens the system browser; the webview has no opener permission. |
@@ -148,12 +149,14 @@ and WebFetch with 403; read it in a real browser).
 
 ## Label language references
 
-Findings to carry into stage 8: the `~HS` page says the printer sends **no
-reply** while media is out or the head is open (also ribbon out, rewinder
-full, head over-temperature), although string 1 has a paper out flag and
-string 2 a head up flag. Decide and document the behaviour before
-implementing the reply. `^LL`, `^LH`, `^PW` and `^CI` persist on a real
-printer until power off; the core keeps them per connection.
+`~HS`: the guide says the printer sends **no reply** while media is out or
+the head is open (also ribbon out, rewinder full, head over-temperature),
+although string 1 has a paper out flag and string 2 a head up flag.
+PhantomPOS follows it (decided in stage 8): "no labels" and "head open" get
+no reply, "paused" sets the pause flag; table in `core/README.md`. Zebra
+heads are exactly 8 and 12 dots/mm, so 100 mm is 800 dots. `^LL`, `^LH`,
+`^PW` and `^CI` persist on a real printer until power off; the core keeps
+them per connection.
 
 - ZPL: Zebra's ZPL programming guide, https://docs.zebra.com/us/en/printers/software/zpl-pg.html
   (`~HS` reply layout, bitmap font A to H sizes, `^CI` tables).
@@ -203,6 +206,12 @@ includes visual design work, not just function.
   with `CompressionStream` (no height limit); the canvas fallback caps at
   16,384 rows. `__APP_VERSION__` comes from `app/package.json`: keep it in sync
   with the Cargo version.
+- Label mode (`printerMode.svelte.ts`, from `settings.language`): the state
+  panel names the switches "No labels", "Head open" and "Paused", hides the
+  drawer and summarises the `~HS` reply; the roll header shows the label
+  profile instead of the paper switch; the idle state shows a ZPL test
+  command. Settings show the printer type, then either paper and code page
+  or resolution, label size (typed in mm) and a drawing of the profile.
 - The roll keeps at most 200 entries (receipts and "not printed" notices;
   consecutive notices of the same connection and reason coalesce).
 - No component or animation libraries; inline SVG icons.
@@ -270,6 +279,10 @@ open design/icon/AppIcon.icon   # edit in Icon Composer
 - Signing happens only in `release.yml`, never in CI.
 
 ## Known limitations (stage 6)
+
+Label stages so far (stage 8): labels are not drawn yet (`label:completed`
+has no UI handler until stage 9); the printer drawing is the receipt
+printer in both modes; `~HS` is the only ZPL status query.
 
 - Commands received before the webview has registered its listeners (the
   first moments after launch) are not shown; there is no backlog replay yet.

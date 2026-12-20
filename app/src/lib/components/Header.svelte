@@ -20,6 +20,7 @@
   import { activeFaults, type ConnectionsStatus, type PrinterStatus } from "../backend";
   import { i18n } from "../i18n";
   import { duration, easeOut } from "../motion";
+  import { faultName } from "../printerMode.svelte";
   import type { EndpointStatus, ListenerControls } from "../status";
   import AppMark from "./AppMark.svelte";
   import CopyButton from "./CopyButton.svelte";
@@ -192,7 +193,7 @@
   {/if}
 
   {#if hasBackend && faults.length > 0}
-    {@const names = p.list(faults.map((f) => p.faults[f]))}
+    {@const names = p.list(faults.map((f) => faultName(f)))}
     <button
       type="button"
       class="fault"
@@ -205,7 +206,7 @@
       <span class="fault-icon" aria-hidden="true"><Icon name="pause" size={10} /></span>
       {#key faults.join()}
         <span class="fault-text" in:fade={{ duration: duration("fast") }}>
-          {t.faultChip(p.faults[faults[0]], faults.length - 1)}
+          {t.faultChip(faultName(faults[0]), faults.length - 1)}
         </span>
       {/key}
     </button>

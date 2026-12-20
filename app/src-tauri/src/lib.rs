@@ -25,6 +25,7 @@ mod events {
     pub const COMMANDS_RECEIVED: &str = "commands:received";
     pub const RECEIPT_UPDATED: &str = "receipt:updated";
     pub const RECEIPT_COMPLETED: &str = "receipt:completed";
+    pub const LABEL_COMPLETED: &str = "label:completed";
     pub const DRAWER_KICKED: &str = "drawer:kicked";
     pub const PRINTER_STATUS: &str = "printer:status";
     pub const STATUS_SENT: &str = "status:sent";
@@ -68,9 +69,15 @@ impl EventSink for AppEventSink {
                 self.0.emit(events::CONNECTION_CHANGED, connections)
             }
             ListenerEvent::Commands(commands) => self.0.emit(events::COMMANDS_RECEIVED, commands),
+            ListenerEvent::ZplCommands(commands) => {
+                self.0.emit(events::COMMANDS_RECEIVED, commands)
+            }
             ListenerEvent::ReceiptUpdated(updated) => self.0.emit(events::RECEIPT_UPDATED, updated),
             ListenerEvent::ReceiptCompleted(completed) => {
                 self.0.emit(events::RECEIPT_COMPLETED, completed)
+            }
+            ListenerEvent::LabelCompleted(completed) => {
+                self.0.emit(events::LABEL_COMPLETED, completed)
             }
             ListenerEvent::DrawerKicked(kicked) => self.0.emit(events::DRAWER_KICKED, kicked),
             ListenerEvent::PrinterStatus(status) => self.0.emit(events::PRINTER_STATUS, status),

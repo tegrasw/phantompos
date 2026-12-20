@@ -30,6 +30,9 @@
 //                    then a client queries the status (DLE EOT 1-4, GS r 1/2)
 //                    and enables ASB, staying connected for a minute so every
 //                    switch change sends an automatic status reply
+//   ?demo=zpl        label printer (ZPL): a test label's commands and a ~HS
+//                    reply (labels are drawn from stage 9); switching a state
+//                    names it as a label printer does
 //   ?demo=tall       one completed receipt 36,000 dots tall (PNG export
 //                    beyond any single-canvas limit)
 //   &paper=58mm      initial paper; &drawer=open  initial drawer state
@@ -578,6 +581,7 @@ export const connectDemo: BackendConnector = (handlers) => {
     paper: params.get("paper") === "58mm" ? "58mm" : "80mm",
     networkMode: scenario === "network" || scenario === "noaddr" ? "network" : "local",
     port: scenario === "denied" ? 80 : 9100,
+    language: scenario === "zpl" ? "zpl" : "escpos",
   };
   /** Ports "taken by another program". */
   const occupied = new Set<number>(scenario === "portinuse" || scenario === "error" ? [9100] : []);
@@ -664,6 +668,79 @@ export const connectDemo: BackendConnector = (handlers) => {
   function setListener(state: ListenerState): void {
     listener = listenerStatus(state);
     if (!disposed) handlers.onListenerStatus(listener);
+  }
+
+  /** A ZPL test label, as a label printer receives it, then a ~HS query. */
+  async function zplLabel(): Promise<void> {
+    if (listener.state !== "listening") return;
+    const { id, peer } = open();
+    const items: [string, DecodedCommand["command"]][] = [
+      ["^XA", { type: "startFormat" }],
+      ["^CI28", { type: "changeEncoding", value: 28, encoding: "utf8" }],
+      ["^PW800", { type: "printWidth", dots: 800 }],
+      ["^LL400", { type: "labelLength", dots: 400 }],
+      ["^LH0,0", { type: "labelHome", x: 0, y: 0 }],
+      ["^FO12,12", { type: "fieldOrigin", x: 12, y: 12, justification: null }],
+      ["^GB776,376,2", { type: "graphicBox", width: 776, height: 376, thickness: 2, color: null, rounding: null }],
+      ["^FS", { type: "fieldSeparator" }],
+      ["^FO24,24", { type: "fieldOrigin", x: 24, y: 24, justification: null }],
+      ["^AFN,52,26", { type: "font", font: "F", orientation: "normal", height: 52, width: 26 }],
+      ["^FDEtiqueta de teste", { type: "fieldData", text: "Etiqueta de teste" }],
+      ["^FS", { type: "fieldSeparator" }],
+      ["^BY2,3,80", { type: "barcodeDefaults", moduleWidth: 2, ratio: "3", height: 80 }],
+      ["^FO200,230", { type: "fieldOrigin", x: 200, y: 230, justification: null }],
+      [
+        "^BCN,,N,N",
+        {
+          type: "code128",
+          orientation: "normal",
+          height: null,
+          interpretationLine: false,
+          interpretationAbove: false,
+          uccCheckDigit: null,
+          mode: null,
+        },
+      ],
+      ["^FDTESTE-0001", { type: "fieldData", text: "TESTE-0001" }],
+      ["^FS", { type: "fieldSeparator" }],
+      ["^PQ1", { type: "printQuantity", quantity: 1 }],
+      ["^XZ", { type: "endFormat" }],
+    ];
+    let offset = 0;
+    const commands: DecodedCommand[] = items.map(([text, command]) => {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      const decoded = { offset, bytes, command };
+      offset += bytes.length;
+      return decoded;
+    });
+    for (let i = 0; i < commands.length && !disposed; i += 5) {
+      handlers.onCommandsReceived({ connectionId: id, peer, language: "zpl", commands: commands.slice(i, i + 5) });
+      await delay(90);
+    }
+    await delay(400);
+    handlers.onCommandsReceived({
+      connectionId: id,
+      peer,
+      language: "zpl",
+      commands: [{ offset, bytes: Array.from(new TextEncoder().encode("~HS")), command: { type: "hostStatus" } }],
+    });
+    if (!printer.paperOut && !printer.coverOpen) {
+      const text =
+        `\x02030,0,${printer.offline ? 1 : 0},0400,000,0,0,0,000,0,0,0\x03\r\n` +
+        "\x02000,0,0,0,0,2,0,0,00000000,1,000\x03\r\n\x021234,0\x03\r\n";
+      handlers.onStatusSent({
+        connectionId: id,
+        peer,
+        request: "~HS",
+        reply: {
+          kind: "realTime",
+          bytes: Array.from(text, (c) => c.charCodeAt(0)),
+          flags: [printer.offline ? "paused" : "online"],
+        },
+      });
+    }
+    await delay(200);
+    close(id);
   }
 
   /** Restarts the listener like the backend: stopped, connections dropped, bind. */
@@ -966,6 +1043,9 @@ export const connectDemo: BackendConnector = (handlers) => {
       } else if (scenario === "status") {
         await delay(300);
         await tour();
+      } else if (scenario === "zpl") {
+        await delay(300);
+        await zplLabel();
       }
     });
   }
@@ -985,6 +1065,18 @@ export const connectDemo: BackendConnector = (handlers) => {
         !["cp437", "cp850", "cp860", "cp858", "windows1252"].includes(patch.defaultCodePage)
       )
         throw `invalid code page: ${String(patch.defaultCodePage)}`;
+      if (patch.language !== undefined && !["escpos", "zpl"].includes(patch.language))
+        throw `invalid language: ${String(patch.language)}`;
+      if (patch.labelDpi !== undefined && ![203, 300].includes(patch.labelDpi)) throw `invalid dpi: ${String(patch.labelDpi)}`;
+      for (const [key, min, max] of [
+        ["labelWidthMm", 25, 104],
+        ["labelHeightMm", 15, 300],
+        ["labelGapMm", 0, 10],
+      ] as const) {
+        const value = patch[key];
+        if (value !== undefined && !(Number.isInteger(value) && value >= min && value <= max))
+          throw `Invalid label ${key}: ${String(value)}`;
+      }
       return applySettings(patch);
     },
     async retryListener(): Promise<void> {

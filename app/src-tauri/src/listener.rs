@@ -52,6 +52,17 @@
 //! receipts and at most [`MAX_RETAINED_BYTES`] in total (oldest evicted
 //! first). A receipt whose bytes exceed [`MAX_RETAINED_BYTES`] is not kept.
 //!
+//! **Languages.** The printer language ([`Settings::language`]) is read
+//! when a connection is accepted and kept for its whole life: ESC/POS
+//! connections own a [`Session`], ZPL ones a [`ZplSession`]. A ZPL
+//! connection emits `commands:received` (with `language: "zpl"`),
+//! `print:suppressed`, `label:completed` and `status:sent` (`~HS`), in the
+//! same order rules; it has no receipt updates, drawer or Automatic Status
+//! Back. Labels share the id sequence and the raw byte store of receipts (a
+//! label owns the bytes from the end of the previous label to its `^XZ`).
+//! The label profile is read on every socket read and applies to the labels
+//! printed from then on; `^PW` and `^LL` in the data still win.
+//!
 //! The listener is independent of Tauri so it can be tested with a plain
 //! channel as the sink. The Tauri glue lives in `lib.rs`.
 
@@ -62,9 +73,11 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
+use phantompos_core::zpl::{Label, ZplDecoded, ZplEvent, ZplOutput, ZplSession};
 use phantompos_core::{
     DecodedCommand, DrawerKick, ParserConfig, PrinterStatus, PrinterStatusPatch, Receipt,
     ReceiptConfig, Reply, Session, SessionEvent, SessionOutput, StatusReply, SuppressReason,
+    Suppressed,
 };
 use serde::Serialize;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -73,7 +86,7 @@ use tokio::sync::{oneshot, watch};
 use tokio::task::{JoinHandle, JoinSet};
 use tokio::time::Instant;
 
-use crate::settings::{Settings, SettingsError, SettingsPatch, SettingsStore};
+use crate::settings::{PrinterLanguage, Settings, SettingsError, SettingsPatch, SettingsStore};
 
 /// Size of the buffer for each socket read; one read produces at most one
 /// `commands:received` event.
@@ -236,15 +249,30 @@ pub struct ConnectionsSnapshot {
 
 /// Payload of the `commands:received` event: the commands completed by one
 /// socket read, or the tail flushed when the connection ends. Never empty.
+/// `C` is the language's command item ([`DecodedCommand`] or
+/// [`ZplDecoded`]; both are `{ offset, bytes, command: { type, ... } }`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct CommandsReceived {
+pub struct CommandsReceived<C = DecodedCommand> {
     /// Unique, increasing id of the connection the commands came from.
     pub connection_id: u64,
     pub peer: String,
+    /// The connection's printer language.
+    pub language: PrinterLanguage,
     /// Serialized by `phantompos-core`; offsets are relative to this
     /// connection's stream.
-    pub commands: Vec<DecodedCommand>,
+    pub commands: Vec<C>,
+}
+
+/// Payload of the `label:completed` event: a label printed by `^XZ`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LabelCompleted {
+    /// Unique and increasing across the app run, shared with receipts.
+    pub id: u64,
+    pub connection_id: u64,
+    pub peer: String,
+    pub label: Label,
 }
 
 /// Payload of the `receipt:updated` event: the receipt in progress on a
@@ -300,6 +328,8 @@ pub struct StatusSent {
 pub struct PrintSuppressed {
     pub connection_id: u64,
     pub peer: String,
+    /// The connection's printer language (the UI names the states by it).
+    pub language: PrinterLanguage,
     /// `coverOpen`, then `paperOut`, then `offline` when several are active.
     pub reason: SuppressReason,
     pub bytes: u64,
@@ -322,8 +352,10 @@ pub enum ListenerEvent {
     Status(ListenerStatus),
     Connections(ConnectionsSnapshot),
     Commands(CommandsReceived),
+    ZplCommands(CommandsReceived<ZplDecoded>),
     ReceiptUpdated(ReceiptUpdated),
     ReceiptCompleted(ReceiptCompleted),
+    LabelCompleted(LabelCompleted),
     DrawerKicked(DrawerKicked),
     PrinterStatus(PrinterStatus),
     StatusSent(StatusSent),
@@ -699,6 +731,28 @@ impl ListenerState {
         }));
     }
 
+    fn complete_label(
+        &self,
+        connection_id: u64,
+        peer: &str,
+        label: Label,
+        raw: Option<Vec<u8>>,
+        sink: &dyn EventSink,
+    ) {
+        let mut inner = self.lock();
+        let id = inner.next_receipt_id;
+        inner.next_receipt_id = id.saturating_add(1);
+        if let Some(raw) = raw {
+            inner.retained.insert(id, raw);
+        }
+        sink.emit(ListenerEvent::LabelCompleted(LabelCompleted {
+            id,
+            connection_id,
+            peer: peer.to_owned(),
+            label,
+        }));
+    }
+
     fn kick_drawer(&self, connection_id: u64, peer: &str, kick: DrawerKick, sink: &dyn EventSink) {
         let mut inner = self.lock();
         sink.emit(ListenerEvent::DrawerKicked(DrawerKicked {
@@ -868,7 +922,7 @@ impl RawBuffer {
 struct Connection {
     id: u64,
     peer: String,
-    session: Session,
+    engine: Engine,
     state: Arc<ListenerState>,
     sink: Arc<dyn EventSink>,
     /// Snapshot waiting for the end of the update interval.
@@ -879,25 +933,38 @@ struct Connection {
     raw: RawBuffer,
 }
 
+/// The connection's interpreter, chosen when it was accepted.
+enum Engine {
+    EscPos(Session),
+    Zpl(ZplSession),
+}
+
 impl Connection {
     fn new(id: u64, peer: String, state: Arc<ListenerState>, sink: Arc<dyn EventSink>) -> Self {
-        // The default code page applies to connections accepted from now
-        // on; the paper is read again on every read (see `feed`).
+        // The language and the default code page apply to connections
+        // accepted from now on; the paper and the label profile are read
+        // again on every read (see `feed`).
         let settings = state.settings();
-        let session = Session::new(
-            ParserConfig {
-                default_code_page: settings.default_code_page,
-            },
-            ReceiptConfig {
-                paper: settings.paper,
-                ..ReceiptConfig::default()
-            },
-            state.printer_status(),
-        );
+        let engine = match settings.language {
+            PrinterLanguage::EscPos => Engine::EscPos(Session::new(
+                ParserConfig {
+                    default_code_page: settings.default_code_page,
+                },
+                ReceiptConfig {
+                    paper: settings.paper,
+                    ..ReceiptConfig::default()
+                },
+                state.printer_status(),
+            )),
+            PrinterLanguage::Zpl => Engine::Zpl(ZplSession::new(
+                settings.label_config(),
+                state.printer_status(),
+            )),
+        };
         Self {
             id,
             peer,
-            session,
+            engine,
             state,
             sink,
             pending_update: None,
@@ -918,18 +985,11 @@ impl Connection {
             self.sink.emit(ListenerEvent::Commands(CommandsReceived {
                 connection_id: self.id,
                 peer: self.peer.clone(),
+                language: PrinterLanguage::EscPos,
                 commands,
             }));
         }
-        if let Some(suppressed) = suppressed {
-            self.sink
-                .emit(ListenerEvent::PrintSuppressed(PrintSuppressed {
-                    connection_id: self.id,
-                    peer: self.peer.clone(),
-                    reason: suppressed.reason,
-                    bytes: suppressed.bytes,
-                }));
-        }
+        self.report_suppressed(suppressed);
         let mut replies = Vec::new();
         for event in events {
             match event {
@@ -955,21 +1015,90 @@ impl Connection {
         replies
     }
 
+    /// Emits a ZPL batch's commands and events, in order, and returns the
+    /// replies to write to the socket.
+    fn process_zpl(&mut self, output: ZplOutput) -> Vec<Reply> {
+        let ZplOutput {
+            commands,
+            events,
+            suppressed,
+        } = output;
+        if !commands.is_empty() {
+            self.sink.emit(ListenerEvent::ZplCommands(CommandsReceived {
+                connection_id: self.id,
+                peer: self.peer.clone(),
+                language: PrinterLanguage::Zpl,
+                commands,
+            }));
+        }
+        self.report_suppressed(suppressed);
+        let mut replies = Vec::new();
+        for event in events {
+            match event {
+                ZplEvent::LabelCompleted { label, end } => {
+                    let raw = self.raw.take(end);
+                    self.state
+                        .complete_label(self.id, &self.peer, label, raw, self.sink.as_ref());
+                }
+                ZplEvent::Reply(reply) => replies.push(reply),
+                // Not printed, as on a real printer; the commands are in the
+                // log.
+                ZplEvent::FormatIncomplete(_) => {}
+            }
+        }
+        replies
+    }
+
+    fn report_suppressed(&self, suppressed: Option<Suppressed>) {
+        if let Some(suppressed) = suppressed {
+            self.sink
+                .emit(ListenerEvent::PrintSuppressed(PrintSuppressed {
+                    connection_id: self.id,
+                    peer: self.peer.clone(),
+                    language: self.language(),
+                    reason: suppressed.reason,
+                    bytes: suppressed.bytes,
+                }));
+        }
+    }
+
     /// Parses one chunk, emits its commands and effects, and returns the
     /// replies to write. The receipt in progress is reported separately by
     /// [`queue_update`](Self::queue_update).
     fn feed(&mut self, chunk: &[u8]) -> Vec<Reply> {
-        // The paper setting is read here; the builder applies it only to
-        // receipts that have not started yet.
-        self.session.set_paper(self.state.settings().paper);
         self.raw.push(chunk);
-        let output = self.session.feed(chunk, self.state.printer_status());
-        self.process(output)
+        let settings = self.state.settings();
+        let status = self.state.printer_status();
+        match &mut self.engine {
+            Engine::EscPos(session) => {
+                // The paper setting is read here; the builder applies it
+                // only to receipts that have not started yet.
+                session.set_paper(settings.paper);
+                let output = session.feed(chunk, status);
+                self.process(output)
+            }
+            Engine::Zpl(session) => {
+                session.set_config(settings.label_config());
+                let output = session.feed(chunk, status);
+                self.process_zpl(output)
+            }
+        }
     }
 
-    /// The shared state changed: the ASB status to send, if any.
+    fn language(&self) -> PrinterLanguage {
+        match self.engine {
+            Engine::EscPos(_) => PrinterLanguage::EscPos,
+            Engine::Zpl(_) => PrinterLanguage::Zpl,
+        }
+    }
+
+    /// The shared state changed: the ASB status to send, if any (ESC/POS
+    /// only).
     fn status_changed(&mut self, status: PrinterStatus) -> Option<Reply> {
-        self.session.status_changed(status)
+        match &mut self.engine {
+            Engine::EscPos(session) => session.status_changed(status),
+            Engine::Zpl(_) => None,
+        }
     }
 
     /// Reports a reply that was written to the socket.
@@ -985,7 +1114,9 @@ impl Connection {
     /// Takes the in-progress receipt if it changed, and sends it now or when
     /// the update interval ends.
     fn queue_update(&mut self, now: Instant) {
-        if let Some(receipt) = self.session.take_update() {
+        if let Engine::EscPos(session) = &mut self.engine
+            && let Some(receipt) = session.take_update()
+        {
             self.pending_update = Some(receipt);
         }
         if self.update_due(now).is_some_and(|due| due <= now) {
@@ -1020,10 +1151,19 @@ impl Connection {
 
 impl Drop for Connection {
     fn drop(&mut self) {
-        let output = self.session.finish(self.state.printer_status());
+        let status = self.state.printer_status();
         // Replies produced now (an ASB catching up with the state) cannot be
         // written any more; they are dropped without a `status:sent`.
-        let _ = self.process(output);
+        let _ = match &mut self.engine {
+            Engine::EscPos(session) => {
+                let output = session.finish(status);
+                self.process(output)
+            }
+            Engine::Zpl(session) => {
+                let output = session.finish(status);
+                self.process_zpl(output)
+            }
+        };
         self.state.remove_connection(self.id, self.sink.as_ref());
     }
 }
@@ -1296,12 +1436,13 @@ mod tests {
         let received = CommandsReceived {
             connection_id: 7,
             peer: "127.0.0.1:54321".into(),
+            language: PrinterLanguage::EscPos,
             commands: parse_default(b"\x1bE\x01Hi\n\x1ba\x09"),
         };
         assert_eq!(
             json(&received),
             concat!(
-                r#"{"connectionId":7,"peer":"127.0.0.1:54321","commands":["#,
+                r#"{"connectionId":7,"peer":"127.0.0.1:54321","language":"escpos","commands":["#,
                 r#"{"offset":0,"bytes":[27,69,1],"command":{"type":"setBold","enabled":true}},"#,
                 r#"{"offset":3,"bytes":[72,105],"command":{"type":"text","text":"Hi"}},"#,
                 r#"{"offset":5,"bytes":[10],"command":{"type":"lineFeed"}},"#,
@@ -1312,13 +1453,13 @@ mod tests {
         let state = ListenerState::new(Settings::default(), None);
         assert_eq!(
             json(&state.snapshot()),
-            r#"{"listener":{"state":"stopped","address":"127.0.0.1","port":9100,"addresses":["127.0.0.1"]},"connections":{"active":0,"peers":[]},"settings":{"port":9100,"networkMode":"local","paper":"80mm","defaultCodePage":"cp437"},"status":{"paperOut":false,"coverOpen":false,"offline":false,"drawerOpen":false}}"#
+            r#"{"listener":{"state":"stopped","address":"127.0.0.1","port":9100,"addresses":["127.0.0.1"]},"connections":{"active":0,"peers":[]},"settings":{"port":9100,"networkMode":"local","paper":"80mm","defaultCodePage":"cp437","language":"escpos","labelDpi":203,"labelWidthMm":100,"labelHeightMm":50,"labelGapMm":3},"status":{"paperOut":false,"coverOpen":false,"offline":false,"drawerOpen":false}}"#
         );
         state.lock().settings.paper = PaperProfile::Mm58;
         state.lock().printer.drawer_open = true;
         assert_eq!(
             json(&state.snapshot()),
-            r#"{"listener":{"state":"stopped","address":"127.0.0.1","port":9100,"addresses":["127.0.0.1"]},"connections":{"active":0,"peers":[]},"settings":{"port":9100,"networkMode":"local","paper":"58mm","defaultCodePage":"cp437"},"status":{"paperOut":false,"coverOpen":false,"offline":false,"drawerOpen":true}}"#
+            r#"{"listener":{"state":"stopped","address":"127.0.0.1","port":9100,"addresses":["127.0.0.1"]},"connections":{"active":0,"peers":[]},"settings":{"port":9100,"networkMode":"local","paper":"58mm","defaultCodePage":"cp437","language":"escpos","labelDpi":203,"labelWidthMm":100,"labelHeightMm":50,"labelGapMm":3},"status":{"paperOut":false,"coverOpen":false,"offline":false,"drawerOpen":true}}"#
         );
     }
 
@@ -1391,12 +1532,13 @@ mod tests {
         let suppressed = PrintSuppressed {
             connection_id: 3,
             peer: "127.0.0.1:5000".into(),
+            language: PrinterLanguage::Zpl,
             reason: SuppressReason::PaperOut,
             bytes: 12,
         };
         assert_eq!(
             json(&suppressed),
-            r#"{"connectionId":3,"peer":"127.0.0.1:5000","reason":"paperOut","bytes":12}"#
+            r#"{"connectionId":3,"peer":"127.0.0.1:5000","language":"zpl","reason":"paperOut","bytes":12}"#
         );
         assert_eq!(
             json(&PrinterStatus::default()),
@@ -1421,9 +1563,10 @@ mod tests {
         match event {
             ListenerEvent::Status(_) => "status",
             ListenerEvent::Connections(_) => "connections",
-            ListenerEvent::Commands(_) => "commands",
+            ListenerEvent::Commands(_) | ListenerEvent::ZplCommands(_) => "commands",
             ListenerEvent::ReceiptUpdated(_) => "updated",
             ListenerEvent::ReceiptCompleted(_) => "completed",
+            ListenerEvent::LabelCompleted(_) => "label",
             ListenerEvent::DrawerKicked(_) => "drawer",
             ListenerEvent::PrinterStatus(_) => "printer",
             ListenerEvent::StatusSent(_) => "sent",
@@ -1604,6 +1747,165 @@ mod tests {
         drop(client);
         let tail = events_until_disconnect(&mut running.events).await;
         assert_eq!(tail.iter().map(kind).collect::<Vec<_>>(), ["connections"]);
+    }
+
+    fn zpl_settings() -> Settings {
+        Settings {
+            language: PrinterLanguage::Zpl,
+            ..localhost(0)
+        }
+    }
+
+    const ZPL_LABEL: &[u8] = b"^XA^FO10,10^ADN^FDok^FS^XZ";
+
+    #[tokio::test]
+    async fn zpl_connection_prints_labels_and_answers_host_status() {
+        let mut running = start_with(zpl_settings()).await;
+        let (mut client, addr) = connect(&mut running).await;
+
+        let mut stream = ZPL_LABEL.to_vec();
+        stream.extend_from_slice(b"~HS");
+        client.write_all(&stream).await.expect("write");
+        let reply = read_reply(&mut client, 82).await;
+        assert!(reply.starts_with(b"\x02030,0,0,0400,"), "{reply:?}");
+        assert!(reply.ends_with(b"\x021234,0\x03\r\n"), "{reply:?}");
+
+        let mut kinds = Vec::new();
+        while kinds.len() < 3 {
+            let event = next_event(&mut running.events).await;
+            match &event {
+                ListenerEvent::ZplCommands(batch) => {
+                    assert_eq!(batch.peer, addr);
+                    assert_eq!(batch.language, PrinterLanguage::Zpl);
+                    assert_eq!(batch.commands.len(), 7);
+                }
+                ListenerEvent::LabelCompleted(completed) => {
+                    assert_eq!(completed.label.width, 800);
+                    assert_eq!(completed.label.elements.len(), 1);
+                    // The label's own bytes are kept for export.
+                    let raw = running.state.receipt_bytes(completed.id).expect("retained");
+                    assert_eq!(&raw[..], ZPL_LABEL);
+                }
+                ListenerEvent::StatusSent(sent) => {
+                    assert_eq!(sent.request, "~HS");
+                    assert_eq!(sent.reply.bytes, reply);
+                }
+                other => panic!("unexpected {other:?}"),
+            }
+            kinds.push(kind(&event));
+        }
+        assert_eq!(kinds, ["commands", "label", "sent"]);
+
+        // The JSON the UI receives.
+        let first = json(&LabelCompleted {
+            id: 1,
+            connection_id: 2,
+            peer: "p".into(),
+            label: phantompos_core::zpl::render_zpl(
+                &phantompos_core::zpl::parse_zpl(ZPL_LABEL),
+                phantompos_core::zpl::LabelConfig::default(),
+            )
+            .labels
+            .remove(0),
+        });
+        assert!(
+            first.starts_with(r#"{"id":1,"connectionId":2,"peer":"p","label":{"width":800,"#),
+            "{first}"
+        );
+
+        drop(client);
+        let tail = events_until_disconnect(&mut running.events).await;
+        assert_eq!(tail.iter().map(kind).collect::<Vec<_>>(), ["connections"]);
+    }
+
+    #[tokio::test]
+    async fn zpl_error_states_follow_the_zebra_guide() {
+        let mut running = start_with(zpl_settings()).await;
+        let (mut client, _) = connect(&mut running).await;
+        let (ui, _ui_events) = unbounded_channel();
+
+        // Paused: the label is not printed, ~HS reports the pause flag.
+        running.state.set_printer_status(
+            PrinterStatusPatch {
+                offline: Some(true),
+                ..PrinterStatusPatch::default()
+            },
+            &ui,
+        );
+        let mut stream = ZPL_LABEL.to_vec();
+        stream.extend_from_slice(b"~HS");
+        client.write_all(&stream).await.expect("write");
+        let reply = read_reply(&mut client, 82).await;
+        assert!(reply.starts_with(b"\x02030,0,1,"), "{reply:?}");
+        assert_eq!(kind(&next_event(&mut running.events).await), "commands");
+        match next_event(&mut running.events).await {
+            ListenerEvent::PrintSuppressed(suppressed) => {
+                assert_eq!(suppressed.reason, SuppressReason::Offline);
+                assert_eq!(suppressed.bytes, ZPL_LABEL.len() as u64);
+            }
+            other => panic!("expected print:suppressed, got {other:?}"),
+        }
+        match next_event(&mut running.events).await {
+            ListenerEvent::StatusSent(sent) => assert_eq!(sent.reply.flags.len(), 1),
+            other => panic!("expected status:sent, got {other:?}"),
+        }
+
+        // No labels or head open: ~HS gets no reply at all.
+        for patch in [
+            PrinterStatusPatch {
+                offline: Some(false),
+                paper_out: Some(true),
+                ..PrinterStatusPatch::default()
+            },
+            PrinterStatusPatch {
+                paper_out: Some(false),
+                cover_open: Some(true),
+                ..PrinterStatusPatch::default()
+            },
+        ] {
+            running.state.set_printer_status(patch, &ui);
+            client.write_all(b"~HS").await.expect("write");
+            assert_eq!(kind(&next_event(&mut running.events).await), "commands");
+            assert_no_reply(&mut client).await;
+        }
+        drop(client);
+        let tail = events_until_disconnect(&mut running.events).await;
+        assert_eq!(tail.iter().map(kind).collect::<Vec<_>>(), ["connections"]);
+    }
+
+    #[tokio::test]
+    async fn language_change_applies_to_the_next_connection_without_a_restart() {
+        let mut running = start().await;
+        let (mut escpos, _) = connect(&mut running).await;
+        let patch: SettingsPatch = serde_json::from_str(r#"{"language":"zpl"}"#).expect("patch");
+        running
+            .state
+            .update_settings(patch, running.sink.clone())
+            .await
+            .expect("valid");
+        assert!(matches!(
+            next_event(&mut running.events).await,
+            ListenerEvent::SettingsChanged(settings) if settings.language == PrinterLanguage::Zpl
+        ));
+
+        // The open connection keeps ESC/POS.
+        escpos.write_all(b"\x1b@").await.expect("write");
+        match next_event(&mut running.events).await {
+            ListenerEvent::Commands(batch) => assert_eq!(batch.language, PrinterLanguage::EscPos),
+            other => panic!("expected ESC/POS commands, got {other:?}"),
+        }
+        // A new one speaks ZPL; the listener was not restarted.
+        let (mut zpl, _) = connect(&mut running).await;
+        zpl.write_all(ZPL_LABEL).await.expect("write");
+        assert!(matches!(
+            next_event(&mut running.events).await,
+            ListenerEvent::ZplCommands(_)
+        ));
+        assert_eq!(kind(&next_event(&mut running.events).await), "label");
+        assert_eq!(
+            running.state.snapshot().listener.state,
+            ListenerPhase::Listening
+        );
     }
 
     #[tokio::test]
@@ -2310,7 +2612,7 @@ mod tests {
         assert_eq!(state.snapshot().status, both);
         assert_eq!(
             json(&state.snapshot()),
-            r#"{"listener":{"state":"stopped","address":"127.0.0.1","port":9100,"addresses":["127.0.0.1"]},"connections":{"active":0,"peers":[]},"settings":{"port":9100,"networkMode":"local","paper":"80mm","defaultCodePage":"cp437"},"status":{"paperOut":true,"coverOpen":true,"offline":false,"drawerOpen":false}}"#
+            r#"{"listener":{"state":"stopped","address":"127.0.0.1","port":9100,"addresses":["127.0.0.1"]},"connections":{"active":0,"peers":[]},"settings":{"port":9100,"networkMode":"local","paper":"80mm","defaultCodePage":"cp437","language":"escpos","labelDpi":203,"labelWidthMm":100,"labelHeightMm":50,"labelGapMm":3},"status":{"paperOut":true,"coverOpen":true,"offline":false,"drawerOpen":false}}"#
         );
     }
 
@@ -2587,7 +2889,7 @@ mod tests {
         let invalid = serde_json::from_str(r#"{"port":0}"#).expect("patch");
         assert_eq!(
             state.update_settings(invalid, sink.clone()).await,
-            Err(SettingsError::InvalidPort)
+            Err(SettingsError::Port)
         );
         assert!(!store.path().exists());
 

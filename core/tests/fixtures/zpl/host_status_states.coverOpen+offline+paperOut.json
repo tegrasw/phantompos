@@ -1,0 +1,155 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        126,
+        72,
+        83
+      ],
+      "command": {
+        "type": "hostStatus"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        65
+      ],
+      "command": {
+        "type": "startFormat"
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        94,
+        76,
+        76,
+        50,
+        52,
+        48
+      ],
+      "command": {
+        "dots": 240,
+        "type": "labelLength"
+      },
+      "offset": 6
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        79,
+        49,
+        48,
+        44,
+        49,
+        48
+      ],
+      "command": {
+        "justification": null,
+        "type": "fieldOrigin",
+        "x": 10,
+        "y": 10
+      },
+      "offset": 12
+    },
+    {
+      "bytes": [
+        94,
+        65,
+        68,
+        78
+      ],
+      "command": {
+        "font": "D",
+        "height": null,
+        "orientation": "normal",
+        "type": "font",
+        "width": null
+      },
+      "offset": 20
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        68,
+        105,
+        110,
+        32,
+        97,
+        32,
+        102,
+        111,
+        114,
+        109,
+        97,
+        116
+      ],
+      "command": {
+        "text": "in a format",
+        "type": "fieldData"
+      },
+      "offset": 24
+    },
+    {
+      "bytes": [
+        94,
+        70,
+        83
+      ],
+      "command": {
+        "type": "fieldSeparator"
+      },
+      "offset": 38
+    },
+    {
+      "bytes": [
+        126,
+        72,
+        83
+      ],
+      "command": {
+        "type": "hostStatus"
+      },
+      "offset": 41
+    },
+    {
+      "bytes": [
+        94,
+        88,
+        90
+      ],
+      "command": {
+        "type": "endFormat"
+      },
+      "offset": 44
+    },
+    {
+      "bytes": [
+        126,
+        72,
+        83
+      ],
+      "command": {
+        "type": "hostStatus"
+      },
+      "offset": 47
+    }
+  ],
+  "dpi": 203,
+  "labels": [],
+  "status": {
+    "coverOpen": true,
+    "drawerOpen": false,
+    "offline": true,
+    "paperOut": true
+  },
+  "suppressed": {
+    "bytes": 41,
+    "reason": "coverOpen"
+  }
+}
