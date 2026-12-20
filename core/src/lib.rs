@@ -1,5 +1,6 @@
-//! ESC/POS parser and receipt model for PhantomPOS, and the ZPL parser and
-//! label model ([`zpl`]).
+//! ESC/POS parser and receipt model for PhantomPOS, the ZPL parser and
+//! label model ([`zpl`]) and the PPLB parser ([`pplb`]), which uses the same
+//! label model.
 //!
 //! This crate is deliberately isolated: it must never depend on networking,
 //! disk access, Tokio or Tauri. It turns bytes into typed commands and builds
@@ -57,6 +58,7 @@ mod command;
 mod error;
 mod paper;
 mod parser;
+pub mod pplb;
 mod qr;
 mod receipt;
 mod session;

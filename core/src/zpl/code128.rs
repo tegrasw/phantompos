@@ -199,8 +199,57 @@ fn digit_run(tokens: &[Token]) -> usize {
         .count()
 }
 
+/// The subset a plain encoding starts in (PPLB `B` types `1A`, `1B`, `1C`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum PlainSubset {
+    A,
+    B,
+    C,
+}
+
+/// Encodes data with no invocation codes: every byte is a character (PPLB
+/// `B`). `None` picks the subsets automatically, as ZPL mode A does;
+/// `Some` keeps one subset for the whole symbol. Returns `None` when a
+/// character does not exist in the subset (or subset C gets a non-digit or
+/// an odd number of digits) or the data is empty.
+pub(crate) fn encode_plain(data: &[u8], subset: Option<PlainSubset>) -> Option<Values> {
+    let values = match subset {
+        None => automatic_tokens(data.iter().copied().map(Token::Char).collect()),
+        Some(PlainSubset::C) => {
+            let (pairs, odd) = data.as_chunks::<2>();
+            if !odd.is_empty() || !data.iter().all(u8::is_ascii_digit) {
+                return None;
+            }
+            let mut values = vec![START_C];
+            values.extend(pairs.iter().map(|[a, b]| pair(*a, *b)));
+            let text = data.iter().map(|&c| char::from(c)).collect();
+            Some(Values { values, text })
+        }
+        Some(s) => {
+            let (subset, start) = if s == PlainSubset::A {
+                (Subset::A, START_A)
+            } else {
+                (Subset::B, START_B)
+            };
+            let mut values = vec![start];
+            let mut text = String::new();
+            for &c in data {
+                values.push(ab_value(subset, c)?);
+                if let Some(ch) = printable(c) {
+                    text.push(ch);
+                }
+            }
+            Some(Values { values, text })
+        }
+    }?;
+    (values.values.len() > 1).then_some(values)
+}
+
 fn automatic(data: &[u8]) -> Option<Values> {
-    let tokens = tokens(data);
+    automatic_tokens(tokens(data))
+}
+
+fn automatic_tokens(tokens: Vec<Token>) -> Option<Values> {
     let mut values = Vec::new();
     let mut text = String::new();
     let mut subset = if digit_run(&tokens) >= 4 {
@@ -341,6 +390,27 @@ mod tests {
             values(b"123", Code128Mode::Automatic),
             vec![104, 17, 18, 19]
         );
+    }
+
+    #[test]
+    fn plain_encoding() {
+        let plain = |data: &[u8], s| encode_plain(data, s).map(|v| v.values);
+        // `>` is a character, not an invocation code.
+        assert_eq!(
+            plain(b"A>0", Some(PlainSubset::B)),
+            Some(vec![104, 33, 30, 16])
+        );
+        assert_eq!(
+            plain(b"1234", Some(PlainSubset::C)),
+            Some(vec![105, 12, 34])
+        );
+        assert_eq!(plain(b"123", Some(PlainSubset::C)), None);
+        assert_eq!(plain(b"ab", Some(PlainSubset::A)), None);
+        assert_eq!(
+            plain(b"12345678ABC", None),
+            Some(vec![105, 12, 34, 56, 78, 100, 33, 34, 35])
+        );
+        assert_eq!(plain(b"", None), None);
     }
 
     #[test]
