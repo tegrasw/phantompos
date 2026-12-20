@@ -35,6 +35,9 @@
 //                    100 x 150 mm, 203 and 300 dpi) and a label with three
 //                    copies and notes; switching a state names it as a label
 //                    printer does
+//   ?demo=pplb       label printer (PPLB): core's PPLB fixtures as received
+//                    (commands, then labels): the four test labels, fonts,
+//                    Code 128 types, copies and the gap set by Q
 //   ?demo=tall       one completed receipt 36,000 dots tall (PNG export
 //                    beyond any single-canvas limit)
 //   &paper=58mm      initial paper; &drawer=open  initial drawer state
@@ -584,7 +587,7 @@ export const connectDemo: BackendConnector = (handlers) => {
     paper: params.get("paper") === "58mm" ? "58mm" : "80mm",
     networkMode: scenario === "network" || scenario === "noaddr" ? "network" : "local",
     port: scenario === "denied" ? 80 : 9100,
-    language: scenario === "zpl" ? "zpl" : "escpos",
+    language: scenario === "zpl" ? "zpl" : scenario === "pplb" ? "pplb" : "escpos",
   };
   /** Ports "taken by another program". */
   const occupied = new Set<number>(scenario === "portinuse" || scenario === "error" ? [9100] : []);
@@ -697,7 +700,48 @@ export const connectDemo: BackendConnector = (handlers) => {
         const labelId = nextReceipt++;
         receiptBytes.set(labelId, bytes);
         labelIds.add(labelId);
-        handlers.onLabelCompleted({ id: labelId, connectionId: id, peer, label });
+        handlers.onLabelCompleted({ id: labelId, connectionId: id, peer, language: "zpl", label });
+        await delay(180);
+      }
+    }
+    close(id);
+  }
+
+  /** Core's PPLB fixtures: each one's commands, then its labels, on one connection. */
+  async function pplbFixtures(): Promise<void> {
+    if (listener.state !== "listening") return;
+    const base = "../../../../core/tests/fixtures/pplb/";
+    const names = [
+      "test_label_100x50",
+      "test_label_100x50.300dpi",
+      "test_label_100x150",
+      "test_label_100x150.300dpi",
+      "fonts_1_to_5",
+      "code128_types",
+      "print_copies",
+      "gap_and_media",
+    ];
+    type Fixture = { commands: DecodedCommand[]; labels: Label[] };
+    const json = import.meta.glob<Fixture>("../../../../core/tests/fixtures/pplb/*.json", { import: "default" });
+    const prn = import.meta.glob<string>("../../../../core/tests/fixtures/pplb/*.prn", { query: "?url", import: "default" });
+    const { id, peer } = open();
+    let streamOffset = 0; // one connection: offsets continue across fixtures
+    for (const name of names) {
+      const [fixture, url] = await Promise.all([json[`${base}${name}.json`]?.(), prn[`${base}${name}.prn`]?.()]);
+      if (!fixture || disposed) continue;
+      const bytes = url ? Array.from(new Uint8Array(await (await fetch(url)).arrayBuffer())) : [];
+      const commands = fixture.commands.map((c) => ({ ...c, offset: c.offset + streamOffset }));
+      streamOffset += bytes.length;
+      for (let i = 0; i < commands.length && !disposed; i += 6) {
+        handlers.onCommandsReceived({ connectionId: id, peer, language: "pplb", commands: commands.slice(i, i + 6) });
+        await delay(60);
+      }
+      for (const label of fixture.labels) {
+        if (disposed) return;
+        const labelId = nextReceipt++;
+        receiptBytes.set(labelId, bytes);
+        labelIds.add(labelId);
+        handlers.onLabelCompleted({ id: labelId, connectionId: id, peer, language: "pplb", label });
         await delay(180);
       }
     }
@@ -1081,6 +1125,9 @@ export const connectDemo: BackendConnector = (handlers) => {
         await delay(300);
         await zplLabel();
         await zplFixtures();
+      } else if (scenario === "pplb") {
+        await delay(300);
+        await pplbFixtures();
       }
     });
   }
@@ -1100,7 +1147,7 @@ export const connectDemo: BackendConnector = (handlers) => {
         !["cp437", "cp850", "cp860", "cp858", "windows1252"].includes(patch.defaultCodePage)
       )
         throw `invalid code page: ${String(patch.defaultCodePage)}`;
-      if (patch.language !== undefined && !["escpos", "zpl"].includes(patch.language))
+      if (patch.language !== undefined && !["escpos", "zpl", "pplb"].includes(patch.language))
         throw `invalid language: ${String(patch.language)}`;
       if (patch.labelDpi !== undefined && ![203, 300].includes(patch.labelDpi)) throw `invalid dpi: ${String(patch.labelDpi)}`;
       for (const [key, min, max] of [

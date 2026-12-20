@@ -1,0 +1,72 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        78,
+        10
+      ],
+      "command": {
+        "type": "clearBuffer"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        65,
+        49,
+        48,
+        44,
+        49,
+        48,
+        44,
+        48,
+        44,
+        51,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        110,
+        111,
+        32,
+        112,
+        114,
+        105,
+        110,
+        116,
+        34,
+        10
+      ],
+      "command": {
+        "font": "3",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "no print",
+        "type": "textField",
+        "variables": false,
+        "vertical": 1,
+        "x": 10,
+        "y": 10
+      },
+      "offset": 2
+    },
+    {
+      "bytes": [
+        80,
+        49
+      ],
+      "command": {
+        "reason": "incomplete",
+        "type": "unknown"
+      },
+      "offset": 30
+    }
+  ],
+  "dpi": 203,
+  "labels": []
+}

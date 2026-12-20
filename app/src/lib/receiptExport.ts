@@ -1,6 +1,6 @@
 // Saving a completed receipt or label (SPEC "Ações"): the PNG is drawn here
-// and its bytes handed to `export_receipt`; the `.bin` (receipt) or `.zpl`
-// (label) comes from the backend, which
+// and its bytes handed to `export_receipt`; the `.bin` (receipt), `.zpl` or
+// `.prn` (label) comes from the backend, which
 // keeps each receipt's own bytes (the command log keeps only 256 bytes per
 // command). The backend opens the native save dialog. The outcome is
 // reported with a toast: the file name on success, nothing when the user
@@ -29,6 +29,15 @@ export function saveLabel(
   format: ExportFormat,
 ): Promise<void> {
   return save(session, item.id, format, () => labelPng(item.label), "label");
+}
+
+function savedKind(format: ExportFormat): string {
+  const t = i18n.t.receiptExport;
+  const l = i18n.t.label;
+  if (format === "png") return t.savedPng;
+  if (format === "zpl") return l.savedZpl;
+  if (format === "prn") return l.savedPrn;
+  return t.savedBin;
 }
 
 async function save(
@@ -63,7 +72,7 @@ async function save(
     toasts.show({
       tone: "success",
       title: t.saved(name),
-      detail: [format === "png" ? t.savedPng : format === "zpl" ? l.savedZpl : t.savedBin, folder]
+      detail: [savedKind(format), folder]
         .filter(Boolean)
         .join(" · "),
       detailTitle: result.path,

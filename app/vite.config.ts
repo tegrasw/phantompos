@@ -38,8 +38,8 @@ export default defineConfig({
         }
       : undefined,
     fs: {
-      // The dev-only demo backend (?demo=zpl) shows core's ZPL fixtures.
-      allow: [searchForWorkspaceRoot(process.cwd()), "../core/tests/fixtures/zpl"],
+      // The dev-only demo backend (?demo=zpl, ?demo=pplb) shows core's label fixtures.
+      allow: [searchForWorkspaceRoot(process.cwd()), "../core/tests/fixtures/zpl", "../core/tests/fixtures/pplb"],
     },
     watch: {
       // Rust sources are rebuilt by the Tauri CLI, not by Vite.

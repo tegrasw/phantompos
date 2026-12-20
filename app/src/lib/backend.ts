@@ -44,9 +44,11 @@ export const CODE_PAGES: readonly { id: CodePage; name: string }[] = [
   { id: "windows1252", name: "Windows-1252" },
 ];
 
-/** What the virtual printer speaks: a receipt printer or a label printer. */
-export type PrinterLanguage = "escpos" | "zpl";
-export const PRINTER_LANGUAGES: readonly PrinterLanguage[] = ["escpos", "zpl"];
+/** What the virtual printer speaks: a receipt printer or a label printer (ZPL or PPLB). */
+export type PrinterLanguage = "escpos" | LabelLanguage;
+export type LabelLanguage = "zpl" | "pplb";
+export const PRINTER_LANGUAGES: readonly PrinterLanguage[] = ["escpos", "zpl", "pplb"];
+export const LABEL_LANGUAGES: readonly LabelLanguage[] = ["zpl", "pplb"];
 
 /** Label resolution, in dots per inch. */
 export type LabelDpi = 203 | 300;
@@ -72,11 +74,11 @@ export interface Settings {
   defaultCodePage: CodePage;
   language: PrinterLanguage;
   labelDpi: LabelDpi;
-  /** Until a format sets its own width (`^PW`). */
+  /** Until the data sets its own width (`^PW`, `q`). */
   labelWidthMm: number;
-  /** Until a format sets its own length (`^LL`). */
+  /** Until the data sets its own length (`^LL`, `Q`). */
   labelHeightMm: number;
-  /** Gap between labels on the liner; only drawn. */
+  /** Gap between labels on the liner; only drawn (PPLB `Q` sets its own). */
   labelGapMm: number;
 }
 
@@ -97,8 +99,8 @@ export const PORT_MAX = 65535;
 
 /** Result of `export_receipt`: the saved path, or `saved: false` if cancelled. */
 export type ExportResult = { saved: true; path: string } | { saved: false };
-/** PNG, or the raw bytes: `bin` for a receipt (ESC/POS), `zpl` for a label. */
-export type ExportFormat = "png" | "bin" | "zpl";
+/** PNG, or the raw bytes: `bin` for a receipt (ESC/POS), `zpl` or `prn` (PPLB) for a label. */
+export type ExportFormat = "png" | "bin" | "zpl" | "prn";
 
 /**
  * The external pages the About section opens (`open_link`). The backend maps
@@ -267,6 +269,8 @@ export interface LabelTextElement {
   text: string;
   /** Not a resident bitmap font (or its size is guessed). */
   approximate: boolean;
+  /** PPLB `A ... R`: white letters on a black band (absent when false). */
+  reverse?: boolean;
 }
 
 /** `^GB`: an outline when `thickness` is below half the shorter side. */
@@ -312,17 +316,21 @@ export interface Label {
   width: number;
   height: number;
   dpi: LabelDpi;
-  /** `^PQ`: copies printed; shown once with the count. */
+  /** `^PQ` or PPLB `P`: copies printed; shown once with the count. */
   copies: number;
+  /** Dots between labels set by the data (PPLB `Q`; 0 = continuous); else the profile's gap. */
+  gap?: number;
   elements: LabelElement[];
   notes: LabelNote[];
 }
 
-/** Payload of `label:completed`: a ZPL label printed by `^XZ`. `id` shares the receipt sequence. */
+/** Payload of `label:completed`: a label printed by `^XZ` (ZPL) or `P` (PPLB). `id` shares the receipt sequence. */
 export interface LabelCompleted {
   id: number;
   connectionId: number;
   peer: string;
+  /** Names the raw-bytes export: `.zpl` or `.prn`. */
+  language: LabelLanguage;
   label: Label;
 }
 

@@ -58,6 +58,7 @@
   const body = $derived.by(() => {
     switch (status.kind) {
       case "listening":
+        if (printerMode.language === "pplb") return status.addresses.length > 1 ? t.readyBodyPplbNetwork : t.readyBodyPplb;
         if (printerMode.labels) return status.addresses.length > 1 ? t.readyBodyLabelNetwork : t.readyBodyLabel;
         return status.addresses.length > 1 ? t.readyBodyNetwork : t.readyBody;
       case "stopped":
@@ -138,7 +139,9 @@
             {/each}
           </div>
           {#if status.kind === "listening"}
-            {@const command = (printerMode.labels ? t.testCommandLabel : t.testCommand)(reach.host, reach.port)}
+            {@const command = (
+              printerMode.language === "pplb" ? t.testCommandPplb : printerMode.labels ? t.testCommandLabel : t.testCommand
+            )(reach.host, reach.port)}
             <div class="field">
               <span class="field-label"><Icon name="terminal" size={13} />{t.testLabel}</span>
               <div class="field-row command">

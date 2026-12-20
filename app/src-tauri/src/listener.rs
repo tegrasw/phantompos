@@ -54,14 +54,16 @@
 //!
 //! **Languages.** The printer language ([`Settings::language`]) is read
 //! when a connection is accepted and kept for its whole life: ESC/POS
-//! connections own a [`Session`], ZPL ones a [`ZplSession`]. A ZPL
-//! connection emits `commands:received` (with `language: "zpl"`),
-//! `print:suppressed`, `label:completed` and `status:sent` (`~HS`), in the
-//! same order rules; it has no receipt updates, drawer or Automatic Status
-//! Back. Labels share the id sequence and the raw byte store of receipts (a
-//! label owns the bytes from the end of the previous label to its `^XZ`).
-//! The label profile is read on every socket read and applies to the labels
-//! printed from then on; `^PW` and `^LL` in the data still win.
+//! connections own a [`Session`], ZPL ones a [`ZplSession`] and PPLB ones a
+//! [`PplbSession`]. A label connection emits `commands:received` (with
+//! `language: "zpl"` or `"pplb"`),
+//! `print:suppressed`, `label:completed` and, for ZPL, `status:sent`
+//! (`~HS`), in the same order rules; it has no receipt updates, drawer or
+//! Automatic Status Back. Labels share the id sequence and the raw byte
+//! store of receipts (a label owns the bytes from the end of the previous
+//! label to its `^XZ` or `P` line). The label profile is read on every
+//! socket read and applies to the labels printed from then on; `^PW`/`^LL`
+//! and `q`/`Q` in the data still win.
 //!
 //! The listener is independent of Tauri so it can be tested with a plain
 //! channel as the sink. The Tauri glue lives in `lib.rs`.
@@ -73,6 +75,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
+use phantompos_core::pplb::{PplbDecoded, PplbEvent, PplbOutput, PplbSession};
 use phantompos_core::zpl::{Label, ZplDecoded, ZplEvent, ZplOutput, ZplSession};
 use phantompos_core::{
     DecodedCommand, DrawerKick, ParserConfig, PrinterStatus, PrinterStatusPatch, Receipt,
@@ -250,7 +253,8 @@ pub struct ConnectionsSnapshot {
 /// Payload of the `commands:received` event: the commands completed by one
 /// socket read, or the tail flushed when the connection ends. Never empty.
 /// `C` is the language's command item ([`DecodedCommand`] or
-/// [`ZplDecoded`]; both are `{ offset, bytes, command: { type, ... } }`).
+/// [`ZplDecoded`] or [`PplbDecoded`]; all are `{ offset, bytes, command: {
+/// type, ... } }`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CommandsReceived<C = DecodedCommand> {
@@ -272,6 +276,8 @@ pub struct LabelCompleted {
     pub id: u64,
     pub connection_id: u64,
     pub peer: String,
+    /// `zpl` or `pplb`: names the raw-bytes export (`.zpl` or `.prn`).
+    pub language: PrinterLanguage,
     pub label: Label,
 }
 
@@ -353,6 +359,7 @@ pub enum ListenerEvent {
     Connections(ConnectionsSnapshot),
     Commands(CommandsReceived),
     ZplCommands(CommandsReceived<ZplDecoded>),
+    PplbCommands(CommandsReceived<PplbDecoded>),
     ReceiptUpdated(ReceiptUpdated),
     ReceiptCompleted(ReceiptCompleted),
     LabelCompleted(LabelCompleted),
@@ -748,6 +755,7 @@ impl ListenerState {
         &self,
         connection_id: u64,
         peer: &str,
+        language: PrinterLanguage,
         label: Label,
         raw: Option<Vec<u8>>,
         sink: &dyn EventSink,
@@ -756,12 +764,13 @@ impl ListenerState {
         let id = inner.next_receipt_id;
         inner.next_receipt_id = id.saturating_add(1);
         if let Some(raw) = raw {
-            inner.retained.insert(id, PrinterLanguage::Zpl, raw);
+            inner.retained.insert(id, language, raw);
         }
         sink.emit(ListenerEvent::LabelCompleted(LabelCompleted {
             id,
             connection_id,
             peer: peer.to_owned(),
+            language,
             label,
         }));
     }
@@ -950,6 +959,7 @@ struct Connection {
 enum Engine {
     EscPos(Session),
     Zpl(ZplSession),
+    Pplb(PplbSession),
 }
 
 impl Connection {
@@ -970,6 +980,10 @@ impl Connection {
                 state.printer_status(),
             )),
             PrinterLanguage::Zpl => Engine::Zpl(ZplSession::new(
+                settings.label_config(),
+                state.printer_status(),
+            )),
+            PrinterLanguage::Pplb => Engine::Pplb(PplbSession::new(
                 settings.label_config(),
                 state.printer_status(),
             )),
@@ -1050,8 +1064,14 @@ impl Connection {
             match event {
                 ZplEvent::LabelCompleted { label, end } => {
                     let raw = self.raw.take(end);
-                    self.state
-                        .complete_label(self.id, &self.peer, label, raw, self.sink.as_ref());
+                    self.state.complete_label(
+                        self.id,
+                        &self.peer,
+                        PrinterLanguage::Zpl,
+                        label,
+                        raw,
+                        self.sink.as_ref(),
+                    );
                 }
                 ZplEvent::Reply(reply) => replies.push(reply),
                 // Not printed, as on a real printer; the commands are in the
@@ -1060,6 +1080,38 @@ impl Connection {
             }
         }
         replies
+    }
+
+    /// Emits a PPLB batch's commands and labels, in order. PPLB has no
+    /// replies.
+    fn process_pplb(&mut self, output: PplbOutput) {
+        let PplbOutput {
+            commands,
+            events,
+            suppressed,
+        } = output;
+        if !commands.is_empty() {
+            self.sink
+                .emit(ListenerEvent::PplbCommands(CommandsReceived {
+                    connection_id: self.id,
+                    peer: self.peer.clone(),
+                    language: PrinterLanguage::Pplb,
+                    commands,
+                }));
+        }
+        self.report_suppressed(suppressed);
+        for event in events {
+            let PplbEvent::LabelCompleted { label, end } = event;
+            let raw = self.raw.take(end);
+            self.state.complete_label(
+                self.id,
+                &self.peer,
+                PrinterLanguage::Pplb,
+                label,
+                raw,
+                self.sink.as_ref(),
+            );
+        }
     }
 
     fn report_suppressed(&self, suppressed: Option<Suppressed>) {
@@ -1095,6 +1147,12 @@ impl Connection {
                 let output = session.feed(chunk, status);
                 self.process_zpl(output)
             }
+            Engine::Pplb(session) => {
+                session.set_config(settings.label_config());
+                let output = session.feed(chunk, status);
+                self.process_pplb(output);
+                Vec::new()
+            }
         }
     }
 
@@ -1102,6 +1160,7 @@ impl Connection {
         match self.engine {
             Engine::EscPos(_) => PrinterLanguage::EscPos,
             Engine::Zpl(_) => PrinterLanguage::Zpl,
+            Engine::Pplb(_) => PrinterLanguage::Pplb,
         }
     }
 
@@ -1110,7 +1169,7 @@ impl Connection {
     fn status_changed(&mut self, status: PrinterStatus) -> Option<Reply> {
         match &mut self.engine {
             Engine::EscPos(session) => session.status_changed(status),
-            Engine::Zpl(_) => None,
+            Engine::Zpl(_) | Engine::Pplb(_) => None,
         }
     }
 
@@ -1175,6 +1234,11 @@ impl Drop for Connection {
             Engine::Zpl(session) => {
                 let output = session.finish(status);
                 self.process_zpl(output)
+            }
+            Engine::Pplb(session) => {
+                let output = session.finish(status);
+                self.process_pplb(output);
+                Vec::new()
             }
         };
         self.state.remove_connection(self.id, self.sink.as_ref());
@@ -1576,7 +1640,9 @@ mod tests {
         match event {
             ListenerEvent::Status(_) => "status",
             ListenerEvent::Connections(_) => "connections",
-            ListenerEvent::Commands(_) | ListenerEvent::ZplCommands(_) => "commands",
+            ListenerEvent::Commands(_)
+            | ListenerEvent::ZplCommands(_)
+            | ListenerEvent::PplbCommands(_) => "commands",
             ListenerEvent::ReceiptUpdated(_) => "updated",
             ListenerEvent::ReceiptCompleted(_) => "completed",
             ListenerEvent::LabelCompleted(_) => "label",
@@ -1847,6 +1913,7 @@ mod tests {
             id: 1,
             connection_id: 2,
             peer: "p".into(),
+            language: PrinterLanguage::Zpl,
             label: phantompos_core::zpl::render_zpl(
                 &phantompos_core::zpl::parse_zpl(ZPL_LABEL),
                 phantompos_core::zpl::LabelConfig::default(),
@@ -1855,7 +1922,9 @@ mod tests {
             .remove(0),
         });
         assert!(
-            first.starts_with(r#"{"id":1,"connectionId":2,"peer":"p","label":{"width":800,"#),
+            first.starts_with(
+                r#"{"id":1,"connectionId":2,"peer":"p","language":"zpl","label":{"width":800,"#
+            ),
             "{first}"
         );
 
@@ -1913,6 +1982,103 @@ mod tests {
             client.write_all(b"~HS").await.expect("write");
             assert_eq!(kind(&next_event(&mut running.events).await), "commands");
             assert_no_reply(&mut client).await;
+        }
+        drop(client);
+        let tail = events_until_disconnect(&mut running.events).await;
+        assert_eq!(tail.iter().map(kind).collect::<Vec<_>>(), ["connections"]);
+    }
+
+    fn pplb_settings() -> Settings {
+        Settings {
+            language: PrinterLanguage::Pplb,
+            ..localhost(0)
+        }
+    }
+
+    const PPLB_LABEL: &[u8] = b"N\r\nQ240,24\r\nA10,10,0,3,1,1,N,\"ok\"\r\nP1\r\n";
+
+    #[tokio::test]
+    async fn pplb_connection_prints_labels_and_exports_prn() {
+        let mut running = start_with(pplb_settings()).await;
+        let (mut client, addr) = connect(&mut running).await;
+        // The second label leaves `P1` without its line feed: not printed.
+        let mut stream = PPLB_LABEL.to_vec();
+        stream.extend_from_slice(b"N\nP1");
+        client.write_all(&stream).await.expect("write");
+
+        let mut kinds = Vec::new();
+        while kinds.len() < 2 {
+            let event = next_event(&mut running.events).await;
+            match &event {
+                ListenerEvent::PplbCommands(batch) => {
+                    assert_eq!(batch.peer, addr);
+                    assert_eq!(batch.language, PrinterLanguage::Pplb);
+                    assert_eq!(batch.commands.len(), 5);
+                    let json = json(batch);
+                    assert!(json.contains(r#""language":"pplb""#), "{json}");
+                }
+                ListenerEvent::LabelCompleted(completed) => {
+                    assert_eq!(completed.language, PrinterLanguage::Pplb);
+                    assert_eq!(completed.label.height, 240);
+                    assert_eq!(completed.label.gap, Some(24));
+                    assert_eq!(completed.label.elements.len(), 1);
+                    let state = running.state.as_ref();
+                    assert_eq!(
+                        state.printed_language(completed.id),
+                        Some(PrinterLanguage::Pplb)
+                    );
+                    let dir = crate::settings::tests::TempDir::new("export-prn");
+                    std::fs::create_dir_all(&dir.0).expect("temp dir");
+                    let saved = export::export_to(
+                        state,
+                        completed.id,
+                        export::ExportFormat::Prn,
+                        None,
+                        dir.0.join("label"),
+                    )
+                    .expect("exported");
+                    assert_eq!(saved, export::ExportResult::saved(&dir.0.join("label.prn")));
+                    let file = std::fs::read(dir.0.join("label.prn")).expect("written");
+                    assert_eq!(file, PPLB_LABEL);
+                    let replayed = phantompos_core::pplb::render_pplb(
+                        &phantompos_core::pplb::parse_pplb(&file),
+                        pplb_settings().label_config(),
+                    );
+                    assert_eq!(replayed, vec![completed.label.clone()]);
+                    let refused = export::export_to(
+                        state,
+                        completed.id,
+                        export::ExportFormat::Zpl,
+                        None,
+                        dir.0.join("x"),
+                    )
+                    .expect_err("a PPLB label is not ZPL")
+                    .to_string();
+                    assert!(refused.contains(".prn"), "{refused}");
+                }
+                other => panic!("unexpected {other:?}"),
+            }
+            kinds.push(kind(&event));
+        }
+        assert_eq!(kinds, ["commands", "label"]);
+
+        // Paused: nothing printed, the bytes are reported.
+        let (ui, _ui_events) = unbounded_channel();
+        running.state.set_printer_status(
+            PrinterStatusPatch {
+                offline: Some(true),
+                ..PrinterStatusPatch::default()
+            },
+            &ui,
+        );
+        client.write_all(b"\nN\nP1\n").await.expect("write");
+        assert_eq!(kind(&next_event(&mut running.events).await), "commands");
+        match next_event(&mut running.events).await {
+            ListenerEvent::PrintSuppressed(suppressed) => {
+                assert_eq!(suppressed.language, PrinterLanguage::Pplb);
+                assert_eq!(suppressed.reason, SuppressReason::Offline);
+            }
+            other => panic!("expected print:suppressed, got {other:?}"),
         }
         drop(client);
         let tail = events_until_disconnect(&mut running.events).await;

@@ -85,8 +85,12 @@ pub struct Label {
     /// Length in dots.
     pub height: u32,
     pub dpi: Dpi,
-    /// `^PQ` quantity.
+    /// `^PQ` quantity (PPLB: labels x copies of `P`).
     pub copies: u32,
+    /// Gap to the next label in dots, when the data sets it (PPLB `Q`);
+    /// `None` uses the profile's gap. `0` is continuous media.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gap: Option<u32>,
     /// In drawing order.
     pub elements: Vec<LabelElement>,
     /// What was left out or drawn approximately.
@@ -121,6 +125,10 @@ pub enum LabelElement {
         /// Not a resident bitmap font, or metrics scaled (E and H at
         /// 300 dpi): the glyphs and cells are an approximation.
         approximate: bool,
+        /// White text on a black field covering `width` x `height` (PPLB
+        /// `A` with `R`). Omitted when false.
+        #[serde(default, skip_serializing_if = "is_false")]
+        reverse: bool,
     },
     /// `^GB` box or line.
     Box {
@@ -552,6 +560,7 @@ impl LabelBuilder {
             height,
             dpi,
             copies: self.copies,
+            gap: None,
             elements,
             notes,
         }
@@ -718,6 +727,7 @@ impl LabelBuilder {
             height: metrics.char_height,
             text,
             approximate: metrics.approximate,
+            reverse: false,
         });
     }
 
@@ -844,7 +854,13 @@ impl LabelBuilder {
     }
 }
 
-fn clamp_i32(v: i64) -> i32 {
+// serde's `skip_serializing_if` passes a reference.
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_false(value: &bool) -> bool {
+    !*value
+}
+
+pub(crate) fn clamp_i32(v: i64) -> i32 {
     i32::try_from(v.clamp(i64::from(i32::MIN), i64::from(i32::MAX))).unwrap_or(0)
 }
 

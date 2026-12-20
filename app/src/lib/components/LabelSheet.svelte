@@ -4,8 +4,9 @@
   die-cut label with rounded corners and half of the gap between labels above
   and below it, so labels in a row read as a strip. The bitmap is drawn by
   SheetTiles with the label renderer (one pixel per printer dot, same zoom as
-  the receipts). Copies (`^PQ`) appear once, with the count and a stack of
-  sheets behind. Barcodes get a button that opens the close-up.
+  the receipts). Copies (`^PQ`, PPLB `P`) appear once, with the count and a
+  stack of sheets behind. The gap is the label's own (PPLB `Q`) when it has
+  one, else the profile's. Barcodes get a button that opens the close-up.
 
   Fidelity (SPEC "Fidelidade"): the caption has a "Fidelity" button that says
   what is exact and what is approximate, with the label's own notes (fields
@@ -67,7 +68,7 @@
     zoom: number;
     /** Width of the entry in CSS pixels (`entryPixels`). */
     width: number;
-    /** Gap between labels on the roll (from the label profile). */
+    /** Gap between labels from the label profile, unless the label sets its own. */
     gapMm: number;
     onInspect?: (image: ImageElement, source: string) => void;
     onSave?: (item: LabelItem, format: ExportFormat) => Promise<void>;
@@ -85,7 +86,9 @@
   const label = $derived(item.label);
   const k = $derived(dotsPerMm(label));
   const margin = $derived(LINER_MARGIN_MM * k);
-  const halfGap = $derived(Math.max(1, (Math.max(0, gapMm) * k) / 2));
+  const gapDots = $derived(label.gap ?? Math.max(0, gapMm) * k);
+  const halfGap = $derived(Math.max(1, gapDots / 2));
+  const pplb = $derived(item.language === "pplb");
   const radius = $derived(Math.max(2, 1.2 * k * zoom));
   const size = $derived(t.profile(Math.round(label.width / k), Math.round(label.height / k), label.dpi));
   const time = $derived(formatClock(item.completedAt));
@@ -120,7 +123,7 @@
     <span class="spacer"></span>
     <span class="detail">{size}</span>
     {#if copies > 1}
-      <span class="copies" title={t.copiesTitle(copies)}>{t.copies(copies)}</span>
+      <span class="copies" title={t.copiesTitle(copies, pplb ? "P" : "^PQ")}>{t.copies(copies)}</span>
     {/if}
     <button
       type="button"
@@ -139,6 +142,7 @@
       <ReceiptActions
         id={item.id}
         kind="label"
+        language={item.language}
         width={label.width}
         height={label.height}
         onSave={(format) => onSave(item, format)}
@@ -192,7 +196,7 @@
     <div class="fidelity" in:fade={{ duration: duration("fast") }}>
       <p class="fidelity-title">{t.fidelityTitle}</p>
       <p class="line exact"><Icon name="check" size={12} />{t.fidelityExact}</p>
-      <p class="line approx"><Icon name="info" size={12} />{t.fidelityLetters}</p>
+      <p class="line approx"><Icon name="info" size={12} />{pplb ? t.fidelityLettersPplb : t.fidelityLetters}</p>
       {#if flagged > 0}
         <p class="notes-heading caps-label">{t.notesHeading(flagged)}</p>
         <ul class="notes">

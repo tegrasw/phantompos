@@ -25,11 +25,11 @@
 //! assert!(builder.finish().is_none()); // no format left open
 //! ```
 
-mod code128;
+pub(crate) mod code128;
 mod command;
 mod encoding;
 mod fonts;
-mod label;
+pub(crate) mod label;
 mod parser;
 mod session;
 mod status;

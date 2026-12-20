@@ -84,6 +84,10 @@ export const pt: Messages = {
       "Aponte o seu sistema para este endereço. O PhantomPOS aceita ZPL via TCP, igual a uma impressora de etiquetas Zebra de rede. Os comandos recebidos e as respostas de status aparecem no log de comandos.",
     readyBodyLabelNetwork:
       "Aponte o seu sistema para qualquer um destes endereços. O PhantomPOS aceita ZPL via TCP, igual a uma impressora de etiquetas Zebra de rede. Os comandos recebidos e as respostas de status aparecem no log de comandos.",
+    readyBodyPplb:
+      "Aponte o seu sistema para este endereço. O PhantomPOS aceita PPLB via TCP, igual a uma impressora de etiquetas Argox de rede. Os comandos recebidos aparecem no log de comandos.",
+    readyBodyPplbNetwork:
+      "Aponte o seu sistema para qualquer um destes endereços. O PhantomPOS aceita PPLB via TCP, igual a uma impressora de etiquetas Argox de rede. Os comandos recebidos aparecem no log de comandos.",
     addressLabel: "Endereço da impressora",
     addressesLabel: "Endereços da impressora",
     networkBadge: "Rede local",
@@ -95,6 +99,8 @@ export const pt: Messages = {
       `printf '\\033@Teste do PhantomPOS\\n' | nc ${host} ${port}`,
     testCommandLabel: (host: string, port: number): string =>
       `printf '^XA^FO50,50^ADN,36,20^FDTeste do PhantomPOS^FS^XZ' | nc ${host} ${port}`,
+    testCommandPplb: (host: string, port: number): string =>
+      `printf 'N\\nA50,50,0,3,1,1,N,"Teste do PhantomPOS"\\nP1\\n' | nc ${host} ${port}`,
     copyCommand: "Copiar comando",
     startingTitle: "Iniciando a impressora",
     startingBody: "Abrindo a porta. Leva só um instante.",
@@ -151,7 +157,8 @@ export const pt: Messages = {
     count: (n: number): string => plural(n, "etiqueta", "etiquetas"),
     profile: (width: number, height: number, dpi: number): string => `${width} × ${height} mm · ${dpi} dpi`,
     copies: (n: number): string => `× ${formatCount(n)}`,
-    copiesTitle: (n: number): string => `^PQ: ${plural(n, "cópia impressa", "cópias impressas")}, mostrada uma vez`,
+    copiesTitle: (n: number, command: string): string =>
+      `${command}: ${plural(n, "cópia impressa", "cópias impressas")}, mostrada uma vez`,
     sheetLabel: (id: number, size: string, copies: number): string =>
       `Etiqueta ${id}, ${size}${copies > 1 ? `, ${plural(copies, "cópia", "cópias")}` : ""}`,
     fidelity: "Fidelidade",
@@ -160,6 +167,8 @@ export const pt: Messages = {
       "O tamanho da etiqueta, as posições, as células dos caracteres, as caixas e as barras do Code 128 são exatos, em pontos da impressora.",
     fidelityLetters:
       "O desenho das letras é aproximado: as fontes residentes da Zebra são proprietárias, então cada caractere é desenhado com a fonte do PhantomPOS dentro da sua célula exata.",
+    fidelityLettersPplb:
+      "O desenho das letras é aproximado: cada caractere é desenhado com a fonte do PhantomPOS dentro da sua célula. A Argox não publica o tamanho das fontes, então as células seguem as tabelas do EPL da Eltron, com o qual o PPLB é compatível.",
     notesHeading: (n: number): string => `Fora do desenho exato (${formatCount(n)})`,
     noteKinds: {
       rotated: "Campo girado não desenhado",
@@ -177,6 +186,9 @@ export const pt: Messages = {
     zpl: "Exportar ZPL",
     zplDetail: ".zpl, exatamente como chegou; serve como fixture de teste",
     savedZpl: "Comandos ZPL",
+    prn: "Exportar PPLB",
+    prnDetail: ".prn, exatamente como chegou; serve como fixture de teste",
+    savedPrn: "Comandos PPLB",
     unavailable: "Esta etiqueta não está mais disponível",
     unavailableDetail: "O PhantomPOS guarda só as impressões recentes. Imprima de novo para salvar.",
     failed: "Não foi possível salvar a etiqueta",
@@ -241,13 +253,22 @@ export const pt: Messages = {
     languageHint: "Vale para as próximas conexões; as abertas continuam na linguagem em que começaram.",
     languages: {
       escpos: { title: "Impressora de cupom", hint: "ESC/POS · cupons térmicos" },
-      zpl: { title: "Impressora de etiquetas", hint: "ZPL · Zebra e compatíveis" },
+      label: { title: "Impressora de etiquetas", hint: "ZPL ou PPLB · etiquetas térmicas" },
     } as Record<string, { title: string; hint: string }>,
+    labelLanguage: "Linguagem",
+    labelLanguages: { zpl: "ZPL", pplb: "PPLB" } as Vocabulary,
+    labelLanguageHints: {
+      zpl: "Zebra e impressoras compatíveis. Vale para as próximas conexões.",
+      pplb: "Impressoras Argox e Elgin. Vale para as próximas conexões.",
+    } as Vocabulary,
     labelDpi: "Resolução",
     labelDpiHint: "Vem do modelo da impressora; os dados não dizem.",
     dpiNames: { "203": "203 dpi", "300": "300 dpi" } as Vocabulary,
     labelSize: "Tamanho da etiqueta",
-    labelSizeHint: "Vale até um formato trazer a própria largura (^PW) ou altura (^LL). Aplica-se à próxima etiqueta.",
+    labelSizeHints: {
+      zpl: "Vale até um formato trazer a própria largura (^PW) ou altura (^LL). Aplica-se à próxima etiqueta.",
+      pplb: "Vale até os dados trazerem a própria largura (q) ou altura e espaço (Q). Aplica-se à próxima etiqueta.",
+    } as Vocabulary,
     labelWidth: "Largura",
     labelHeight: "Altura",
     labelGap: "Espaço",
@@ -366,6 +387,11 @@ export const pt: Messages = {
       coverOpen: "Cabeça levantada: ~HS fica sem resposta",
       offline: "Em pausa: ~HS informa a pausa",
     } as Vocabulary,
+    pplbFaultHints: {
+      paperOut: "Acabaram as etiquetas: nada é impresso",
+      coverOpen: "Cabeça levantada: nada é impresso",
+      offline: "Em pausa: nada é impresso",
+    } as Vocabulary,
     labelFaultsLower: {
       paperOut: "sem etiqueta",
       coverOpen: "cabeça aberta",
@@ -377,6 +403,7 @@ export const pt: Messages = {
     stateReadyDetail: "Imprime tudo o que recebe",
     stateHalted: "Sem imprimir",
     stateHaltedDetail: "Os dados vão para o log; nada é impresso",
+    reportsLabelPplb: "Estado da impressora",
     reportsLabel: "Informa ao host",
     reports: {
       online: "Online",
@@ -413,6 +440,8 @@ export const pt: Messages = {
     },
     labelAnswered:
       "O ~HS é respondido com a impressora pronta ou pausada. Sem etiqueta ou com a cabeça aberta, uma Zebra não responde, e o sistema só percebe o tempo esgotado.",
+    pplbAnswered:
+      "O PPLB não tem consulta de status aqui: estes estados só impedem a impressão. O que chegar enquanto isso fica no log e é descartado.",
     lastReply: "Última resposta",
     noReplies: "Nenhum pedido de status ainda",
     replyCount: (n: number): string => plural(n, "resposta", "respostas"),

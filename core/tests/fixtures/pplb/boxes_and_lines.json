@@ -1,0 +1,301 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        78,
+        13,
+        10
+      ],
+      "command": {
+        "type": "clearBuffer"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        88,
+        49,
+        48,
+        44,
+        49,
+        48,
+        44,
+        52,
+        44,
+        51,
+        48,
+        48,
+        44,
+        49,
+        53,
+        48,
+        13,
+        10
+      ],
+      "command": {
+        "thickness": 4,
+        "type": "box",
+        "x": 10,
+        "xEnd": 300,
+        "y": 10,
+        "yEnd": 150
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        88,
+        52,
+        48,
+        48,
+        44,
+        49,
+        53,
+        48,
+        44,
+        50,
+        44,
+        51,
+        50,
+        48,
+        44,
+        50,
+        48,
+        13,
+        10
+      ],
+      "command": {
+        "thickness": 2,
+        "type": "box",
+        "x": 400,
+        "xEnd": 320,
+        "y": 150,
+        "yEnd": 20
+      },
+      "offset": 21
+    },
+    {
+      "bytes": [
+        76,
+        79,
+        49,
+        48,
+        44,
+        50,
+        48,
+        48,
+        44,
+        51,
+        48,
+        48,
+        44,
+        56,
+        13,
+        10
+      ],
+      "command": {
+        "height": 8,
+        "mode": "black",
+        "type": "line",
+        "width": 300,
+        "x": 10,
+        "y": 200
+      },
+      "offset": 40
+    },
+    {
+      "bytes": [
+        76,
+        79,
+        53,
+        48,
+        44,
+        49,
+        55,
+        48,
+        44,
+        56,
+        44,
+        49,
+        48,
+        48,
+        13,
+        10
+      ],
+      "command": {
+        "height": 100,
+        "mode": "black",
+        "type": "line",
+        "width": 8,
+        "x": 50,
+        "y": 170
+      },
+      "offset": 56
+    },
+    {
+      "bytes": [
+        76,
+        87,
+        54,
+        48,
+        44,
+        49,
+        57,
+        48,
+        44,
+        52,
+        48,
+        44,
+        51,
+        48,
+        13,
+        10
+      ],
+      "command": {
+        "height": 30,
+        "mode": "white",
+        "type": "line",
+        "width": 40,
+        "x": 60,
+        "y": 190
+      },
+      "offset": 72
+    },
+    {
+      "bytes": [
+        76,
+        69,
+        49,
+        48,
+        44,
+        51,
+        48,
+        48,
+        44,
+        49,
+        48,
+        48,
+        44,
+        49,
+        48,
+        13,
+        10
+      ],
+      "command": {
+        "height": 10,
+        "mode": "xor",
+        "type": "line",
+        "width": 100,
+        "x": 10,
+        "y": 300
+      },
+      "offset": 88
+    },
+    {
+      "bytes": [
+        76,
+        79,
+        48,
+        44,
+        48,
+        44,
+        48,
+        44,
+        49,
+        48,
+        13,
+        10
+      ],
+      "command": {
+        "height": 10,
+        "mode": "black",
+        "type": "line",
+        "width": 0,
+        "x": 0,
+        "y": 0
+      },
+      "offset": 105
+    },
+    {
+      "bytes": [
+        80,
+        49,
+        13,
+        10
+      ],
+      "command": {
+        "copies": null,
+        "labels": 1,
+        "type": "print"
+      },
+      "offset": 117
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "color": "black",
+          "height": 140,
+          "rounding": 0,
+          "thickness": 4,
+          "type": "box",
+          "width": 290,
+          "x": 10,
+          "y": 10
+        },
+        {
+          "color": "black",
+          "height": 130,
+          "rounding": 0,
+          "thickness": 2,
+          "type": "box",
+          "width": 80,
+          "x": 320,
+          "y": 20
+        },
+        {
+          "color": "black",
+          "height": 8,
+          "rounding": 0,
+          "thickness": 8,
+          "type": "box",
+          "width": 300,
+          "x": 10,
+          "y": 200
+        },
+        {
+          "color": "black",
+          "height": 100,
+          "rounding": 0,
+          "thickness": 8,
+          "type": "box",
+          "width": 8,
+          "x": 50,
+          "y": 170
+        },
+        {
+          "color": "white",
+          "height": 30,
+          "rounding": 0,
+          "thickness": 30,
+          "type": "box",
+          "width": 40,
+          "x": 60,
+          "y": 190
+        }
+      ],
+      "height": 400,
+      "notes": [
+        {
+          "detail": "LE",
+          "kind": "unsupported"
+        }
+      ],
+      "width": 800
+    }
+  ]
+}

@@ -65,6 +65,8 @@ pub enum PrinterLanguage {
     EscPos,
     /// Zebra label printer (and ZPL emulations).
     Zpl,
+    /// Argox label printer language B (and Elgin's BPLB).
+    Pplb,
 }
 
 /// Label width range, in millimetres (the 104 mm printhead at most).
@@ -401,7 +403,7 @@ pub(crate) mod tests {
         );
         fs::write(
             store.path(),
-            r#"{"language":"pplb","labelDpi":600,"labelWidthMm":200,"labelHeightMm":10,"labelGapMm":11}"#,
+            r#"{"language":"epl","labelDpi":600,"labelWidthMm":200,"labelHeightMm":10,"labelGapMm":11}"#,
         )
         .unwrap();
         assert_eq!(store.load(), Settings::default());
@@ -486,6 +488,11 @@ pub(crate) mod tests {
             base.merged(patch(r#"{"labelGapMm":11}"#).unwrap()),
             Err(SettingsError::LabelGap(11))
         );
+        assert_eq!(
+            base.merged(patch(r#"{"language":"pplb"}"#).unwrap())
+                .map(|s| s.language),
+            Ok(PrinterLanguage::Pplb)
+        );
         for invalid in [
             r#"{"port":65536}"#,
             r#"{"port":-1}"#,
@@ -494,7 +501,7 @@ pub(crate) mod tests {
             r#"{"networkMode":"lan"}"#,
             r#"{"paper":"110mm"}"#,
             r#"{"defaultCodePage":"cp1252"}"#,
-            r#"{"language":"pplb"}"#,
+            r#"{"language":"epl"}"#,
             r#"{"labelDpi":600}"#,
             r#"{"labelDpi":"203"}"#,
             r#"{"labelWidthMm":70000}"#,

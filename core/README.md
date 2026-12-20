@@ -436,15 +436,18 @@ Numeric fields are `null` when omitted or not a number.
 ### Label JSON
 
 ```json
-{ "width": 800, "height": 400, "dpi": 203, "copies": 1, "elements": [ ... ], "notes": [ ... ] }
+{ "width": 800, "height": 400, "dpi": 203, "copies": 1, "gap": 24, "elements": [ ... ], "notes": [ ... ] }
 ```
+
+`gap` (dots between labels, `0` for continuous media) is only present when
+the stream set it (PPLB `Q`); otherwise the UI uses the profile's gap.
 
 All values in dots; element coordinates are from the label's top-left
 corner and may fall outside it (the drawing clips; a note says so).
 
 | `type` | Fields |
 | --- | --- |
-| `text` | `x`, `y` (top of the cells), `font`, `charWidth`, `charHeight`, `advance`, `baseline`, `width`, `height`, `text`, `approximate` |
+| `text` | `x`, `y` (top of the cells), `font`, `charWidth`, `charHeight`, `advance`, `baseline`, `width`, `height`, `text`, `approximate`, `reverse` (only when `true`: white on black, PPLB `A ... R`) |
 | `box` | `x`, `y`, `width`, `height`, `thickness`, `color`, `rounding` (0-8) |
 | `barcode` | `x`, `y`, `width`, `height`, `symbology` (`"code128"`), `value` (field data), `data` (1-bit rows, base64, as the receipt `image`) |
 
@@ -474,3 +477,67 @@ returns `None` for `paperOut` and `coverOpen`; the host sees a timeout.
 `LLLL` is the length of the next label in dots (`^LL` or the profile, at most
 9999); `F` is `1` while a format is open (`^XA` without `^XZ`). The value of
 every other field is documented in `src/zpl/status.rs`.
+
+## PPLB
+
+Module `phantompos_core::pplb` (stage 10). Argox's own PPLB command
+reference could not be obtained; the module follows Elgin's "BPLB Manual de
+programação" rev. 3.0 (the PPLB of the Elgin L42) and, where it is silent,
+Zebra's EPL Programming Guide 14245L-003, since Argox describes PPLB as
+compatible with Eltron's language (font cells, escapes in quoted data, Code
+128 types). Deliberate choices are documented in `src/pplb/`. Labels use the
+ZPL model above, so they are drawn and exported the same way.
+
+```rust
+use phantompos_core::pplb::{PplbEvent, PplbSession};
+
+let mut session = PplbSession::new(config, status);
+let out = session.feed(&chunk, status);      // PplbOutput { commands, events, suppressed }
+for event in out.events {
+    let PplbEvent::LabelCompleted { label, end } = event; // end: offset after the P line
+}
+let tail = session.finish(status);           // connection closed; an unprinted image is dropped
+```
+
+`parse_pplb(bytes)` and `render_pplb(commands, config) -> Vec<Label>` do it in
+one call. PPLB has no status query in the SPEC: `paperOut`, `coverOpen` and
+`offline` only discard commands, as for ZPL.
+
+Parsing: one command per line, ended by LF (a CR before it is ignored);
+commands are case sensitive. A line is emitted when its LF arrives; a last
+line without one is `unknown` / `incomplete` and is not run. Blank lines go
+with the next item (or a final `blankLines` item). Parameters are split at
+commas outside double quotes; inside quotes `\"` is a quote and `\\` a
+backslash. Quoted text is decoded with the `I` code page (default CP437).
+`GW` carries its binary raster in the same item. Lines over `MAX_LINE`
+(64 KiB) are cut as `lineTooLong`.
+
+Drawing: `N` clears the image buffer and `P` prints it (the buffer is kept
+after `P`); `q`, `Q` and `R` are kept for the connection. Fonts 1 to 5 use
+the EPL cells (203 dpi: 8 x 12, 10 x 16, 12 x 20, 14 x 24, 32 x 48 with a
+pitch of 10, 12, 14, 16, 36 dots; 300 dpi: 12 x 20, 16 x 28, 20 x 36,
+24 x 44, 48 x 80, no gap). Rotated fields, soft fonts, symbologies other
+than Code 128, `LE`, graphics and variables are left out with a note.
+
+### PPLB command log JSON
+
+| `type` | Fields | Command |
+| --- | --- | --- |
+| `clearBuffer` | - | `N` |
+| `print` | `labels`, `copies` | `P` |
+| `labelWidth` | `width` | `q` |
+| `formLength` | `length`, `gap` (0: continuous), `blackMark`, `offset` | `Q` |
+| `referencePoint` | `x`, `y` | `R` |
+| `textField` | `x`, `y`, `rotation`, `font` (string), `horizontal`, `vertical`, `reverse`, `text` (decoded, null without quotes), `variables` | `A` |
+| `barcode` | `x`, `y`, `rotation`, `symbology` (string), `narrow`, `wide`, `height`, `readable`, `text`, `variables` | `B` |
+| `codePage` | `bits`, `page`, `country`, `encoding`: `"cp437"` \| `"cp850"` \| `"cp860"` \| `"windows1252"` \| null | `I` |
+| `box` | `x`, `y`, `thickness`, `xEnd`, `yEnd` | `X` |
+| `line` | `mode`: `"black"` \| `"white"` \| `"xor"`, `x`, `y`, `width`, `height` | `LO`, `LW`, `LE` |
+| `setting` | `name`, `value` | no effect on the drawing (`D`, `S`, `O`, `Z`, `Y`, `JF`, `JB`) |
+| `comment` | `text` | `;` |
+| `unsupported` | `name` | not simulated (`b`, `GW`, `GG`, `LS`, `FS`/`FE`/`FR`, `V`, `C`, `U`, `?`...) |
+| `blankLines` | - | empty lines at the end of the stream |
+| `unknown` | `reason`: `"unknownCommand"` \| `"incomplete"` \| `"lineTooLong"` | anything else |
+
+Numeric fields are `null` when omitted or not a number.
+

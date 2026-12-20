@@ -7,7 +7,7 @@
   the slot (LED, label) shows the fault. The view follows new output only
   while the user is at the bottom (like the log).
 
-  Labels (ZPL) sit in the same flow on their backing paper (LabelSheet).
+  Labels (ZPL, PPLB) sit in the same flow on their backing paper (LabelSheet).
 
   Scale: the canvas bitmap has one pixel per printer dot and is enlarged
   without smoothing. All receipts and labels share one zoom, computed for the
@@ -254,7 +254,7 @@
       {/if}
       <span class="spacer"></span>
       {#if labelProfile}
-        <span class="profile" title={i18n.t.settings.languages.zpl.title} in:fade={{ duration: duration("fast") }}>
+        <span class="profile" title={i18n.t.settings.languages.label.title} in:fade={{ duration: duration("fast") }}>
           <Icon name="label" size={13} />{labelProfile}
         </span>
       {:else}

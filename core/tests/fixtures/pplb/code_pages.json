@@ -1,0 +1,462 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        78,
+        13,
+        10
+      ],
+      "command": {
+        "type": "clearBuffer"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        65,
+        49,
+        48,
+        44,
+        49,
+        48,
+        44,
+        48,
+        44,
+        50,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        100,
+        101,
+        102,
+        97,
+        117,
+        108,
+        116,
+        32,
+        52,
+        51,
+        55,
+        58,
+        32,
+        135,
+        130,
+        128,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "2",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "default 437: çéÇ",
+        "type": "textField",
+        "variables": false,
+        "vertical": 1,
+        "x": 10,
+        "y": 10
+      },
+      "offset": 3
+    },
+    {
+      "bytes": [
+        73,
+        56,
+        44,
+        49,
+        44,
+        48,
+        48,
+        49,
+        13,
+        10
+      ],
+      "command": {
+        "bits": 8,
+        "country": "001",
+        "encoding": "cp850",
+        "page": "1",
+        "type": "codePage"
+      },
+      "offset": 40
+    },
+    {
+      "bytes": [
+        65,
+        49,
+        48,
+        44,
+        52,
+        48,
+        44,
+        48,
+        44,
+        50,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        56,
+        53,
+        48,
+        58,
+        32,
+        135,
+        198,
+        111,
+        32,
+        199,
+        32,
+        229,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "2",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "850: ção Ã Õ",
+        "type": "textField",
+        "variables": false,
+        "vertical": 1,
+        "x": 10,
+        "y": 40
+      },
+      "offset": 50
+    },
+    {
+      "bytes": [
+        73,
+        56,
+        44,
+        51,
+        44,
+        51,
+        53,
+        49,
+        13,
+        10
+      ],
+      "command": {
+        "bits": 8,
+        "country": "351",
+        "encoding": "cp860",
+        "page": "3",
+        "type": "codePage"
+      },
+      "offset": 83
+    },
+    {
+      "bytes": [
+        65,
+        49,
+        48,
+        44,
+        55,
+        48,
+        44,
+        48,
+        44,
+        50,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        56,
+        54,
+        48,
+        58,
+        32,
+        135,
+        132,
+        111,
+        32,
+        142,
+        32,
+        153,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "2",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "860: ção Ã Õ",
+        "type": "textField",
+        "variables": false,
+        "vertical": 1,
+        "x": 10,
+        "y": 70
+      },
+      "offset": 93
+    },
+    {
+      "bytes": [
+        73,
+        56,
+        44,
+        65,
+        44,
+        48,
+        48,
+        49,
+        13,
+        10
+      ],
+      "command": {
+        "bits": 8,
+        "country": "001",
+        "encoding": "windows1252",
+        "page": "A",
+        "type": "codePage"
+      },
+      "offset": 126
+    },
+    {
+      "bytes": [
+        65,
+        49,
+        48,
+        44,
+        49,
+        48,
+        48,
+        44,
+        48,
+        44,
+        50,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        49,
+        50,
+        53,
+        50,
+        58,
+        32,
+        231,
+        227,
+        111,
+        32,
+        128,
+        32,
+        195,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "2",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "1252: ção € Ã",
+        "type": "textField",
+        "variables": false,
+        "vertical": 1,
+        "x": 10,
+        "y": 100
+      },
+      "offset": 136
+    },
+    {
+      "bytes": [
+        73,
+        56,
+        44,
+        50,
+        44,
+        48,
+        52,
+        56,
+        13,
+        10
+      ],
+      "command": {
+        "bits": 8,
+        "country": "048",
+        "encoding": null,
+        "page": "2",
+        "type": "codePage"
+      },
+      "offset": 171
+    },
+    {
+      "bytes": [
+        65,
+        49,
+        48,
+        44,
+        49,
+        51,
+        48,
+        44,
+        48,
+        44,
+        50,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        115,
+        116,
+        105,
+        108,
+        108,
+        32,
+        49,
+        50,
+        53,
+        50,
+        58,
+        32,
+        233,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "2",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "still 1252: é",
+        "type": "textField",
+        "variables": false,
+        "vertical": 1,
+        "x": 10,
+        "y": 130
+      },
+      "offset": 181
+    },
+    {
+      "bytes": [
+        80,
+        49,
+        13,
+        10
+      ],
+      "command": {
+        "copies": null,
+        "labels": 1,
+        "type": "print"
+      },
+      "offset": 216
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 13,
+          "charHeight": 16,
+          "charWidth": 10,
+          "font": "2",
+          "height": 16,
+          "text": "default 437: çéÇ",
+          "type": "text",
+          "width": 190,
+          "x": 10,
+          "y": 10
+        },
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 13,
+          "charHeight": 16,
+          "charWidth": 10,
+          "font": "2",
+          "height": 16,
+          "text": "850: ção Ã Õ",
+          "type": "text",
+          "width": 142,
+          "x": 10,
+          "y": 40
+        },
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 13,
+          "charHeight": 16,
+          "charWidth": 10,
+          "font": "2",
+          "height": 16,
+          "text": "860: ção Ã Õ",
+          "type": "text",
+          "width": 142,
+          "x": 10,
+          "y": 70
+        },
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 13,
+          "charHeight": 16,
+          "charWidth": 10,
+          "font": "2",
+          "height": 16,
+          "text": "1252: ção € Ã",
+          "type": "text",
+          "width": 154,
+          "x": 10,
+          "y": 100
+        },
+        {
+          "advance": 12,
+          "approximate": false,
+          "baseline": 13,
+          "charHeight": 16,
+          "charWidth": 10,
+          "font": "2",
+          "height": 16,
+          "text": "still 1252: é",
+          "type": "text",
+          "width": 154,
+          "x": 10,
+          "y": 130
+        }
+      ],
+      "height": 400,
+      "notes": [
+        {
+          "detail": "I8,2",
+          "kind": "unsupported"
+        }
+      ],
+      "width": 800
+    }
+  ]
+}

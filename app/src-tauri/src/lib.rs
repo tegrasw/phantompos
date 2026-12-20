@@ -72,6 +72,9 @@ impl EventSink for AppEventSink {
             ListenerEvent::ZplCommands(commands) => {
                 self.0.emit(events::COMMANDS_RECEIVED, commands)
             }
+            ListenerEvent::PplbCommands(commands) => {
+                self.0.emit(events::COMMANDS_RECEIVED, commands)
+            }
             ListenerEvent::ReceiptUpdated(updated) => self.0.emit(events::RECEIPT_UPDATED, updated),
             ListenerEvent::ReceiptCompleted(completed) => {
                 self.0.emit(events::RECEIPT_COMPLETED, completed)
@@ -152,7 +155,7 @@ fn clear_receipts(state: State<'_, Arc<ListenerState>>) {
 
 /// Saves completed receipt or label `id` as PNG (`png`: the file bytes
 /// rendered by the UI) or as its raw bytes (`format: "bin"` for a receipt,
-/// `"zpl"` for a label), asking for the location
+/// `"zpl"` or `"prn"` for a label, by its language), asking for the location
 /// with the native save dialog.
 ///
 /// The dialog is opened with the plugin's callback API: it runs on the main

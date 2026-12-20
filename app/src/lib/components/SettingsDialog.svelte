@@ -16,10 +16,12 @@
     network access" applies it. Back to local applies at once. In network
     mode the resulting addresses are listed with copy buttons.
   Printer
-  - Printer type: receipt (ESC/POS) or label (ZPL), for new connections.
+  - Printer type: receipt (ESC/POS) or label, for new connections.
   - Receipt printer: paper width (next receipt) and default code page (next
     connection) apply at once.
-  - Label printer: resolution applies at once; width, length and gap are
+  - Label printer: its language (ZPL or PPLB, for new connections; choosing
+    "Label printer" brings back the last label language used here) and
+    resolution apply at once; width, length and gap are
     typed in millimetres and applied on Enter or when the field loses focus
     (invalid values stay in the field with a message). A small drawing shows
     the profile in proportion, with its size in dots.
@@ -42,11 +44,12 @@
     CODE_PAGES,
     isValidPort,
     LABEL_DPIS,
+    LABEL_LANGUAGES,
     LABEL_LIMITS,
     PAPERS,
-    PRINTER_LANGUAGES,
     type CodePage,
     type LabelDpi,
+    type LabelLanguage,
     type PrinterLanguage,
     type ExternalLink,
     type NetworkMode,
@@ -353,15 +356,40 @@
     }
   }
 
+  // The printer type is "escpos" or "label"; a label printer speaks ZPL or
+  // PPLB. Choosing "Label printer" again restores the last label language.
+  type PrinterType = "escpos" | "label";
+  const PRINTER_TYPES: readonly PrinterType[] = ["escpos", "label"];
+  const printerType: PrinterType = $derived(settings.language === "escpos" ? "escpos" : "label");
+  let lastLabelLanguage = $state<LabelLanguage>("zpl");
+  $effect.pre(() => {
+    if (settings.language !== "escpos") lastLabelLanguage = settings.language;
+  });
+
+  function chooseType(type: PrinterType): void {
+    if (type === printerType) return;
+    void chooseLanguage(type === "escpos" ? "escpos" : lastLabelLanguage);
+  }
+
   function onLanguageKey(event: KeyboardEvent): void {
     const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
     if (!step) return;
     event.preventDefault();
-    const order = PRINTER_LANGUAGES;
+    const next = PRINTER_TYPES[(PRINTER_TYPES.indexOf(printerType) + step + PRINTER_TYPES.length) % PRINTER_TYPES.length];
+    chooseType(next);
+    const group = event.currentTarget as HTMLElement;
+    queueMicrotask(() => group.querySelector<HTMLElement>(`[data-type="${next}"]`)?.focus());
+  }
+
+  function onLabelLanguageKey(event: KeyboardEvent): void {
+    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    if (!step || settings.language === "escpos") return;
+    event.preventDefault();
+    const order = LABEL_LANGUAGES;
     const next = order[(order.indexOf(settings.language) + step + order.length) % order.length];
     void chooseLanguage(next);
     const group = event.currentTarget as HTMLElement;
-    queueMicrotask(() => group.querySelector<HTMLElement>(`[data-language="${next}"]`)?.focus());
+    queueMicrotask(() => group.querySelector<HTMLElement>(`[data-label-language="${next}"]`)?.focus());
   }
 
   async function chooseDpi(dpi: LabelDpi): Promise<void> {
@@ -687,20 +715,20 @@
               <div class="field">
                 <span class="field-label" id="settings-language-label">{t.language}</span>
                 <div class="choices" role="radiogroup" aria-labelledby="settings-language-label" aria-describedby="settings-language-hint" tabindex="-1" onkeydown={onLanguageKey}>
-                  {#each PRINTER_LANGUAGES as language (language)}
+                  {#each PRINTER_TYPES as type (type)}
                     <button
                       type="button"
                       role="radio"
                       class="choice"
-                      data-language={language}
-                      aria-checked={settings.language === language}
-                      tabindex={settings.language === language ? 0 : -1}
-                      onclick={() => chooseLanguage(language)}
+                      data-type={type}
+                      aria-checked={printerType === type}
+                      tabindex={printerType === type ? 0 : -1}
+                      onclick={() => chooseType(type)}
                     >
-                      <span class="choice-icon"><Icon name={language === "escpos" ? "receipt" : "label"} size={16} /></span>
+                      <span class="choice-icon"><Icon name={type === "escpos" ? "receipt" : "label"} size={16} /></span>
                       <span class="choice-text">
-                        <span class="choice-title">{t.languages[language].title}</span>
-                        <span class="choice-hint">{t.languages[language].hint}</span>
+                        <span class="choice-title">{t.languages[type].title}</span>
+                        <span class="choice-hint">{t.languages[type].hint}</span>
                       </span>
                       <span class="radio" aria-hidden="true"></span>
                     </button>
@@ -712,7 +740,7 @@
                 <p class="hint" id="settings-language-hint">{t.languageHint}</p>
               </div>
 
-              {#key settings.language}
+              {#key printerType}
               <div class="printer-fields" in:fade={{ duration: duration("base") }}>
               {#if settings.language === "escpos"}
               <div class="field inline">
@@ -756,6 +784,28 @@
                 <p class="hint" id="settings-codepage-hint">{t.codePageHint}</p>
               </div>
               {:else}
+              <div class="field inline">
+                <div class="field-text">
+                  <span class="field-label" id="settings-label-language-label">{t.labelLanguage}</span>
+                  <p class="hint">{t.labelLanguageHints[settings.language]}</p>
+                </div>
+                <div class="segmented" role="radiogroup" aria-labelledby="settings-label-language-label" tabindex="-1" onkeydown={onLabelLanguageKey}>
+                  <span class="thumb" style:translate={settings.language === "pplb" ? "100% 0" : "0 0"} aria-hidden="true"></span>
+                  {#each LABEL_LANGUAGES as option (option)}
+                    <button
+                      type="button"
+                      role="radio"
+                      data-label-language={option}
+                      aria-checked={settings.language === option}
+                      tabindex={settings.language === option ? 0 : -1}
+                      onclick={() => chooseLanguage(option)}
+                    >
+                      {t.labelLanguages[option]}
+                    </button>
+                  {/each}
+                </div>
+              </div>
+
               <div class="field inline">
                 <div class="field-text">
                   <span class="field-label" id="settings-dpi-label">{t.labelDpi}</span>
@@ -820,7 +870,7 @@
                       <Icon name="alert" size={12} />{sizeMessage}
                     </p>
                   {/if}
-                    <p class="hint" id="settings-size-hint">{t.labelSizeHint}</p>
+                    <p class="hint" id="settings-size-hint">{t.labelSizeHints[settings.language]}</p>
                   </div>
                   <LabelProfilePreview
                     widthMm={previewSize.width}

@@ -269,13 +269,15 @@ As medidas das fontes A a H (altura, largura e espaço entre caracteres, em 203 
 
 Antes de implementar, conferir no manual de programação PPLB da Argox e, onde ele for omisso, na documentação de uma Elgin que fale PPLB. A tabela diz o que entra; o que o manual não confirmar sai dela.
 
+Fontes usadas na etapa 10 (20/12/2026): a referência de comandos da Argox não estava acessível; dela só se leram as visões gerais (cinco fontes internas, a 5 sem minúsculas, as páginas de código e a frase de que a PPLB é compatível com a linguagem das impressoras Eltron). A sintaxe dos comandos vem do "BPLB Manual de programação" 3.0 da Elgin L42, que confirma todos os comandos da tabela. Onde os dois se calam, vale o guia EPL da Zebra (14245L-003), herdeiro da linguagem Eltron: o tamanho das células das fontes 1 a 5 em 203 e 300 dpi, o escape com barra invertida dentro das aspas e os tipos de Code 128. Cada escolha está citada no código (`core/src/pplb/`).
+
 | Grupo | Comandos | Etapa |
 | --- | --- | --- |
 | Formato e cópias | `N` (limpa o buffer), `P` (imprime, com o número de cópias) | 10 |
 | Geometria | `q` (largura), `Q` (altura e espaço entre etiquetas), `R` (ponto de referência) | 10 |
 | Texto | `A`, com as fontes residentes 1 a 5 e os multiplicadores, orientação normal | 10 |
 | Página de código | `I`, com CP850 e CP860 | 10 |
-| Caixas e linhas | `X`, `LO` | 10 |
+| Caixas e linhas | `X`, `LO` e `LW` (linha branca, que apaga o que está embaixo) | 10 |
 | Código de barras | `B` com o tipo Code 128 | 10 |
 
 Comandos de configuração da mídia (escuridão, velocidade, sensor) são aceitos, registrados no log e ignorados no desenho, como os comandos sem efeito visual do ESC/POS.
@@ -427,5 +429,15 @@ O mantenedor aprovou as etapas 7 a 10 em 20/12/2026.
 | Linguagens | ZPL e PPLB, as duas nesta leva; a PPLB depois da ZPL |
 | Escolha da linguagem | Configuração explícita, sem detecção automática; uma impressora virtual por vez |
 | Fidelidade | Exata na geometria, nas células das fontes de largura fixa, no Code 128 e no status; aproximada no desenho das letras |
+
+Decisões da etapa 10, tomadas sem consulta e documentadas no código:
+
+- `P` imprime o buffer sem limpá-lo; só `N` começa uma imagem nova, como nas impressoras Eltron. `P n,m` aparece como uma etiqueta com `n × m` cópias.
+- As fontes 1 a 5 usam as células do guia EPL; a linha de base, que nenhum manual dá, fica em 5/6 da altura. Multiplicadores de 1 a 24 (a Argox anuncia até 24 × 24); fora disso, o valor é limitado e anotado.
+- `I` com 437, 850, 860 e 1252 é simulado; outra página fica anotada na etiqueta e o texto segue na anterior.
+- O espaço de `Q` vale para o desenho daquela etiqueta (0 é mídia contínua); com marca preta, vale o espaço do perfil. O deslocamento de `Q` não é simulado.
+- Ficam fora, com aviso na etiqueta: campos girados, fontes carregadas (`A` a `Z`), variáveis e contadores (`V`, `C`), outros códigos de barras, `LE` (linha em ou-exclusivo), `LS`, gráficos (`GW`, `GG`) e códigos 2D (`b`). Entre `FS` e `FE` a impressora guarda um formulário em vez de imprimir: esses comandos não desenham.
+- O evento `label:completed` passou a trazer `language` (`zpl` ou `pplb`), para a interface oferecer `.zpl` ou `.prn`.
+- Na configuração, o tipo de impressora continua com duas opções (cupom e etiqueta); a etiqueta ganha a escolha da linguagem, ZPL ou PPLB.
 
 - [ ] Conferir a etiqueta de teste numa impressora ZPL e numa PPLB reais, quando houver uma à mão, e registrar as diferenças.

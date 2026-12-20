@@ -1,0 +1,224 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        59,
+        32,
+        108,
+        97,
+        98,
+        101,
+        108,
+        32,
+        115,
+        101,
+        116,
+        116,
+        105,
+        110,
+        103,
+        115,
+        13,
+        10
+      ],
+      "command": {
+        "text": " label settings",
+        "type": "comment"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        68,
+        57,
+        13,
+        10
+      ],
+      "command": {
+        "name": "D",
+        "type": "setting",
+        "value": "9"
+      },
+      "offset": 18
+    },
+    {
+      "bytes": [
+        83,
+        51,
+        13,
+        10
+      ],
+      "command": {
+        "name": "S",
+        "type": "setting",
+        "value": "3"
+      },
+      "offset": 22
+    },
+    {
+      "bytes": [
+        79,
+        68,
+        13,
+        10
+      ],
+      "command": {
+        "name": "O",
+        "type": "setting",
+        "value": "D"
+      },
+      "offset": 26
+    },
+    {
+      "bytes": [
+        90,
+        84,
+        13,
+        10
+      ],
+      "command": {
+        "name": "Z",
+        "type": "setting",
+        "value": "T"
+      },
+      "offset": 30
+    },
+    {
+      "bytes": [
+        74,
+        70,
+        13,
+        10
+      ],
+      "command": {
+        "name": "JF",
+        "type": "setting",
+        "value": ""
+      },
+      "offset": 34
+    },
+    {
+      "bytes": [
+        74,
+        66,
+        13,
+        10
+      ],
+      "command": {
+        "name": "JB",
+        "type": "setting",
+        "value": ""
+      },
+      "offset": 38
+    },
+    {
+      "bytes": [
+        78,
+        13,
+        10
+      ],
+      "command": {
+        "type": "clearBuffer"
+      },
+      "offset": 42
+    },
+    {
+      "bytes": [
+        65,
+        49,
+        48,
+        44,
+        49,
+        48,
+        44,
+        48,
+        44,
+        51,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        115,
+        101,
+        116,
+        116,
+        105,
+        110,
+        103,
+        115,
+        32,
+        100,
+        111,
+        32,
+        110,
+        111,
+        116,
+        32,
+        100,
+        114,
+        97,
+        119,
+        34,
+        13,
+        10
+      ],
+      "command": {
+        "font": "3",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "settings do not draw",
+        "type": "textField",
+        "variables": false,
+        "vertical": 1,
+        "x": 10,
+        "y": 10
+      },
+      "offset": 45
+    },
+    {
+      "bytes": [
+        80,
+        49,
+        13,
+        10
+      ],
+      "command": {
+        "copies": null,
+        "labels": 1,
+        "type": "print"
+      },
+      "offset": 86
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 14,
+          "approximate": false,
+          "baseline": 16,
+          "charHeight": 20,
+          "charWidth": 12,
+          "font": "3",
+          "height": 20,
+          "text": "settings do not draw",
+          "type": "text",
+          "width": 278,
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "height": 400,
+      "notes": [],
+      "width": 800
+    }
+  ]
+}

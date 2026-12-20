@@ -189,3 +189,41 @@ Review every changed JSON against the guide before committing.
 | `test_label_100x50.300dpi` | the same label at 300 dpi (`^PW1200 ^LL600`, every position scaled) |
 | `test_label_100x150` | a shipping-style label at 203 dpi in CP850: rounded box, recipient with accents, Code 128 with the interpretation line in the field's `^A` font |
 | `test_label_100x150.300dpi` | the same at 300 dpi (`^PW1200 ^LL1800`) |
+
+## PPLB fixtures (`pplb/`)
+
+Stage 10. Each case is `pplb/<name>.prn` and `pplb/<name>.json` (`{ "dpi",
+"commands", "labels" }`, plus `"status"` and `"suppressed"` as above), with
+the same file name tags. `tests/pplb.rs` runs every pair through
+`PplbSession`, replays them in several chunkings, runs random input and
+checks that the four test labels have the geometry of their ZPL twins.
+The `.prn` files are written by `pplb/generate.py` from Elgin's BPLB manual
+and Zebra's EPL guide, with fictitious data:
+
+```bash
+cd core/tests/fixtures/pplb && python3 generate.py
+UPDATE_FIXTURES=1 cargo test -p phantompos-core --test pplb
+```
+
+| Fixture | What it covers |
+| --- | --- |
+| `empty` | empty stream |
+| `minimal_text` | `N`, `A` font 3, `P1` with LF only |
+| `test_label_100x50` (+ `.300dpi`) | the stage 9 test label in CP850 (`I8,1`): same frame, separator, Code 128 bars and text origins as the ZPL one; `Q` gap |
+| `test_label_100x50.paperOut`, `.coverOpen`, `.offline` | the same in each error state: logged, nothing printed |
+| `test_label_100x150` (+ `.300dpi`) | the shipping label in CP860 (`I8,3`), Code 128 with its readable line |
+| `fonts_1_to_5` (+ `.300dpi`) | every resident font, lowercase in font 5 (approximate), multipliers, reverse, multipliers out of range |
+| `code_pages` | default CP437, `I8,1` CP850, `I8,3` CP860, `I8,A` 1252, `I8,2` (not simulated: noted, 1252 kept) |
+| `quotes_and_backslash` | `\"` and `\\` in text and barcode data, commas inside quotes |
+| `gap_and_media` | `Q` with a gap, continuous (`0`) and black mark with offset |
+| `boxes_and_lines` | `X` (also reversed corners), `LO` horizontal and vertical, `LW`, `LE` (noted), zero width |
+| `reference_point` | `R` offsets everything and is kept until changed |
+| `code128_types` | types `1`, `1A`, `1B`, `1C`; invalid data for C and A; `0` (UCC, option note); Code 39 (unsupported); narrow 3 |
+| `print_copies` | `P3,2` (6 copies), `P` reprints the kept buffer, `N` then `P1` (blank label) |
+| `settings_and_comments` | `;` comments and settings with no effect on the drawing |
+| `unsupported_and_unknown` | rotation, soft font, variables, `b`, `GG`, `LS`, `V`, `C`, `U`, `^ee`, `?`, an unknown line, `GW` with line feeds in its data |
+| `form_storage` | commands between `FS` and `FE` are stored, not drawn; `FR` noted |
+| `incomplete_line` | `P1` without its LF: not run |
+| `outside_label` | text, box, line and barcode past the `q`/`Q` edges: notes |
+| `elgin_manual_examples` | the `A`, `B` and `X` examples of the Elgin manual |
+

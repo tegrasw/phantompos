@@ -1,0 +1,95 @@
+{
+  "commands": [
+    {
+      "bytes": [
+        78,
+        10
+      ],
+      "command": {
+        "type": "clearBuffer"
+      },
+      "offset": 0
+    },
+    {
+      "bytes": [
+        65,
+        53,
+        48,
+        44,
+        53,
+        48,
+        44,
+        48,
+        44,
+        51,
+        44,
+        49,
+        44,
+        49,
+        44,
+        78,
+        44,
+        34,
+        72,
+        101,
+        108,
+        108,
+        111,
+        34,
+        10
+      ],
+      "command": {
+        "font": "3",
+        "horizontal": 1,
+        "reverse": false,
+        "rotation": 0,
+        "text": "Hello",
+        "type": "textField",
+        "variables": false,
+        "vertical": 1,
+        "x": 50,
+        "y": 50
+      },
+      "offset": 2
+    },
+    {
+      "bytes": [
+        80,
+        49,
+        10
+      ],
+      "command": {
+        "copies": null,
+        "labels": 1,
+        "type": "print"
+      },
+      "offset": 27
+    }
+  ],
+  "dpi": 203,
+  "labels": [
+    {
+      "copies": 1,
+      "dpi": 203,
+      "elements": [
+        {
+          "advance": 14,
+          "approximate": false,
+          "baseline": 16,
+          "charHeight": 20,
+          "charWidth": 12,
+          "font": "3",
+          "height": 20,
+          "text": "Hello",
+          "type": "text",
+          "width": 68,
+          "x": 50,
+          "y": 50
+        }
+      ],
+      "height": 400,
+      "notes": [],
+      "width": 800
+    }
+  ]
+}

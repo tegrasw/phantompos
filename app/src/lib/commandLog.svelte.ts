@@ -34,6 +34,7 @@ import {
   type DisplayParam,
   type TextSegment,
 } from "./escpos";
+import { pplbMnemonic } from "./pplb";
 import { zplMnemonic } from "./zpl";
 
 export const MAX_ROWS = 5000;
@@ -155,7 +156,12 @@ function toRow(decoded: DecodedCommand, key: number, enter: boolean, language: P
     byteLength: all.length,
     hexPreview: hexLines(bytes, HEX_PREVIEW_BYTES),
     hiddenBytes: Math.max(0, all.length - HEX_PREVIEW_BYTES),
-    mnemonic: language === "zpl" ? zplMnemonic(bytes) : mnemonic(bytes),
+    mnemonic:
+      language === "zpl"
+        ? zplMnemonic(bytes)
+        : language === "pplb"
+          ? pplbMnemonic(bytes, decoded.command.type)
+          : mnemonic(bytes),
     enter,
   };
   const command = decoded.command;

@@ -92,6 +92,10 @@ export const en = {
       "Point your system at this address. PhantomPOS accepts ZPL over TCP, like a networked Zebra label printer. Received commands and status replies appear in the command log.",
     readyBodyLabelNetwork:
       "Point your system at any of these addresses. PhantomPOS accepts ZPL over TCP, like a networked Zebra label printer. Received commands and status replies appear in the command log.",
+    readyBodyPplb:
+      "Point your system at this address. PhantomPOS accepts PPLB over TCP, like a networked Argox label printer. Received commands appear in the command log.",
+    readyBodyPplbNetwork:
+      "Point your system at any of these addresses. PhantomPOS accepts PPLB over TCP, like a networked Argox label printer. Received commands appear in the command log.",
     addressLabel: "Printer address",
     addressesLabel: "Printer addresses",
     networkBadge: "Local network",
@@ -103,6 +107,8 @@ export const en = {
       `printf '\\033@Hello from PhantomPOS\\n' | nc ${host} ${port}`,
     testCommandLabel: (host: string, port: number): string =>
       `printf '^XA^FO50,50^ADN,36,20^FDHello from PhantomPOS^FS^XZ' | nc ${host} ${port}`,
+    testCommandPplb: (host: string, port: number): string =>
+      `printf 'N\\nA50,50,0,3,1,1,N,"Hello from PhantomPOS"\\nP1\\n' | nc ${host} ${port}`,
     copyCommand: "Copy command",
     startingTitle: "Starting the printer",
     startingBody: "Opening the port. This only takes a moment.",
@@ -161,7 +167,7 @@ export const en = {
     count: (n: number): string => plural(n, "label", "labels"),
     profile: (width: number, height: number, dpi: number): string => `${width} × ${height} mm · ${dpi} dpi`,
     copies: (n: number): string => `× ${formatCount(n)}`,
-    copiesTitle: (n: number): string => `^PQ: ${plural(n, "copy", "copies")} printed, shown once`,
+    copiesTitle: (n: number, command: string): string => `${command}: ${plural(n, "copy", "copies")} printed, shown once`,
     sheetLabel: (id: number, size: string, copies: number): string =>
       `Label ${id}, ${size}${copies > 1 ? `, ${plural(copies, "copy", "copies")}` : ""}`,
     fidelity: "Fidelity",
@@ -170,6 +176,8 @@ export const en = {
       "Label size, positions, character cells, boxes and Code 128 bars are exact, in printer dots.",
     fidelityLetters:
       "Letter shapes are approximate: Zebra's resident fonts are proprietary, so each character is drawn with PhantomPOS's font inside its exact cell.",
+    fidelityLettersPplb:
+      "Letter shapes are approximate: each character is drawn with PhantomPOS's font inside its cell. Argox does not publish the font sizes, so cells follow the Eltron EPL tables that PPLB is compatible with.",
     notesHeading: (n: number): string => `Not drawn exactly (${formatCount(n)})`,
     noteKinds: {
       rotated: "Rotated field not drawn",
@@ -186,6 +194,9 @@ export const en = {
     zpl: "Export ZPL",
     zplDetail: ".zpl, exactly as received; works as a test fixture",
     savedZpl: "ZPL commands",
+    prn: "Export PPLB",
+    prnDetail: ".prn, exactly as received; works as a test fixture",
+    savedPrn: "PPLB commands",
     unavailable: "This label is no longer available",
     unavailableDetail: "PhantomPOS keeps only recent prints. Print it again to save it.",
     failed: "Couldn't save the label",
@@ -251,13 +262,22 @@ export const en = {
     languageHint: "Applies to new connections; open ones keep the language they started with.",
     languages: {
       escpos: { title: "Receipt printer", hint: "ESC/POS · thermal receipts" },
-      zpl: { title: "Label printer", hint: "ZPL · Zebra and compatible" },
+      label: { title: "Label printer", hint: "ZPL or PPLB · thermal labels" },
     } as Record<string, { title: string; hint: string }>,
+    labelLanguage: "Language",
+    labelLanguages: { zpl: "ZPL", pplb: "PPLB" } as Vocabulary,
+    labelLanguageHints: {
+      zpl: "Zebra and compatible printers. Applies to new connections.",
+      pplb: "Argox and Elgin printers. Applies to new connections.",
+    } as Vocabulary,
     labelDpi: "Resolution",
     labelDpiHint: "Set by the printer model; the data does not say it.",
     dpiNames: { "203": "203 dpi", "300": "300 dpi" } as Vocabulary,
     labelSize: "Label size",
-    labelSizeHint: "Used until a format sets its own width (^PW) or length (^LL). Applies to the next label.",
+    labelSizeHints: {
+      zpl: "Used until a format sets its own width (^PW) or length (^LL). Applies to the next label.",
+      pplb: "Used until the data sets its own width (q) or length and gap (Q). Applies to the next label.",
+    } as Vocabulary,
     labelWidth: "Width",
     labelHeight: "Length",
     labelGap: "Gap",
@@ -379,6 +399,12 @@ export const en = {
       coverOpen: "Printhead lifted: ~HS gets no reply",
       offline: "Paused: ~HS reports the pause flag",
     } as Vocabulary,
+    /** Hints of the label switches in PPLB, which has no status query. */
+    pplbFaultHints: {
+      paperOut: "Out of labels: nothing is printed",
+      coverOpen: "Printhead lifted: nothing is printed",
+      offline: "Paused: nothing is printed",
+    } as Vocabulary,
     labelFaultsLower: {
       paperOut: "no labels",
       coverOpen: "head open",
@@ -391,6 +417,7 @@ export const en = {
     stateHalted: "Not printing",
     stateHaltedDetail: "Data is logged, nothing is printed",
     reportsLabel: "Reports to the host",
+    reportsLabelPplb: "Printer state",
     reports: {
       online: "Online",
       offline: "Offline",
@@ -426,6 +453,8 @@ export const en = {
     },
     labelAnswered:
       "~HS is answered while ready or paused. With no labels or the head open a Zebra printer sends no reply, so the host only sees a timeout.",
+    pplbAnswered:
+      "PPLB has no status query here: these states only stop printing. Data received meanwhile is logged and discarded.",
     lastReply: "Last reply",
     noReplies: "No status requests yet",
     replyCount: (n: number): string => plural(n, "reply", "replies"),

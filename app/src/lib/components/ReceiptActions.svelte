@@ -1,7 +1,7 @@
 <!--
   Save menu of a completed receipt or label, in its caption row (SPEC "Ações":
-  save it as PNG, export the raw bytes: `.bin` for a receipt, `.zpl` for a
-  label). A small download button that stays
+  save it as PNG, export the raw bytes: `.bin` for a receipt, `.zpl` or
+  `.prn` for a label, by its language). A small download button that stays
   discreet until the receipt is hovered or focused (always visible on touch
   screens and while busy), and opens a two-item menu: "Save as PNG" and
   "Export raw bytes". Keyboard: Enter/Space/ArrowDown open it on the first
@@ -9,7 +9,7 @@
   button shows a spinner and is disabled.
 -->
 <script lang="ts">
-  import type { ExportFormat } from "../backend";
+  import type { ExportFormat, LabelLanguage } from "../backend";
   import { i18n } from "../i18n";
   import Icon from "./Icon.svelte";
   import Popover from "./Popover.svelte";
@@ -17,6 +17,7 @@
   let {
     id,
     kind = "receipt",
+    language = "zpl",
     width,
     height,
     onSave,
@@ -24,6 +25,8 @@
     /** Backend id of the completed receipt or label. */
     id: number;
     kind?: "receipt" | "label";
+    /** A label's language: names its raw-bytes export. */
+    language?: LabelLanguage;
     /** Receipt size in dots (shown in the PNG item). */
     width: number;
     height: number;
@@ -33,7 +36,9 @@
 
   const t = $derived(i18n.t.receiptExport);
   const l = $derived(i18n.t.label);
-  const raw: ExportFormat = $derived(kind === "label" ? "zpl" : "bin");
+  const raw: ExportFormat = $derived(kind === "label" ? (language === "pplb" ? "prn" : "zpl") : "bin");
+  const rawTitle = $derived(raw === "prn" ? l.prn : raw === "zpl" ? l.zpl : t.bin);
+  const rawDetail = $derived(raw === "prn" ? l.prnDetail : raw === "zpl" ? l.zplDetail : t.binDetail);
   const menuLabel = $derived(kind === "label" ? l.menu(id) : t.menu(id));
   const menuTitle = $derived(kind === "label" ? l.menuTitle : t.menuTitle);
   let trigger: HTMLButtonElement | undefined = $state();
@@ -110,8 +115,8 @@
       <button type="button" role="menuitem" class="item" onclick={() => choose(raw)}>
         <span class="glyph"><Icon name="fileBin" size={15} /></span>
         <span class="text">
-          <span class="title">{kind === "label" ? l.zpl : t.bin}</span>
-          <span class="detail">{kind === "label" ? l.zplDetail : t.binDetail}</span>
+          <span class="title">{rawTitle}</span>
+          <span class="detail">{rawDetail}</span>
         </span>
       </button>
     </div>
