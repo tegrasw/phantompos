@@ -1,6 +1,6 @@
 [package]
 name = "phantompos"
-description = "Virtual ESC/POS thermal printer"
+description = "Virtual receipt and label printer (ESC/POS, ZPL, PPLB)"
 default-run = "phantompos"
 version.workspace = true
 edition.workspace = true

@@ -134,7 +134,7 @@ registered, or move them to a password manager.
 
 The release workflow runs for any pushed tag that starts with `v`. Tags containing a
 hyphen (such as `v0.1.0-test.1`) create a pre-release. Release files take their version
-from the app configuration (currently 0.1.0), not from the tag.
+from the app configuration (currently 0.2.0), not from the tag.
 
 ```sh
 git tag v0.1.0-test.1
@@ -144,10 +144,10 @@ gh run watch --repo tegrasw/phantompos
 
 The workflow creates a **draft** release for the tag and attaches, from four jobs:
 
-- Windows: `PhantomPOS_0.1.0_x64-setup.exe`
-- macOS: `PhantomPOS_0.1.0_aarch64.dmg` and `PhantomPOS_0.1.0_x64.dmg` (tauri-action also
+- Windows: `PhantomPOS_0.2.0_x64-setup.exe`
+- macOS: `PhantomPOS_0.2.0_aarch64.dmg` and `PhantomPOS_0.2.0_x64.dmg` (tauri-action also
   attaches a `.app.tar.gz` archive of each app)
-- Linux: `PhantomPOS_0.1.0_amd64.AppImage` and `PhantomPOS_0.1.0_amd64.deb`
+- Linux: `PhantomPOS_0.2.0_amd64.AppImage` and `PhantomPOS_0.2.0_amd64.deb`
 
 Exact file names come from the Tauri bundler. Check the macOS job summary and warnings
 to confirm whether the build was signed and notarized. To check a downloaded build on a
@@ -162,8 +162,8 @@ A notarized build reports `source=Notarized Developer ID`. The downloaded `.dmg`
 checked the same way:
 
 ```sh
-spctl --assess --type open --context context:primary-signature --verbose=2 PhantomPOS_0.1.0_aarch64.dmg
-xcrun stapler validate PhantomPOS_0.1.0_aarch64.dmg
+spctl --assess --type open --context context:primary-signature --verbose=2 PhantomPOS_0.2.0_aarch64.dmg
+xcrun stapler validate PhantomPOS_0.2.0_aarch64.dmg
 ```
 
 To discard a test release together with its tag:
