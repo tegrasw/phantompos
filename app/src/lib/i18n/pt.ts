@@ -10,7 +10,7 @@ const dots = (width: number, height: number): string => `${formatCount(width)} �
 
 export const pt: Messages = {
   appName: "PhantomPOS",
-  appTagline: "Impressora ESC/POS virtual",
+  appTagline: "Impressora virtual de cupons e etiquetas",
 
   header: {
     listening: "Escutando",
@@ -297,7 +297,7 @@ export const pt: Messages = {
     title: "Sobre",
     subtitle: "Versão, créditos e licenças",
     back: "Voltar",
-    tagline: "Impressora térmica ESC/POS virtual",
+    tagline: "Impressora virtual de cupons e etiquetas",
     version: (version: string): string => `Versão ${version}`,
     credits: "Créditos",
     developedBy: "Desenvolvido por",

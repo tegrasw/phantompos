@@ -35,7 +35,7 @@
     "targets": ["nsis", "app", "dmg", "appimage", "deb"],
     "category": "DeveloperTool",
     "copyright": "Copyright (c) 2026 Tegra Software Ltda",
-    "shortDescription": "Virtual ESC/POS thermal printer",
+    "shortDescription": "Virtual receipt and label printer (ESC/POS, ZPL, PPLB)",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

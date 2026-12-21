@@ -2,12 +2,12 @@
 
 # PhantomPOS
 
-PhantomPOS is a virtual ESC/POS thermal printer. It is a desktop application that
-listens on TCP port 9100, interprets ESC/POS commands and shows on screen the receipt
-that would come out of the paper roll.
+PhantomPOS is a virtual thermal printer for receipts and labels. It is a desktop
+application that listens on TCP port 9100, interprets ESC/POS, ZPL or PPLB commands and
+shows on screen the receipt or label that would come out of the printer.
 
-It is meant for people who develop point-of-sale (POS) software and need to see, debug
-and validate what their system sends to a receipt printer, without a physical printer.
+It is meant for people who develop point-of-sale (POS) or labelling software and need to
+see, debug and validate what their system sends to a printer, without a physical one.
 
 PhantomPOS is an open source project by Tegra Software, built with Rust and Tauri 2.
 
@@ -15,8 +15,8 @@ PhantomPOS is an open source project by Tegra Software, built with Rust and Taur
 
 ## Status
 
-Version 0.1.0 is the first public release: everything planned for the first version
-is implemented and covered by tests. Installers for Windows, macOS and Linux are under
+Version 0.2.0 adds label printers (ZPL and PPLB) to the receipt printer of 0.1.0. The
+labels have not been compared with real ZPL and PPLB printers yet. Installers for Windows, macOS and Linux are under
 [Downloads](#downloads).
 
 ## Features
@@ -38,6 +38,12 @@ is implemented and covered by tests. Installers for Windows, macOS and Linux are
   ports on its own.
 - Export of a receipt as PNG and of its raw bytes as a `.bin` file, which works as a
   test fixture in `core/tests/fixtures/`.
+- Label printers in ZPL (Zebra and compatible) and PPLB (Argox, Elgin), chosen in the
+  settings with the resolution (203 or 300 dpi), label size and gap. Text, boxes, lines
+  and Code 128 barcodes are drawn dot for dot on a label roll.
+- Simulated label printer states (no labels, head open, paused), with the ZPL host status
+  reply (`~HS`).
+- Export of a label as PNG and of its raw commands as a `.zpl` or `.prn` file.
 - Interface in English and Brazilian Portuguese, following the system language.
 - A log of decoded commands, side by side with the raw bytes, highlighting unknown
   sequences.
@@ -62,6 +68,14 @@ its raw bytes. The repository also has ready-made samples:
 cat core/tests/fixtures/receipt_codes.bin | nc 127.0.0.1 9100
 ```
 
+For labels, choose "Label printer" and the language in the settings first; the change
+applies to the next connection. Then send a sample in that language:
+
+```sh
+cat core/tests/fixtures/zpl/test_label_100x50.zpl | nc 127.0.0.1 9100
+cat core/tests/fixtures/pplb/test_label_100x50.prn | nc 127.0.0.1 9100
+```
+
 If another program already uses port 9100 (Flutter DevTools does by default), the app
 says so and offers to use the next free port.
 
@@ -76,7 +90,12 @@ alignment and sizes; it does not try to reproduce a real printer dot for dot.
   `GS 8 L`) and 2D symbols other than QR codes (such as PDF417) are recognized and
   logged, but not drawn.
 - Vendor-specific commands (Bematech, Elgin, Daruma) are not interpreted.
-- Receipts are kept only while the app is open.
+- The printer language is a setting, not detected: one virtual printer at a time.
+- On labels, positions, sizes and Code 128 bars are computed in printer dots, but letter
+  shapes are approximate, since the printers' built-in fonts are not public. Only Code 128
+  is drawn; other barcodes, 2D codes, graphics, rotated fields and downloaded fonts are
+  left out and listed in the label's notes.
+- Receipts and labels are kept only while the app is open.
 
 Ideas outside the v1 scope are tracked in [docs/backlog.md](docs/backlog.md).
 
@@ -148,8 +167,8 @@ node scripts/generate-licenses.mjs --check  # fail if it is stale
 
 ```
 phantompos/
-├── core/                 # phantompos-core: ESC/POS parser and receipt model (no I/O)
-│   └── tests/fixtures/   # reference captures (.bin) and expected output (.json)
+├── core/                 # phantompos-core: ESC/POS, ZPL and PPLB parsers, receipt and label models (no I/O)
+│   └── tests/fixtures/   # reference captures (.bin, .zpl, .prn) and expected output (.json)
 ├── app/
 │   ├── src-tauri/        # phantompos: Tauri app, TCP listener, state, events
 │   └── src/              # user interface: Svelte + TypeScript + Vite
@@ -172,8 +191,8 @@ Font License 1.1). The licenses of every third-party component shipped in the
 app are listed in the app under Settings > About > Third-party licenses, and in
 [app/src/assets/third-party-licenses.json](app/src/assets/third-party-licenses.json).
 
-ESC/POS is a trademark of Seiko Epson Corporation. PhantomPOS is not
-affiliated with Epson.
+ESC/POS is a trademark of Seiko Epson Corporation and ZPL is a trademark of Zebra
+Technologies. PhantomPOS is not affiliated with Epson, Zebra, Argox or Elgin.
 
 ## License
 
